@@ -1,13 +1,53 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {randomBytes,randomInt} from 'node:crypto';import {fileURLToPath} from 'node:url';import {hunts,forges,fits,makeHunt,selectedWord} from './game.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');const rooms=new Map(),attempts=new Map();const palette=['#ffb54a','#7ee3ca','#a7a0ff','#ff94b3','#7dc9ff','#f1df68','#a4e888','#e7a2ff'];const token=()=>randomBytes(24).toString('hex');const publicPlayer=p=>({id:p.id,name:p.name,score:p.score,color:p.color,foundCount:p.found.length,online:p.connections>0});
-function snapshot(r,auth){return{code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
+const sketchTopics={
+  Everyday:['umbrella','bicycle','sandwich','toothbrush','backpack','scissors','clock','glasses','pencil','teapot','ladder','balloon','candle','camera','headphones','key','hammer','suitcase','kite','chair','shoe','cupcake','pizza','pillow','guitar','drum','book','tent','torch','bucket'],
+  Animals:['kangaroo','koala','elephant','giraffe','penguin','octopus','dolphin','turtle','butterfly','crocodile','snail','rabbit','frog','shark','owl','zebra','lion','monkey','spider','crab','horse','snake','duck','chicken','whale','camel','flamingo','platypus','wombat','echidna'],
+  Adventure:['pirate ship','treasure chest','volcano','castle','waterfall','rocket','submarine','hot air balloon','lighthouse','island','bridge','robot','astronaut','dragon','snowman','windmill','rainbow','mountain','telescope','compass','cave','parachute','train','helicopter','sailboat','dinosaur','igloo','campfire','surfboard','skateboard']
+};
+const inkColors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
+function sketchView(r,a){const d=r.sketch;if(r.game!=='sketch'||!d)return null;return {drawerId:d.drawerId,drawerName:d.drawerName,ink:d.ink,rev:d.rev,answer:r.phase==='finished'||a.player?.id===d.drawerId?d.answer:undefined,winner:d.winner||null,letters:d.answer.split(' ').map(w=>w.length)}}
+function broadcastInk(r,delta){const data='event: ink\ndata: '+JSON.stringify({round:r.round,rev:r.sketch.rev,...delta})+'\n\n';for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000)c.res.destroy();else c.res.write(data)}}}
+function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.drawerId;
+ if(b.action==='ink'||b.action==='clearInk'){
+  if(!drawer&&!(a.host&&b.action==='clearInk'))throw Error('Only the artist can draw');
+  if(b.action==='clearInk'){d.ink=[];d.rev++;broadcastInk(r,{clear:true});return{ok:true}}
+  const t=Date.now();if(t-d.lastInk<45)throw Error('Drawing too quickly');d.lastInk=t;
+  const segments=b.segments;if(!Array.isArray(segments)||!segments.length||segments.length>60||d.ink.length+segments.length>5000)throw Error('Drawing limit reached. Clear the board.');
+  if(!segments.every(s=>Array.isArray(s)&&s.length===6&&s.slice(0,4).every(v=>Number.isInteger(v)&&v>=0&&v<=1000)&&inkColors.includes(s[4])&&[3,7,14,28].includes(s[5])))throw Error('Invalid drawing');
+  d.ink.push(...segments);d.rev++;broadcastInk(r,{segments});return{ok:true}
+ }
+ if(b.action!=='guess'||!p||drawer)throw Error('Only guessers can submit answers');
+ if(Date.now()-p.lastMove<350)throw Error('One guess at a time');p.lastMove=Date.now();
+ const normal=s=>String(s||'').trim().toLowerCase().replace(/[^a-z]/g,'');
+ if(typeof b.word!=='string'||b.word.length>64||!normal(b.word))throw Error('Enter a guess');
+ if(normal(b.word)!==normal(d.answer))return{ok:true,correct:false};
+ p.score+=10;p.found.push(d.answer);const artist=[...r.players.values()].find(x=>x.id===d.drawerId);if(artist)artist.score+=5;
+ d.winner=p.name;r.events.unshift({id:token(),name:p.name,word:d.answer,points:10,color:p.color});
+ if(artist)r.events.unshift({id:token(),name:artist.name,word:'artist bonus',points:5,color:artist.color});
+ r.phase='finished';send(r);return{ok:true,correct:true,points:10}
+}
+function snapshot(r,auth){return{sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
 function send(r){r.last=Date.now();for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000){c.res.destroy();continue}c.res.write('data: '+JSON.stringify(snapshot(r,c.auth))+'\n\n')}}}
 function finish(r){if(r.phase==='playing'&&Date.now()>=r.endsAt){r.phase='finished';return true}return false;}
 function authRoom(body){const r=rooms.get(String(body.code));if(!r)throw Error('Room not found. Ask your teacher for the code.');if(body.token===r.host)return{r,host:true};const player=r.players.get(body.token);if(!player)throw Error('Join the room again.');return{r,host:false,player};}
 function reply(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
 async function body(req){let s='';for await(const c of req){s+=c;if(s.length>16000)throw Error('Request too large')}return JSON.parse(s||'{}')}
-function handleAction(b){const a=authRoom(b),r=a.r;if(finish(r))send(r);if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(!['hunt','forge'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!hunts[b.theme]||b.game==='forge'&&!forges[b.theme])throw Error('Choose a topic');r.game=b.game;r.theme=b.theme;r.mode=b.game==='hunt'?'race':b.mode==='race'?'race':'individual';r.puzzle=b.game==='hunt'?makeHunt(b.theme):null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=Date.now()+Math.min(600,Math.max(30,Number(b.duration)||180))*1000;for(const p of r.players.values()){p.score=0;p.found=[];}send(r);return{ok:true}}
+function handleAction(b){const a=authRoom(b),r=a.r;if(finish(r))send(r);if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(!['hunt','forge','sketch'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
+const continuing=b.game==='sketch'&&r.game==='sketch'&&r.phase==='finished';
+if(b.game==='sketch'){
+ const players=[...r.players.values()],online=players.filter(p=>p.connections>0);
+ if(online.length<2)throw Error('At least two connected students are needed');
+ const previous=continuing?players.findIndex(p=>p.id===r.sketch?.drawerId):-1;
+ let artist;for(let i=1;i<=players.length;i++){const candidate=players[(previous+i)%players.length];if(candidate.connections>0){artist=candidate;break}}
+ const used=continuing&&r.theme===b.theme?new Set(r.sketch.used):new Set();
+ let pool=sketchTopics[b.theme].filter(w=>!used.has(w));if(!pool.length){used.clear();pool=sketchTopics[b.theme]}
+ const answer=pool[randomInt(pool.length)];used.add(answer);
+ r.sketch={drawerId:artist.id,drawerName:artist.name,answer,used:[...used],ink:[],rev:0,lastInk:0,winner:null};
+}else r.sketch=null;
+r.game=b.game;r.theme=b.theme;r.mode=b.game==='hunt'?'race':b.mode==='race'?'race':'individual';r.puzzle=b.game==='hunt'?makeHunt(b.theme):null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=Date.now()+Math.min(600,Math.max(30,Number(b.duration)||180))*1000;for(const p of r.players.values()){if(!continuing){p.score=0;p.found=[];}p.lastMove=0;}send(r);return{ok:true}}
 if(b.action==='end'||b.action==='lobby'){if(!a.host)throw Error('Teacher only');r.phase=b.action==='end'?'finished':'lobby';send(r);return{ok:true}}
+if(r.game==='sketch'){if(r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');return sketchMove(a,b)}
 if(b.action!=='claim'||a.host)throw Error('Invalid move');if(r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');const p=a.player;if(Date.now()-p.lastMove<120)throw Error('One move at a time');p.lastMove=Date.now();let word,cells,points;if(r.game==='hunt'){const selection=selectedWord(r.puzzle.grid,b.start,b.end);if(!selection)throw Error('Choose a straight line');word=selection.word;if(!r.puzzle.words.includes(word))word=[...word].reverse().join('');if(!r.puzzle.words.includes(word))throw Error('Not a target word');cells=selection.cells;points=10;}else{word=String(b.word||'').trim().toUpperCase();if(word.length<3||!fits(word,r.theme)||!forges[r.theme].has(word))throw Error('Not in this round’s word list');points=word.length;}
 if(p.found.includes(word))throw Error('You already found that word');if(r.mode==='race'&&r.claims[word])throw Error(r.claims[word].name+' got there first!');p.found.push(word);p.score+=points;if(r.mode==='race')r.claims[word]={word,cells,playerId:p.id,name:p.name,color:p.color};r.events.unshift({id:token(),name:p.name,word:r.mode==='individual'?null:word,points,color:p.color});if(r.game==='hunt'&&Object.keys(r.claims).length===r.puzzle.words.length)r.phase='finished';send(r);return{ok:true,word,points};}
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://local');if(u.pathname==='/health'){return reply(res,200,{ok:true})}if(u.pathname==='/events'&&req.method==='GET'){const a=authRoom(Object.fromEntries(u.searchParams));const {r}=a;if(r.clients.size>=100)return reply(res,429,{error:'Room connection limit'});res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no','Referrer-Policy':'no-referrer'});res.flushHeaders();const c={res,auth:a};r.clients.add(c);if(a.player)a.player.connections++;send(r);res.on('close',()=>{r.clients.delete(c);if(a.player)a.player.connections=Math.max(0,a.player.connections-1);send(r)});return;}
