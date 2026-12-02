@@ -1,0 +1,30 @@
+# Class Arena — classroom multiplayer prototype
+
+Two live games, with a host-controlled shared room, live player cards and a leaderboard. This is a standalone application, not part of TUIT.
+
+## Run locally
+Install Node.js 22 or newer. Open a terminal in this directory:
+
+```
+npm test
+npm start
+```
+
+Visit http://localhost:8080. Host a classroom game in one browser tab, then join the room using first names or nicknames in two separate browser tabs/windows. (Each tab has its own session.) No npm dependencies to install.
+
+## Deploy on Railway
+1. Create a new private GitHub repository (e.g. `class-arena`). Upload the contents of this directory, including the `public` folder, not the ZIP itself. Alternatively use Git locally to commit the files and push to that repository.
+2. In Railway, create a **new project/service** from that GitHub repository. Do not deploy it over the existing TUIT service.
+3. Deploy. The Dockerfile runs Node 22 as a non-root user. The service binds to `0.0.0.0` and Railway's `PORT` variable. `/health` reports availability.
+4. In service Settings > Networking, generate a public domain. Use that same URL to host or join games. Keep one replica; room state is local to the process.
+
+## Games
+- Word Hunt: shared randomly generated 12×12 board, 12 hidden words per topic, first valid claim earns 10 points and highlights the cells for everyone. Drag or tap first/last cells; keyboard users can select endpoints with Enter/Space.
+- Word Forge: make words of at least 3 letters using only the available letter counts. First-to-find or individual race. One point per letter. Three curated letter challenges; word lists are deliberately limited for the prototype, so some valid English words will be rejected. A broader school-appropriate Australian-English dictionary is a future improvement.
+- Host chooses topic and duration, starts and ends rounds. Each round starts scores from zero. Scores and moves are validated on the server.
+
+## Limits and privacy
+Prototype: no permanent student accounts, analytics or assessment record; room data is in memory, lost on restart/deployment, and inactive rooms expire after 6 hours. Only one server replica. Up to 40 players per room. Host and participant sessions use random credentials; a six-digit room code is the join mechanism. Anyone with the public URL may create a room, and anyone with its code can attempt to join. Use aliases or first names only and supervised testing; not approved for production school use yet. For deployment with actual students, check school privacy/security requirements, and add teacher access control and room locking as needed. No production cost estimate has been measured. No AI calls occur during play.
+
+## Tests
+`npm test` runs puzzle-generation, dictionary and multiplayer integration tests. The integration test connects 30 simulated players plus a host, checks simultaneous claims, scoring, live state propagation and private individual-race words. Visual/touch testing on real devices and Railway deployment remain to be done.
