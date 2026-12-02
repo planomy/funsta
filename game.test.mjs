@@ -26,5 +26,23 @@ test('sketch secret, private guesses, validated ink, first winner, rotation and 
  await wait(()=>clients.every(x=>x.state?.phase==='finished'));assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),15);assert.equal(hc.state.sketch.answer,answer);
  await act(h,{action:'start',game:'sketch',theme:'Everyday',duration:60});await wait(()=>clients.every(x=>x.state?.round===round+1));
  assert.equal(bc.state.sketch.drawerId,bc.state.me);assert.notEqual(bc.state.sketch.answer,answer);assert.equal(ac.state.sketch.answer,undefined);assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),15);assert.equal(hc.state.sketch.ink.length,0);
+ // A full cycle includes a late joiner, even if temporarily offline.
+ assert.equal(hc.state.sketch.cycle,1);assert.equal(hc.state.sketch.served.length,2);
+ assert.equal((await act(b,{action:'removePlayer',playerId:cc.state.me})).status,400);
+ assert.equal((await act(h,{action:'start',game:'sketch',theme:'Everyday'})).status,400);
+ await act(h,{action:'end'});await act(h,{action:'start',game:'sketch',theme:'Animals'});
+ await wait(()=>hc.state?.round===round+2);assert.equal(hc.state.sketch.drawerId,cc.state.me);assert.equal(hc.state.sketch.cycle,1);
+ lc.ctl.abort();await wait(()=>hc.state.players.find(p=>p.id===lc.state.me)?.online===false);
+ await act(h,{action:'end'});assert.equal((await act(h,{action:'start',game:'sketch',theme:'Animals'})).status,400);
+ const reconnected=await connect(late);await wait(()=>hc.state.players.find(p=>p.id===lc.state.me)?.online===true);
+ await act(h,{action:'start',game:'sketch',theme:'Animals'});await wait(()=>hc.state?.round===round+3);
+ assert.equal(hc.state.sketch.drawerId,reconnected.state?.me||lc.state.me);assert.equal(hc.state.sketch.served.length,4);
+ await act(h,{action:'end'});await act(h,{action:'start',game:'sketch',theme:'Everyday'});
+ await wait(()=>hc.state?.round===round+4);assert.equal(hc.state.sketch.cycle,2);assert.equal(hc.state.sketch.drawerId,ac.state.me);
+ const removed=await act(h,{action:'removePlayer',playerId:ac.state.me});assert.equal(removed.status,200);
+ await wait(()=>hc.state?.phase==='finished'&&hc.state.players.length===3);assert.equal(hc.state.sketch.cancelled,true);
+ assert.equal((await act(a,{action:'ink',round:round+4,segments:[segment]})).status,400);
+ await act(h,{action:'start',game:'sketch',theme:'Everyday'});await wait(()=>hc.state?.round===round+5);
+ assert.equal(hc.state.sketch.drawerId,bc.state.me);assert.equal(hc.state.sketch.cycle,2);
  }finally{for(const c of clients)c.ctl.abort();proc.kill();await once(proc,'exit')}
 });

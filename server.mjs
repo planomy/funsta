@@ -6,7 +6,7 @@ const sketchTopics={
   Adventure:['pirate ship','treasure chest','volcano','castle','waterfall','rocket','submarine','hot air balloon','lighthouse','island','bridge','robot','astronaut','dragon','snowman','windmill','rainbow','mountain','telescope','compass','cave','parachute','train','helicopter','sailboat','dinosaur','igloo','campfire','surfboard','skateboard']
 };
 const inkColors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
-function sketchView(r,a){const d=r.sketch;if(r.game!=='sketch'||!d)return null;return {drawerId:d.drawerId,drawerName:d.drawerName,ink:d.ink,rev:d.rev,answer:r.phase==='finished'||a.player?.id===d.drawerId?d.answer:undefined,winner:d.winner||null,letters:d.answer.split(' ').map(w=>w.length)}}
+function sketchView(r,a){const d=r.sketch;if(r.game!=='sketch'||!d)return null;return {drawerId:d.drawerId,drawerName:d.drawerName,ink:d.ink,rev:d.rev,answer:r.phase==='finished'||a.player?.id===d.drawerId?d.answer:undefined,winner:d.winner||null,cancelled:!!d.cancelled,cycle:d.cycle,served:d.served.filter(id=>[...r.players.values()].some(p=>p.id===id)),letters:d.answer.split(' ').map(w=>w.length)}}
 function broadcastInk(r,delta){const data='event: ink\ndata: '+JSON.stringify({round:r.round,rev:r.sketch.rev,...delta})+'\n\n';for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000)c.res.destroy();else c.res.write(data)}}}
 function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.drawerId;
  if(b.action==='ink'||b.action==='clearInk'){
@@ -33,17 +33,32 @@ function finish(r){if(r.phase==='playing'&&Date.now()>=r.endsAt){r.phase='finish
 function authRoom(body){const r=rooms.get(String(body.code));if(!r)throw Error('Room not found. Ask your teacher for the code.');if(body.token===r.host)return{r,host:true};const player=r.players.get(body.token);if(!player)throw Error('Join the room again.');return{r,host:false,player};}
 function reply(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
 async function body(req){let s='';for await(const c of req){s+=c;if(s.length>16000)throw Error('Request too large')}return JSON.parse(s||'{}')}
-function handleAction(b){const a=authRoom(b),r=a.r;if(finish(r))send(r);if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(!['hunt','forge','sketch'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
+function handleAction(b){const a=authRoom(b),r=a.r;if(finish(r))send(r);
+if(b.action==='removePlayer'){
+ if(!a.host)throw Error('Teacher only');
+ const entry=[...r.players.entries()].find(([,p])=>p.id===b.playerId);
+ if(!entry)throw Error('Player already removed');
+ const [key,p]=entry;r.players.delete(key);
+ if(r.game==='sketch'&&r.phase==='playing'&&r.sketch.drawerId===p.id){r.sketch.cancelled=true;r.sketch.ink=[];r.sketch.rev++;r.phase='finished';}
+ for(const c of [...r.clients])if(c.auth.player?.id===p.id){r.clients.delete(c);if(!c.res.destroyed)c.res.end('event: removed\ndata: {}\n\n')}
+ send(r);return{ok:true};
+}
+if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(r.phase==='playing')throw Error('Finish this round first');if(!['hunt','forge','sketch'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
 const continuing=b.game==='sketch'&&r.game==='sketch'&&r.phase==='finished';
 if(b.game==='sketch'){
  const players=[...r.players.values()],online=players.filter(p=>p.connections>0);
  if(online.length<2)throw Error('At least two connected students are needed');
- const previous=continuing?players.findIndex(p=>p.id===r.sketch?.drawerId):-1;
- let artist;for(let i=1;i<=players.length;i++){const candidate=players[(previous+i)%players.length];if(candidate.connections>0){artist=candidate;break}}
+ let served=new Set(continuing?r.sketch.served:[]),cycle=continuing?r.sketch.cycle:1;
+ // Only recycle once every remaining roster member has been offered a turn.
+ if(players.every(p=>served.has(p.id))){served.clear();cycle++}
+ const pending=players.filter(p=>!served.has(p.id));
+ const artist=pending.find(p=>p.connections>0);
+ if(!artist)throw Error('Waiting for '+pending.map(p=>p.name).join(', ')+'. Reconnect or remove offline players before the next cycle.');
+ served.add(artist.id);
  const used=continuing&&r.theme===b.theme?new Set(r.sketch.used):new Set();
  let pool=sketchTopics[b.theme].filter(w=>!used.has(w));if(!pool.length){used.clear();pool=sketchTopics[b.theme]}
  const answer=pool[randomInt(pool.length)];used.add(answer);
- r.sketch={drawerId:artist.id,drawerName:artist.name,answer,used:[...used],ink:[],rev:0,lastInk:0,winner:null};
+ r.sketch={drawerId:artist.id,drawerName:artist.name,answer,used:[...used],served:[...served],cycle,ink:[],rev:0,lastInk:0,winner:null};
 }else r.sketch=null;
 r.game=b.game;r.theme=b.theme;r.mode=b.game==='hunt'?'race':b.mode==='race'?'race':'individual';r.puzzle=b.game==='hunt'?makeHunt(b.theme):null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=Date.now()+Math.min(600,Math.max(30,Number(b.duration)||180))*1000;for(const p of r.players.values()){if(!continuing){p.score=0;p.found=[];}p.lastMove=0;}send(r);return{ok:true}}
 if(b.action==='end'||b.action==='lobby'){if(!a.host)throw Error('Teacher only');r.phase=b.action==='end'?'finished':'lobby';send(r);return{ok:true}}
