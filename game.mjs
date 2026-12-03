@@ -18,3 +18,23 @@ export function validForgeWord(word,letters){
 }
 export function makeHunt(theme, random=Math.random){const bank=[...(hunts[theme]||hunts.Wildlife)];for(let i=bank.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]]}const words=bank.slice(0,12), n=12;const dirs=[[1,0],[0,1],[1,1],[-1,1],[-1,0],[0,-1],[-1,-1],[1,-1]];for(let attempt=0;attempt<50;attempt++){const grid=Array.from({length:n},()=>Array(n).fill(''));const positions={};let success=true;for(const word of [...words].sort((a,b)=>b.length-a.length)){let placed=false;for(let tries=0;tries<400;tries++){const x=Math.floor(random()*n),y=Math.floor(random()*n),[dx,dy]=dirs[Math.floor(random()*8)];const cells=[...word].map((_,i)=>[x+i*dx,y+i*dy]);if(cells.every(([cx,cy],i)=>cx>=0&&cx<n&&cy>=0&&cy<n&&(!grid[cy][cx]||grid[cy][cx]===word[i]))){cells.forEach(([cx,cy],i)=>grid[cy][cx]=word[i]);positions[word]=cells;placed=true;break;}}if(!placed){success=false;break}}if(success){for(const row of grid)for(let i=0;i<n;i++)if(!row[i])row[i]=String.fromCharCode(65+Math.floor(random()*26));return{grid,words,positions}}}throw Error('Could not generate puzzle');}
 export function selectedWord(grid, start, end){if(!Array.isArray(start)||!Array.isArray(end)||start.length!==2||end.length!==2)return null;const [x,y]=start,[ex,ey]=end,n=grid.length;if(![x,y,ex,ey].every(v=>Number.isInteger(v)&&v>=0&&v<n))return null;const dx=ex-x,dy=ey-y;if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return null;const count=Math.max(Math.abs(dx),Math.abs(dy))+1;const cells=Array.from({length:count},(_,i)=>[x+i*Math.sign(dx),y+i*Math.sign(dy)]);return {word:cells.map(([cx,cy])=>grid[cy][cx]).join(''),cells};}
+
+// Nicknames: check whole words and common disguised forms without substring-matching innocent names.
+const nameBlocked=new Set([...blocked,'dick','dicks','pussy','pussies','cock','cocks','ass','asses','arse','asses','wank','wanking','fuk','fck','fukk','sh1t','fag','faggot','nigger','nigga','kike','retard','retarded','whore','slut','penis','vagina','dildo','porn','sexy','sex','suckmydick','suckmycock','suckmyballs','fuckyoutoo','fuckyou','fuckoff','fukyou','fukoff','fckyou','fckoff','shithead','dumbass','jackass','asswipe','asshat','dickface','dickwad','cockhead','cocksucker','ballbag','ballsack','suckit','killurself','killyourself']);
+const severeName=(word)=>nameBlocked.has(word)||(Object.hasOwn(cuss,word)&&cuss[word]===2);
+const normalizeName=(name)=>name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'');
+const leetName=(name)=>name.replace(/[0134578@!$]/g,x=>({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','!':'i','$':'s'}[x]));
+export function validPlayerName(name){
+ if(typeof name!=='string'||!name.trim()||name.length>24||/[\p{Cc}\p{Cf}]/u.test(name)||!/[\p{L}\p{N}]/u.test(name))return false;
+ const normalized=normalizeName(name);
+ for(const variant of [normalized,leetName(normalized),leetName(normalized.replace(/1/g,'l'))]){
+  const words=variant.split(/[^a-z0-9]+/).filter(Boolean);
+  if(words.some(severeName))return false;
+  const compact=words.join('');
+  if(severeName(compact))return false;
+  // Detect strong insults hidden inside usernames; avoid short ambiguous fragments like "ass" in Cassie.
+  if(/(?:motherfuck|fuck|faggot|nigger|nigga|cocksuck|dickhead|arsehole|asshole|shithead|wanker|bitch)/.test(compact))return false;
+  for(let i=0;i<words.length;i++)for(let k=i+2;k<=words.length;k++)if(severeName(words.slice(i,k).join('')))return false;
+ }
+ return true;
+}

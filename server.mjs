@@ -2,7 +2,7 @@ import {libraryAction} from './quiz-library.mjs';
 import {validateQuiz,newKaboot,answerKaboot,revealKaboot,advanceKaboot,nextKaboot,removeKaboot,kabootView} from './kaboot.mjs';
 import {newPixel,savePixel,castPixelVote,finishPixel,advancePixel,removePixel,pixelView} from './pixel.mjs';
 import {newBattle,battleView,fleetStats,advanceBattle,moveFleet,fireShot,removeFleet,stopBattle} from './pickle.mjs';
-import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {randomBytes,randomInt} from 'node:crypto';import {fileURLToPath} from 'node:url';import {hunts,forges,validForgeWord,makeHunt,selectedWord} from './game.mjs';
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {randomBytes,randomInt} from 'node:crypto';import {fileURLToPath} from 'node:url';import {hunts,forges,validForgeWord,makeHunt,selectedWord,validPlayerName} from './game.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');const rooms=new Map(),attempts=new Map();const palette=['#ffb54a','#7ee3ca','#a7a0ff','#ff94b3','#7dc9ff','#f1df68','#a4e888','#e7a2ff'];const token=()=>randomBytes(24).toString('hex');const publicPlayer=p=>({id:p.id,name:p.name,score:p.score,total:p.total||0,color:p.color,foundCount:p.found.length,online:p.connections>0});
 const sketchTopics={
   Everyday:['umbrella','bicycle','sandwich','toothbrush','backpack','scissors','clock','glasses','pencil','teapot','ladder','balloon','candle','camera','headphones','key','hammer','suitcase','kite','chair','shoe','cupcake','pizza','pillow','guitar','drum','book','tent','torch','bucket'],
@@ -120,7 +120,7 @@ if(u.pathname.startsWith('/api/')&&req.method==='POST'){const b=await body(req);
 if(u.pathname==='/api/create'){if(rooms.size>=150)throw Error('Server room limit reached');let code;do{code=String(randomInt(100000,1000000))}while(rooms.has(code));const host=token();rooms.set(code,{code,host,players:new Map(),clients:new Set(),phase:'lobby',game:'hunt',theme:'Wildlife',mode:'race',round:0,claims:{},events:[],last:Date.now()});return reply(res,200,{code,token:host,host:true});}
 if(u.pathname==='/api/join'){
  const r=rooms.get(String(b.code));if(!r)throw Error('Room not found');
- const name=String(b.name||'').trim().slice(0,24);if(!name)throw Error('Enter your first name');
+ const name=typeof b.name==='string'?b.name.trim():'';if(!name)throw Error('Enter your name');if(!validPlayerName(name))throw Error('Please choose a friendly name (up to 24 characters).');
  const existing=[...r.players.entries()].find(([,p])=>p.name.toLowerCase()===name.toLowerCase());
  if(existing){
   const [old,p]=existing;
