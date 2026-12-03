@@ -15,7 +15,7 @@ export const health=p=>p?LENGTHS.reduce((a,b)=>a+b,0)-p.hits.size:0;
 export const alive=g=>[...g.fleets].filter(([,p])=>!p.removed&&health(p)>0).map(([id])=>id);
 export function newBattle(ids,now=Date.now(),rand=randomInt){
  if(ids.length<2)throw Error('At least two connected students are needed');
- return {phase:'deploy',deadline:now+10000,volley:0,bonus:false,fleets:new Map(ids.map(id=>[id,{ships:randomFleet(rand),hits:new Set(),incoming:new Set(),score:0,lastFireAt:-Infinity,eliminatedAt:null,removed:false,last:null}])),history:new Map(),eligible:new Set(ids),shots:new Map(),lastShots:[],lastResults:[],winners:[],reason:null};
+ return {phase:'deploy',deadline:now+10000,volley:0,bonus:false,fleets:new Map(ids.map(id=>[id,{ships:randomFleet(rand),hits:new Set(),incoming:new Set(),score:0,lastFireAt:-Infinity,eliminatedAt:null,removed:false,last:null}])),history:new Map(),eligible:new Set(ids),shots:new Map(),lastShots:[],lastResults:[],sunkShips:[],winners:[],reason:null};
 }
 export function legalShot(g,id,c){if(!Number.isInteger(c)||c<0||c>=SIZE*SIZE)return false;const h=g.history.get(c);return !h||(h.spared!==null&&h.spared!==id&&!g.fleets.get(h.spared)?.removed&&health(g.fleets.get(h.spared))>0)}
 export function moveFleet(g,id,fleet,now=Date.now()){
@@ -41,7 +41,7 @@ export function fireShot(g,id,c,now=Date.now()){
  for(const target of before){if(target===id)continue;const victim=g.fleets.get(target);if(victim.incoming.has(c))continue;victim.incoming.add(c);
   const ship=victim.ships.find(s=>cells(s).includes(c));if(!ship)continue;
   victim.hits.add(c);result.hits++;
-  if(cells(ship).every(x=>victim.hits.has(x)))result.sunk++;
+  if(cells(ship).every(x=>victim.hits.has(x))){result.sunk++;g.sunkShips.push({id:ship.id,x:ship.x,y:ship.y,v:ship.v,seq:g.volley})}
   if(!health(victim)){victim.eliminatedAt=g.volley;g.eligible.delete(target)}
  }
  const previous=g.history.get(c);g.history.set(c,{spared:previous?null:id,hits:(previous?.hits||0)+result.hits});
@@ -54,6 +54,6 @@ export function fireShot(g,id,c,now=Date.now()){
 }
 export function battleView(g,id){
  if(!g)return null;const p=g.fleets.get(id);
- return {phase:g.phase,deadline:g.deadline,volley:g.volley,bonus:g.bonus,eligible:g.phase==='frenzy'&&g.eligible.has(id)&&!!p&&!p.removed&&health(p)>0,selected:g.shots.get(id)??null,alive:alive(g).length,winners:g.winners,reason:g.reason,lastShots:g.lastShots,lastResults:g.lastResults,eligibleIds:g.phase==='frenzy'?[...g.eligible]:[],history:[...g.history].map(([c,h])=>[c,h.hits,legalShot(g,id,c)?1:0]),fleet:p&&!p.removed?p.ships:null,hits:p?[...p.hits]:[],incoming:p?[...p.incoming]:[],last:p?.last||null};
+ return {phase:g.phase,deadline:g.deadline,volley:g.volley,bonus:g.bonus,eligible:g.phase==='frenzy'&&g.eligible.has(id)&&!!p&&!p.removed&&health(p)>0,selected:g.shots.get(id)??null,alive:alive(g).length,winners:g.winners,reason:g.reason,lastShots:g.lastShots,lastResults:g.lastResults,sunkShips:g.sunkShips,eligibleIds:g.phase==='frenzy'?[...g.eligible]:[],history:[...g.history].map(([c,h])=>[c,h.hits,legalShot(g,id,c)?1:0]),fleet:p&&!p.removed?p.ships:null,hits:p?[...p.hits]:[],incoming:p?[...p.incoming]:[],last:p?.last||null};
 }
 export function fleetStats(g,id){const p=g?.fleets.get(id);return {health:health(p),fleetCount:p?p.ships.filter(s=>cells(s).some(c=>!p.hits.has(c))).length:0,eliminatedAt:p?.eliminatedAt??null,participant:!!p&&!p.removed,winner:!!g?.winners.includes(id),score:p?.score||0}}

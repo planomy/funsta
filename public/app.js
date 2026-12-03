@@ -128,15 +128,25 @@ for(const id of ['guessWord','word']){const input=$(id);input.addEventListener('
 window.addEventListener('resize',updateTypingViewport);window.visualViewport?.addEventListener('resize',updateTypingViewport);window.visualViewport?.addEventListener('scroll',updateTypingViewport);
 
 // PICKLE PANIC: one private fleet / public bombardment board.
-const pc=$('pickleCanvas'),px=pc.getContext('2d'),pickleImage=new Image();pickleImage.src='/pickle.webp';pickleImage.onload=()=>{if(state?.game==='pickle')drawPickles()};
+const pc=$('pickleCanvas'),px=pc.getContext('2d'),pickleImage=new Image();pickleImage.src='/pickle.webp';const redPickle=document.createElement('canvas');
+function tintPickle(){
+ if(!pickleImage.naturalWidth)return;
+ redPickle.width=pickleImage.naturalWidth;redPickle.height=pickleImage.naturalHeight;
+ const c=redPickle.getContext('2d');c.drawImage(pickleImage,0,0);
+ const img=c.getImageData(0,0,redPickle.width,redPickle.height),d=img.data;
+ for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]&&g>r*1.04&&g>b*1.12){d[i]=Math.min(255,g*1.08+16);d[i+1]=Math.round(g*.28);d[i+2]=Math.round(g*.24)}}
+ c.putImageData(img,0,0);
+}
+pickleImage.onload=()=>{tintPickle();if(state?.game==='pickle')drawPickles()};if(pickleImage.complete&&pickleImage.naturalWidth)tintPickle();
 const pSize=25,pStep=29,pOffset=43,pLengths=[2,2,3,3,4];
+let pFx=[],pFxFrame=0,pFxSeq=-1;
 let pKey='',pLocal=[],pSelectedShip=null,pDrag=null,pPhase='',pChoice=null,pMoving=false,pQueued=null,pShotFlight=false;
 const pCells=s=>Array.from({length:pLengths[s.id]},(_,i)=>(s.y+(s.v?i:0))*25+s.x+(s.v?0:i));
 const pName=i=>String.fromCharCode(65+Math.floor(i/25))+(i%25+1);
 for(let i=0;i<25;i++){const row=el('option','',String.fromCharCode(65+i)),col=el('option','',String(i+1));row.value=col.value=i;$('pickleRow').append(row);$('pickleCol').append(col)}
 function renderPickle(s){
  const p=s.pickle,k=s.code+':'+s.round;
- if(k!==pKey){pKey=k;pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;resetTarget()}
+ if(k!==pKey){pKey=k;pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;pFx=[];pFxSeq=p.volley;resetTarget()}
  if(pPhase!==p.phase){if(p.phase!=='deploy'&&p.fleet)pLocal=p.fleet.map(x=>({...x}));pDrag=null;pPhase=p.phase}
 
  const me=s.players.find(x=>x.id===s.me),deploy=p.phase==='deploy'&&!!p.fleet,aim=p.phase==='frenzy'&&p.eligible;
@@ -148,25 +158,61 @@ function renderPickle(s){
  $('pickleTarget').hidden=false;$('pickleRow').disabled=!aim;$('pickleCol').disabled=!aim;updateTarget();$('pickleBonus').hidden=true;
 
  $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
- pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);drawPickles();
+ pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);updatePickleFx(p);drawPickles();
+}
+function drawPickleSprite(ctx,ship,dead,scale=1){
+ const o=pOffset,t=pStep,x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t,sw=pLengths[ship.id]*t-4,sh=t-4;
+ ctx.save();ctx.translate(x+w/2,y+h/2);if(ship.v)ctx.rotate(Math.PI/2);ctx.scale(1+(1-scale)*.12,scale);
+ const image=dead?redPickle:pickleImage;
+ if(pickleImage.complete&&pickleImage.naturalWidth&&(!dead||redPickle.width))ctx.drawImage(image,-sw/2,-sh/2,sw,sh);
+ else{ctx.fillStyle=dead?'#e24c49':'#85af40';ctx.beginPath();ctx.roundRect(-sw/2,-sh/2,sw,sh,sh/2);ctx.fill()}
+ ctx.restore();
+}
+function updatePickleFx(p){
+ if(p.volley<=pFxSeq)return;
+ const now=performance.now(),fresh=(p.sunkShips||[]).filter(s=>s.seq>pFxSeq);
+ pFxSeq=p.volley;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(const ship of fresh)pFx.push({ship,start:now});
+ if(pFx.length&&!pFxFrame)pFxFrame=requestAnimationFrame(animatePickleFx);
+}
+function animatePickleFx(now){
+ pFxFrame=0;if(state?.game!=='pickle'){pFx=[];return}
+ pFx=pFx.filter(f=>now-f.start<950);drawPickles();
+ if(pFx.length)pFxFrame=requestAnimationFrame(animatePickleFx);
 }
 function drawPickles(){
  if(state?.game!=='pickle'||!state.pickle)return;
  const p=state.pickle,ctx=px,o=pOffset,t=pStep,hits=new Set(p.hits),incoming=new Set(p.incoming),history=new Map(p.history.map(x=>[x[0],x]));
+ const ownSunk=pLocal.filter(s=>pCells(s).every(c=>hits.has(c))),ownSunkCells=new Set(ownSunk.flatMap(pCells));
+ const revealed=p.sunkShips||[],sunkCells=new Set(revealed.flatMap(pCells)),now=performance.now();
+ const keyFor=s=>pCells(s).join(',');
+ const scaleFor=s=>{const f=pFx.find(f=>keyFor(f.ship)===keyFor(s));return f?1-.24*Math.sin(Math.PI*Math.min(1,(now-f.start)/230)):1};
  ctx.clearRect(0,0,780,780);ctx.fillStyle='#0a2038';ctx.fillRect(0,0,780,780);ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#9ebcdb';
  for(let i=0;i<25;i++){ctx.fillText(String(i+1),o+i*t+t/2,o-16);ctx.fillText(String.fromCharCode(65+i),o-18,o+i*t+t/2)}
- for(let y=0;y<25;y++)for(let x=0;x<25;x++){const c=y*25+x,h=history.get(c),xx=o+x*t,yy=o+y*t;ctx.fillStyle=h?(h[2]?'#38516b':'#142c43'):((x+y)%2?'#193e59':'#1c435f');ctx.fillRect(xx+1,yy+1,t-2,t-2);
- if(h){ctx.beginPath();ctx.arc(xx+t/2,yy+t/2,h[1]?4:2.5,0,Math.PI*2);ctx.fillStyle=h[1]?'#93b550':'#708aa0';ctx.fill()}}
- for(const ship of pLocal){const x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t,dead=pCells(ship).every(c=>hits.has(c));
- ctx.save();ctx.globalAlpha=dead ? .35 : 1;ctx.translate(x+w/2,y+h/2);if(ship.v)ctx.rotate(Math.PI/2);const sw=pLengths[ship.id]*t-4,sh=t-4;
- if(pickleImage.complete&&pickleImage.naturalWidth)ctx.drawImage(pickleImage,-sw/2,-sh/2,sw,sh);else{ctx.fillStyle='#85af40';ctx.beginPath();ctx.roundRect(-sw/2,-sh/2,sw,sh,sh/2);ctx.fill()}
- ctx.restore();
- if(pSelectedShip===ship.id&&p.phase==='deploy'){ctx.strokeStyle='#ffe184';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2)}
+ for(let y=0;y<25;y++)for(let x=0;x<25;x++){const c=y*25+x,h=history.get(c),xx=o+x*t,yy=o+y*t;
+ ctx.fillStyle=h||incoming.has(c)?(h?.[1]||hits.has(c)?'#44343e':'#34383f'):((x+y)%2?'#193e59':'#1c435f');ctx.fillRect(xx+1,yy+1,t-2,t-2)}
+ const seen=new Set();for(const ship of revealed){const key=keyFor(ship);if(seen.has(key))continue;seen.add(key);drawPickleSprite(ctx,ship,true,scaleFor(ship))}
+ for(const ship of pLocal){
+  const dead=pCells(ship).every(c=>hits.has(c));drawPickleSprite(ctx,ship,dead,dead?scaleFor(ship):1);
+  if(pSelectedShip===ship.id&&p.phase==='deploy'){const x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t;ctx.strokeStyle='#ffe184';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2)}
  }
- for(const c of hits){const x=o+(c%25)*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.fillStyle='#e55048';ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff4d2';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke()}
- for(const c of incoming)if(!hits.has(c)){const x=o+(c%25)*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.strokeStyle='#719cb6';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.stroke()}
- if(p.phase==='frenzy'||p.phase==='finished')for(const c of p.lastShots){const x=o+c%25*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.strokeStyle='#ffdb80';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke()}
- if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%25*t,y=o+Math.floor(pChoice/25)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4);ctx.beginPath();ctx.arc(x+t/2,y+t/2,8,0,Math.PI*2);ctx.stroke()}
+ const ownCells=new Set(pLocal.flatMap(pCells));
+ for(const [c,h] of history){if(!h[1]||sunkCells.has(c)||ownCells.has(c))continue;drawPickleHit(ctx,c,false)}
+ for(const c of hits)if(!ownSunkCells.has(c))drawPickleHit(ctx,c,true);
+ if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%25*t,y=o+Math.floor(pChoice/25)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4)}
+ for(const f of pFx){
+  const q=Math.max(0,Math.min(1,(now-f.start)/950)),s=f.ship,x=o+(s.x+(s.v?1:pLengths[s.id])/2)*t,y=o+(s.y+(s.v?pLengths[s.id]:1)/2)*t;
+  ctx.save();ctx.globalAlpha=1-q;
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9,r=9+q*30;ctx.fillStyle=i%2?'#f06759':'#ffb39a';ctx.beginPath();ctx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3*(1-q)+1,0,Math.PI*2);ctx.fill()}
+  ctx.font='900 19px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#411c26';ctx.fillStyle='#ffdfb5';ctx.strokeText('SUNK!',x,y-12-q*22);ctx.fillText('SUNK!',x,y-12-q*22);ctx.restore()
+ }
+}
+function drawPickleHit(ctx,c,own){
+ const x=pOffset+(c%25)*pStep+pStep/2,y=pOffset+Math.floor(c/25)*pStep+pStep/2;
+ ctx.strokeStyle=own?'#fff4d2':'#ff7777';ctx.lineWidth=2.5;ctx.lineCap='round';
+ if(own){ctx.fillStyle='#d94242';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill()}
+ ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke();ctx.lineCap='butt';
 }
 function pPoint(e){const r=pc.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*780-pOffset)/pStep),y=Math.floor(((e.clientY-r.top)/r.height*780-pOffset)/pStep);return x>=0&&x<25&&y>=0&&y<25?{x,y,c:y*25+x}:null}
 function pCanPlace(ship){if(ship.x<0||ship.y<0||ship.x+(ship.v?1:pLengths[ship.id])>25||ship.y+(ship.v?pLengths[ship.id]:1)>25)return false;const used=new Set(pLocal.filter(x=>x.id!==ship.id).flatMap(pCells));return pCells(ship).every(c=>!used.has(c))}

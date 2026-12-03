@@ -16,3 +16,10 @@ test('targeting panel stays visible; both clocks disappear after deployment; gri
  const grid=app.slice(app.indexOf('pc.onpointerdown='),app.indexOf('pc.onpointermove='));
  assert.ok(!grid.includes('pickleShot')&&!grid.includes('selectTarget'));
 });
+
+test('enemy fleet positions revealed only after a whole pickle sinks',()=>{
+ const g=newBattle(['a','b'],0),ship=g.fleets.get('b').ships[0],coords=cells(ship);
+ advanceBattle(g,10000);assert.deepEqual(battleView(g,'a').sunkShips,[]);
+ fireShot(g,'a',coords[0],10001);assert.deepEqual(battleView(g,'a').sunkShips,[]);
+ fireShot(g,'a',coords[1],10301);assert.deepEqual(battleView(g,'a').sunkShips,[{...ship,seq:2}]);assert.deepEqual(battleView(g,'host').sunkShips,[{...ship,seq:2}]);assert.equal(battleView(g,'host').fleet,null);assert.equal(battleView(g,'a').fleet,g.fleets.get('a').ships);
+});
