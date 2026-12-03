@@ -22,7 +22,7 @@ function exitRoom(message){clearTimeout(copyToastTimer);$('copyToast').hidden=tr
 function resumeKey(code,name){return 'funsta-resume:'+code+':'+String(name).trim().slice(0,24).toLowerCase()}
 function rememberedToken(code,name){try{return localStorage.getItem(resumeKey(code,name))||undefined}catch{return undefined}}
 function rememberPlayer(s,name){if(s.host||!name)return;try{localStorage.setItem(resumeKey(s.code,name),s.token)}catch{}}
-function enter(s){session=s;rememberPlayer(s,s.name);sessionStorage.setItem('arena-session',JSON.stringify(s));$('entrance').hidden=true;$('arena').hidden=false;$('controls').hidden=!s.host;$('roomCode').textContent=s.code;$('connection').textContent='CONNECTING';renderedRound=-1;inkRev=-1;setGame('hunt');if(stream)stream.close();stream=new EventSource(apiBase+'/events?'+new URLSearchParams({code:s.code,token:s.token}));stream.onmessage=e=>{state=JSON.parse(e.data);if(!session.host){const me=state.players.find(p=>p.id===state.me);if(me)rememberPlayer(session,me.name)}if(state.topics)Object.assign(topics,state.topics);if(renderedRound===-1&&session.host){setGame(state.game);$('theme').value=state.theme;if(state.game==='pixel')$('pixelPrompt').value=state.theme;}offset=state.serverNow-Date.now();$('connection').textContent='LIVE • CONNECTED';render()};stream.addEventListener('barn',e=>{const v=JSON.parse(e.data);if(state?.game==='barn'&&state.round===v.round&&state.phase==='playing')receiveBarn(v)});stream.addEventListener('ink',e=>receiveInk(JSON.parse(e.data)));stream.addEventListener('removed',()=>exitRoom('Your teacher removed this player. Join again if needed.'));stream.onerror=()=>{if(stream.readyState===EventSource.CLOSED){exitRoom('This room is no longer available. Join again.');return}$('connection').textContent='RECONNECTING';notice('Connection interrupted. Reconnecting…',true)}}
+function enter(s){session=s;rememberPlayer(s,s.name);sessionStorage.setItem('arena-session',JSON.stringify(s));$('entrance').hidden=true;$('arena').hidden=false;$('controls').hidden=!s.host;$('roomCode').textContent=s.code;$('connection').textContent='CONNECTING';renderedRound=-1;inkRev=-1;setGame('hunt');if(stream)stream.close();stream=new EventSource(apiBase+'/events?'+new URLSearchParams({code:s.code,token:s.token}));stream.onmessage=e=>{state=JSON.parse(e.data);if(!session.host){const me=state.players.find(p=>p.id===state.me);if(me)rememberPlayer(session,me.name)}if(state.topics)Object.assign(topics,state.topics);if(renderedRound===-1&&session.host){setGame(state.game);$('theme').value=state.theme;if(state.game==='pixel')$('pixelPrompt').value=state.theme;}offset=state.serverNow-Date.now();$('connection').textContent='LIVE • CONNECTED';render()};stream.addEventListener('barn',e=>{const v=JSON.parse(e.data);if(state?.game==='barn'&&state.round===v.round&&state.phase==='playing')receiveBarn(v)});stream.addEventListener('ink',e=>receiveInk(JSON.parse(e.data)));stream.addEventListener('wabbleLive',e=>{const v=JSON.parse(e.data);if(session?.host&&state?.game==='wabble'&&state.phase==='playing'&&state.round===v.round){state.wabble.liveBoards=v.liveBoards;renderWabbleWall(state.wabble)}});stream.addEventListener('removed',()=>exitRoom('Your teacher removed this player. Join again if needed.'));stream.onerror=()=>{if(stream.readyState===EventSource.CLOSED){exitRoom('This room is no longer available. Join again.');return}$('connection').textContent='RECONNECTING';notice('Connection interrupted. Reconnecting…',true)}}
 
 const funstaFacts=["Funsta is ancient Greek for ‘don't burn the lamb’.","Funsta allegedly first appeared in a Greek cinema in 1963. The projector disagrees.","Aristotle invented Funsta while waiting for his souvlaki.","Plato's original game night was cancelled because nobody brought the dips.","Zeus once lost at Funsta and blamed the Wi-Fi on Mount Olympus.","Funsta was nearly named Tzatzikista.","An ancient Greek scroll describes Funsta as competitive sitting down.","The Oracle of Delphi predicted Funsta. She was vague about the release date.","Pythagoras preferred Funsta to triangles on weekends.","Funsta was invented when a philosopher ran out of olives.","An imaginary Greek law requires a rematch before dessert.","The Parthenon originally had a games room. The paperwork is missing.","Funsta is the unofficial sport of the imaginary island of Funtorini.","Homer's missing epic was entirely about a disputed high score.","Achilles had two weaknesses: his heel and timed quizzes.","Poseidon invented the splash screen. It was unnecessarily wet.","Medusa was banned from staring competitions. Funsta was her alternative.","Odysseus took ten years to get home because he kept playing one more round.","A Greek goat once became Funsta champion. Its answers were mostly baaa.","Funsta was briefly an Olympic event in 404 BC. Very briefly.","Archimedes shouted Eureka when he finally found the JOIN button.","Greek mythology has no explanation for forgetting your room code.","Aphrodite invented the heart emoji. Funsta historians refuse to comment.","The Minotaur was excellent at mazes but terrible at geography.","An ancient amphitheatre was the world's first alleged Funsta lobby.","Funsta translates loosely as ‘one more game, then baklava’.","Socrates asked too many questions and had to host the quiz.","The Greek alphabet once included a letter reserved for Funsta winners.","A Spartan warrior once surrendered rather than play another round.","Mount Olympus has excellent views and questionable mobile reception.","Funsta's imaginary headquarters are somewhere between Athens and the fridge.","Ancient Greek philosophers debated whether feta belongs on the leaderboard.","The Trojan Horse was actually a very elaborate invitation to game night.","Hermes delivered the first Funsta room code. He forgot one digit.","Funsta was discovered beneath a suspiciously large plate of moussaka.","An Athenian pottery fragment allegedly reads ‘your turn’.","The first Funsta trophy was a golden olive. It rolled away.","Greek scientists are still investigating whether baklava improves reaction time.","Funsta was originally played on clay tablets. Updates took centuries.","The original Funsta theme music was played on a very confused bouzouki.","The lost city of Atlantis had a perfect Funsta score. Apparently.","A Greek island once declared a public holiday for an imaginary quiz champion.","Alexander the Great conquered everything except the final trivia question.","The original Funsta timer was a philosopher counting slowly.","Funsta's mascot was nearly a donkey wearing a tiny laurel wreath.","An ancient Greek recipe for Funsta calls for two players and a generous pinch of chaos.","The Acropolis has never hosted Funsta. Not for lack of imaginary applications.","Funsta was once mistaken for a rare variety of olive.","A fictional Greek museum displays the world's first allegedly wireless dice.","Funsta is best served with friends, a little feta and absolutely no historical accuracy."];
 $('funstaFact').textContent=funstaFacts[Math.floor(Math.random()*funstaFacts.length)];
@@ -721,10 +721,10 @@ try{const saved=JSON.parse(sessionStorage.getItem('arena-session'));if(saved)ent
 let wbKey='',wbRev=-1,wbPending=new Map(),wbSelected=null,wbFlight=false,wbSignature='';
 const wbBonusLabel={DL:'2L',TL:'3L',DW:'2W',TW:'3W',STAR:'★'};
 function wbTile(letter,value){const tile=el('span','wb-tile');tile.append(el('b','',letter),el('small','',value));return tile}
-function wbBoardNode(w,board,interactive=false){
+function wbBoardNode(w,board,interactive=false,draftCells=new Set()){
  const node=el('div','wb-grid');
  for(let c=0;c<100;c++){
-  const bonus=w.premiums[c],fixed=!!w.seed[c],letter=board[c],pending=interactive&&wbPending.has(c),tileId=pending?wbPending.get(c):null;
+  const bonus=w.premiums[c],fixed=!!w.seed[c],letter=board[c],pending=interactive?wbPending.has(c):draftCells.has(c);
   const cell=el(interactive?'button':'div','wb-cell'+(bonus?' wb-'+bonus.toLowerCase():'')+(letter?' wb-occupied':'')+(fixed?' wb-seed':'')+(pending?' wb-pending':''));
   if(interactive){cell.type='button';cell.dataset.cell=c;cell.disabled=!!letter&&!pending||wbFlight;cell.setAttribute('aria-label','Row '+(Math.floor(c/10)+1)+' column '+(c%10+1)+(letter?' '+letter:bonus?' '+bonus:''));cell.onclick=()=>wbPlace(c);cell.ondragover=e=>{if(!letter&&!wbFlight)e.preventDefault()};cell.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(/^wabble:[0-7]$/.test(raw)){wbSelected=Number(raw.at(-1));wbPlace(c)}}}
   if(letter)cell.append(wbTile(letter,w.values[letter]||1));else if(bonus)cell.append(el('span','wb-bonus-label',wbBonusLabel[bonus]));
@@ -744,12 +744,13 @@ function wbPlace(cell){
  const w=state.wabble;if(w.board[cell])return;
  if(wbPending.has(cell)&&wbSelected===null){wbSelected=wbPending.get(cell);wbPending.delete(cell)}
  else if(wbSelected!==null&&!w.used.includes(wbSelected)){for(const [c,t] of wbPending)if(t===wbSelected)wbPending.delete(c);wbPending.set(cell,wbSelected);wbSelected=null}
- renderWabble(state,true)
+ renderWabble(state,true);queueWabbleDraft()
 }
 function renderWabble(s,force=false){
  const w=s.wabble,key=s.code+':'+s.round,active=s.phase==='playing'&&!session.host&&w.participant;
  if(key!==wbKey||w.rev!==wbRev){wbKey=key;wbRev=w.rev;wbPending.clear();wbSelected=null;wbFlight=false;wbSignature='';$('wabbleFeedback').textContent=w.last?(w.last.wabble?'WABBLE! +25 BONUS · ':'')+'+'+w.last.points+' POINTS · '+w.last.words.map(x=>x.word).join(' · '):''}
  if(!active){wbPending.clear();wbSelected=null}
+ const wall=session.host&&s.phase==='playing';$('wabbleLiveWall').hidden=!wall;$('wabbleBoard').hidden=wall;$('wabble').classList.toggle('wb-host',wall);if(wall)renderWabbleWall(w);else{wbWallKey='';$('wabbleLiveWall').replaceChildren();if($('wabbleFocus').open)$('wabbleFocus').close()}
  const lead=session.host?Math.max(0,...s.players.map(p=>p.score)):w.score;
  const sig=key+':'+w.rev+':'+s.phase+':'+active+':'+wbFlight+':'+wbSelected+':'+lead+':'+JSON.stringify([...wbPending])+':'+JSON.stringify(w.gallery||[]);
  if(sig===wbSignature&&!force)return;wbSignature=sig;
@@ -760,15 +761,51 @@ function renderWabble(s,force=false){
  if(active){const pending=new Set(wbPending.values());w.rack.forEach((letter,i)=>{const unavailable=w.used.includes(i)||pending.has(i),b=el('button','wb-rack-tile'+(i===wbSelected?' wb-selected':'')+(unavailable?' wb-used':''));b.type='button';b.disabled=unavailable||wbFlight;b.draggable=!b.disabled;b.setAttribute('aria-label',letter+' '+w.values[letter]+' points');b.setAttribute('aria-pressed',String(i===wbSelected));b.append(wbTile(letter,w.values[letter]));b.onclick=()=>{if(wbInteractive()){wbSelected=wbSelected===i?null:i;renderWabble(state,true)}};b.ondragstart=e=>{e.dataTransfer.setData('text/plain','wabble:'+i);e.dataTransfer.effectAllowed='move'};$('wabbleRack').append(b)})}
  $('wabbleUndo').disabled=!wbPending.size||wbFlight;$('wabbleClear').disabled=!wbPending.size||wbFlight;$('wabblePlay').disabled=!wbPending.size||wbFlight;
  $('wabbleWords').replaceChildren(...w.words.map(x=>el('span','wb-word',x.word+' +'+x.points)));
- if(session.host&&s.phase==='playing')$('wabbleFeedback').textContent='Shared letters: '+w.rack.join('  ·  ')+'  |  Boards revealed at the end';
+ if(session.host&&s.phase==='playing')$('wabbleFeedback').textContent='Shared letters: '+w.rack.join('  ·  ')+'  |  Live student boards';
  else if(!w.participant&&!session.host)$('wabbleFeedback').textContent='Spectating this round';
  const final=$('wabbleFinalGallery');final.hidden=s.phase!=='finished'||!w.gallery?.length;if(!final.hidden)drawWabbleGallery(final,w);else final.replaceChildren();
 }
-$('wabbleUndo').onclick=()=>{if(!wbInteractive())return;const cell=[...wbPending.keys()].at(-1);if(cell!==undefined)wbPending.delete(cell);wbSelected=null;renderWabble(state,true)};
-$('wabbleClear').onclick=()=>{if(!wbInteractive())return;wbPending.clear();wbSelected=null;renderWabble(state,true)};
+$('wabbleUndo').onclick=()=>{if(!wbInteractive())return;const cell=[...wbPending.keys()].at(-1);if(cell!==undefined)wbPending.delete(cell);wbSelected=null;renderWabble(state,true);queueWabbleDraft()};
+$('wabbleClear').onclick=()=>{if(!wbInteractive())return;wbPending.clear();wbSelected=null;renderWabble(state,true);queueWabbleDraft()};
 $('wabblePlay').onclick=async()=>{
  if(!wbInteractive()||!wbPending.size)return;
  const key=wbKey,rev=wbRev;wbFlight=true;renderWabble(state,true);
  try{const r=await api('action',{...session,action:'wabblePlay',round:state.round,rev,tiles:[...wbPending].map(([cell,tile])=>({cell,tile}))});if(wbKey===key){if(wbRev===rev){wbPending.clear();wbSelected=null;wbFlight=false;renderWabble(state,true)}$('wabbleFeedback').textContent=(r.wabble?'WABBLE! +25 BONUS · ':'')+'+'+r.points+' POINTS · '+r.words.map(x=>x.word).join(' · ')}}
  catch(e){if(wbKey===key&&wbRev===rev){$('wabbleFeedback').textContent=e.message;wbFlight=false;renderWabble(state,true)}}
 };
+
+let wbDraftTimer=0,wbDraftSeq=0,wbWallKey='',wbFocusId=null;
+function queueWabbleDraft(){
+ clearTimeout(wbDraftTimer);if(!wbInteractive())return;
+ const key=wbKey,rev=wbRev,round=state.round;
+ wbDraftTimer=setTimeout(()=>{if(!wbInteractive()||key!==wbKey||rev!==wbRev)return;
+  const tiles=[...wbPending].map(([cell,tile])=>({cell,tile}));wbDraftSeq=Math.max(wbDraftSeq+1,Date.now()*1000);
+  api('action',{...session,action:'wabbleDraft',round,rev,seq:wbDraftSeq,tiles}).catch(()=>{});
+ },130);
+}
+function wbLiveNode(w,entry){
+ const board=[...entry.board],draft=new Set();
+ for(const t of entry.draft||[]){board[t.cell]=w.rack[t.tile];draft.add(t.cell)}
+ return wbBoardNode(w,board,false,draft)
+}
+function renderWabbleWall(w){
+ const wall=$('wabbleLiveWall'),entries=w.liveBoards||[],key=state.code+':'+state.round;
+ if(wbWallKey!==key){wbWallKey=key;wall.replaceChildren()}
+ const existing=new Map([...wall.children].map(c=>[c.dataset.id,c]));
+ for(const entry of entries){
+  let card=existing.get(entry.id);existing.delete(entry.id);
+  if(!card){card=el('button','wb-live-card');card.type='button';card.dataset.id=entry.id;card.append(el('div','wb-live-name'),el('div','wb-live-board'),el('div','wb-live-meta'));card.onclick=()=>{wbFocusId=entry.id;renderWabbleFocus(state.wabble);if(!$('wabbleFocus').open)$('wabbleFocus').showModal()};wall.append(card)}
+  const online=state.players.find(p=>p.id===entry.id)?.online;
+  card.querySelector('.wb-live-name').textContent=entry.name;
+  card.querySelector('.wb-live-meta').textContent=entry.score+' pts · '+entry.used+'/8'+(online?'':' · offline');
+  const sig=entry.rev+':'+entry.draftSeq;if(card.dataset.sig!==sig){card.dataset.sig=sig;card.querySelector('.wb-live-board').replaceChildren(wbLiveNode(w,entry))}
+ }
+ for(const card of existing.values())card.remove();
+ if($('wabbleFocus').open)renderWabbleFocus(w)
+}
+function renderWabbleFocus(w){
+ const entry=w.liveBoards?.find(x=>x.id===wbFocusId);if(!entry){if($('wabbleFocus').open)$('wabbleFocus').close();return}
+ $('wabbleFocusTitle').textContent=entry.name+' · '+entry.score+' points · '+entry.used+'/8 tiles';
+ $('wabbleFocusBoard').replaceChildren(wbLiveNode(w,entry))
+}
+$('wabbleFocusClose').onclick=()=>$('wabbleFocus').close();
