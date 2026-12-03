@@ -20,7 +20,7 @@ export function validateQuiz(input){
 }
 export function newKaboot(input,ids,now=Date.now()){
  const quiz=validateQuiz(input);if(!ids.length)throw Error('At least one connected player is needed');
- return{quiz,ids:new Set(ids),index:0,phase:'question',started:now,deadline:now+quiz.questions[0].seconds*1000,answers:new Map(),results:new Map(),scores:new Map(ids.map(id=>[id,0])),counts:new Map(ids.map(id=>[id,0])),distribution:[0,0,0,0],credited:false}
+ return{quiz,ids:new Set(ids),index:0,phase:'question',started:now,deadline:now+quiz.questions[0].seconds*1000,answers:new Map(),results:new Map(),scores:new Map(ids.map(id=>[id,0])),counts:new Map(ids.map(id=>[id,0])),distribution:[0,0,0,0],credited:false,streaks:new Map(ids.map(id=>[id,{right:0,wrong:0,recovery:false}]))}
 }
 export function answerKaboot(g,id,index,choice,now=Date.now()){
  if(g.phase!=='question'||now>=g.deadline||index!==g.index||!g.ids.has(id))throw Error('This question is closed');
@@ -29,14 +29,27 @@ export function answerKaboot(g,id,index,choice,now=Date.now()){
  g.answers.set(id,{choice,elapsed:Math.max(0,now-g.started)});
  if(g.answers.size===g.ids.size)revealKaboot(g);
 }
+// Bonuses are credited once, only at reveal. Equal fastest times share the award.
 export function revealKaboot(g){
  if(g.phase!=='question')return false;
  const q=g.quiz.questions[g.index],duration=q.seconds*1000;g.distribution=[0,0,0,0];g.results=new Map();
+ const fastest=Math.min(Infinity,...[...g.answers.values()].filter(a=>a.choice===q.correct).map(a=>a.elapsed));
  for(const id of g.ids){const a=g.answers.get(id),correct=a?.choice===q.correct;
   if(a)g.distribution[a.choice]++;
-  const bonus=correct?Math.floor(10*Math.max(0,1-a.elapsed/duration)):0,points=correct?10+bonus:0;
+  const bonus=correct?Math.floor(10*Math.max(0,1-a.elapsed/duration)):0;
+  const streak=g.streaks.get(id),awards=[];
+  const add=(kind,label,points)=>awards.push({kind,label,points});
+  if(correct){
+   streak.right++;streak.wrong=0;
+   if(a.elapsed===fastest)add('lightning','LIGHTNING BRAIN!',5);
+   if(streak.right===3)add('fire','ON FIRE!',10);
+   if(streak.right===5)add('genius','GENIUS STREAK!',15);
+   if(streak.recovery&&streak.right===3){add('comeback','COMEBACK KID!',10);streak.recovery=false}
+   if(g.quiz.questions.length>=3&&g.index===g.quiz.questions.length-1&&(g.counts.get(id)||0)===g.index)add('perfect','PERFECT QUIZ!',20);
+  }else{streak.right=0;streak.wrong=a?streak.wrong+1:0;if(streak.wrong>=3)streak.recovery=true}
+  const points=correct?10+bonus+awards.reduce((sum,a)=>sum+a.points,0):0;
   g.scores.set(id,(g.scores.get(id)||0)+points);if(correct)g.counts.set(id,(g.counts.get(id)||0)+1);
-  g.results.set(id,{choice:a?.choice??null,elapsed:a?.elapsed??null,correct:!!correct,points,bonus,score:g.scores.get(id),correctCount:g.counts.get(id)});
+  g.results.set(id,{choice:a?.choice??null,elapsed:a?.elapsed??null,correct:!!correct,points,bonus,awards,score:g.scores.get(id),correctCount:g.counts.get(id)});
  }
  const correct=[...g.results.values()].filter(x=>x.correct).sort((a,b)=>a.elapsed-b.elapsed);
  for(const res of g.results.values()){res.position=1+[...g.scores.values()].filter(score=>score>res.score).length;res.questionPosition=res.correct?1+correct.filter(x=>x.elapsed<res.elapsed).length:null}
@@ -48,7 +61,7 @@ export function nextKaboot(g,now=Date.now()){
  if(g.index+1>=g.quiz.questions.length){g.phase='finished';return}
  g.index++;g.phase='question';g.started=now;g.deadline=now+g.quiz.questions[g.index].seconds*1000;g.answers=new Map();g.results=new Map();g.distribution=[0,0,0,0];
 }
-export function removeKaboot(g,id){g.ids.delete(id);g.answers.delete(id);g.scores.delete(id);g.counts.delete(id);g.results.delete(id);if(g.phase==='question'&&g.answers.size===g.ids.size)revealKaboot(g)}
+export function removeKaboot(g,id){g.ids.delete(id);g.answers.delete(id);g.scores.delete(id);g.counts.delete(id);g.streaks.delete(id);g.results.delete(id);if(g.phase==='question'&&g.answers.size===g.ids.size)revealKaboot(g)}
 export function kabootView(g,id,host=false){
  if(!g)return null;const q=g.quiz.questions[g.index],reveal=g.phase!=='question';
  return{title:g.quiz.title,index:g.index,count:g.quiz.questions.length,phase:g.phase,question:q.question,options:q.options,seconds:q.seconds,deadline:g.deadline,participant:g.ids.has(id),answered:g.answers.has(id),choice:g.answers.get(id)?.choice??null,answeredCount:g.answers.size,playerCount:g.ids.size,correct:reveal?q.correct:undefined,explanation:reveal?q.explanation:undefined,distribution:reveal?g.distribution:undefined,result:reveal?g.results.get(id):undefined,score:g.scores.get(id)||0,correctCount:g.counts.get(id)||0};
