@@ -3223,6 +3223,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-movie-quotes",
+    "quiz": {
+      "title": "Name That Movie! Iconic Movie Lines (All Ages)",
+      "questions": [
+        {
+          "question": "In which 1984 film does Arnold Schwarzenegger's character famously promise to return before leaving a police station?",
+          "options": [
+            "Predator",
+            "The Terminator",
+            "Commando",
+            "Total Recall"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The Terminator delivers his famous promise to return before leaving the police station."
+        },
+        {
+          "question": "Which animated movie features a space ranger whose catchphrase is about travelling beyond infinity?",
+          "options": [
+            "Cars",
+            "Shrek",
+            "Toy Story",
+            "Monsters, Inc."
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Buzz Lightyear's enthusiastic catchphrase is one of Toy Story's most recognisable moments."
+        },
+        {
+          "question": "In which movie does a police chief realise that his shark-hunting team needs a much larger boat?",
+          "options": [
+            "Jaws",
+            "The Meg",
+            "Deep Blue Sea",
+            "The Perfect Storm"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Chief Brody makes the famous observation after seeing the enormous shark."
+        },
+        {
+          "question": "Which film features Dorothy realising that she and her dog are no longer in Kansas?",
+          "options": [
+            "Alice in Wonderland",
+            "Mary Poppins",
+            "Peter Pan",
+            "The Wizard of Oz"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Dorothy makes the observation after arriving in the magical Land of Oz."
+        },
+        {
+          "question": "Which film features Darth Vader revealing his true relationship to Luke Skywalker?",
+          "options": [
+            "Return of the Jedi",
+            "The Empire Strikes Back",
+            "A New Hope",
+            "The Phantom Menace"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Vader reveals that he is Luke's father during their confrontation in The Empire Strikes Back."
+        },
+        {
+          "question": "Which animated film features a forgetful fish who encourages everyone to keep swimming?",
+          "options": [
+            "Finding Nemo",
+            "The Little Mermaid",
+            "Shark Tale",
+            "Moana"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Dory encourages Marlin to keep going during their search for Nemo."
+        },
+        {
+          "question": "In which film does a character warn that life is unpredictable by comparing it to a box of chocolates?",
+          "options": [
+            "Big",
+            "Cast Away",
+            "The Green Mile",
+            "Forrest Gump"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Forrest recalls his mother's advice about life's unpredictability."
+        },
+        {
+          "question": "Which film features a young wizard being told by Hagrid that he has magical abilities?",
+          "options": [
+            "The Chronicles of Narnia",
+            "Percy Jackson & the Olympians",
+            "Harry Potter and the Philosopher's Stone",
+            "The Sorcerer's Apprentice"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Hagrid reveals Harry's magical identity in the first Harry Potter film."
+        },
+        {
+          "question": "Which movie character famously calls a golden ring his precious possession?",
+          "options": [
+            "Gollum",
+            "Gandalf",
+            "Dumbledore",
+            "Legolas"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Gollum is obsessed with the One Ring in The Lord of the Rings films."
+        },
+        {
+          "question": "Which movie features an archaeologist explaining his fear of snakes after looking into an ancient chamber?",
+          "options": [
+            "The Mummy",
+            "Raiders of the Lost Ark",
+            "National Treasure",
+            "The Da Vinci Code"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Indiana Jones reacts to the snakes inside the Well of Souls."
+        },
+        {
+          "question": "In which movie do astronauts famously report a problem to mission control in Houston?",
+          "options": [
+            "Gravity",
+            "Interstellar",
+            "The Martian",
+            "Apollo 13"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Apollo 13 dramatises the astronauts' report of a serious spacecraft problem."
+        },
+        {
+          "question": "Which movie features a young lion learning a carefree philosophy from a meerkat and a warthog?",
+          "options": [
+            "Madagascar",
+            "The Jungle Book",
+            "The Lion King",
+            "Ice Age"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Timon and Pumbaa introduce Simba to their carefree philosophy."
+        },
+        {
+          "question": "Which movie features a boxer calling out Adrian's name after a big fight?",
+          "options": [
+            "Rocky",
+            "Creed",
+            "Raging Bull",
+            "Million Dollar Baby"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Rocky Balboa calls for Adrian after his fight with Apollo Creed."
+        },
+        {
+          "question": "In which movie does a character explain that a red pill will reveal the truth about reality?",
+          "options": [
+            "Inception",
+            "The Matrix",
+            "Minority Report",
+            "Ready Player One"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Morpheus offers Neo a choice between a red pill and a blue pill."
+        },
+        {
+          "question": "Which Australian movie features a crocodile hunter demonstrating that his knife is much larger than a mugger's?",
+          "options": [
+            "The Castle",
+            "The Adventures of Priscilla, Queen of the Desert",
+            "Babe",
+            "Crocodile Dundee"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Mick Dundee calmly turns the tables on a would-be mugger in New York."
+        },
+        {
+          "question": "Which animated film features a snowman enthusiastically explaining his love of warm hugs?",
+          "options": [
+            "Tangled",
+            "Brave",
+            "Frozen",
+            "Moana"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Olaf introduces himself as a snowman who loves warm hugs."
+        },
+        {
+          "question": "CHALLENGE: Which film features a courtroom confrontation in which Colonel Jessup declares that the lawyer cannot handle the truth?",
+          "options": [
+            "A Few Good Men",
+            "The Firm",
+            "The Pelican Brief",
+            "Philadelphia"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Jack Nicholson plays Colonel Jessup in the courtroom climax of A Few Good Men."
+        },
+        {
+          "question": "CHALLENGE: Which classic film ends with Rick telling Louis that their friendship is just beginning?",
+          "options": [
+            "Gone with the Wind",
+            "Casablanca",
+            "Citizen Kane",
+            "The Maltese Falcon"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Rick and Louis walk away together at the end of Casablanca."
+        },
+        {
+          "question": "CHALLENGE: Which Australian comedy features Darryl Kerrigan expressing delight at the serenity of a holiday spot?",
+          "options": [
+            "Muriel's Wedding",
+            "The Dish",
+            "Strictly Ballroom",
+            "The Castle"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Darryl loves the tranquillity of his family's holiday property at Bonnie Doon."
+        },
+        {
+          "question": "CHALLENGE: Which 1976 film features a troubled television news anchor urging viewers to shout their anger out of their windows?",
+          "options": [
+            "All the President's Men",
+            "Broadcast News",
+            "Network",
+            "The Conversation"
+          ],
+          "correct": 2,
+          "seconds": 30,
+          "explanation": "Howard Beale delivers his famous angry broadcast in Network."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
