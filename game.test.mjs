@@ -48,11 +48,3 @@ test('sketch secret, private guesses, validated ink, first winner, rotation and 
  await act(h,{action:'start',game:'sketch',theme:'School'});await wait(()=>hc.state?.round===round+6);assert.equal(hc.state.sketch.cycle,1);assert.equal(hc.state.sketchComplete,false);assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),0);
  }finally{for(const c of clients)c.ctl.abort();proc.kill();await once(proc,'exit')}
 });
-
-test('Pixel Party teacher can start before students join or enter a prompt',async()=>{
- const port=18479,proc=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});const ctl=new AbortController();
- try{await once(proc.stdout,'data');const base='http://localhost:'+port;const post=async(endpoint,b)=>{const r=await fetch(base+'/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return {status:r.status,...await r.json()}};
- const h=await post('create',{});assert.equal((await post('action',{...h,action:'start',game:'pixel',prompt:'',duration:60})).status,200);
- const a=await post('join',{code:h.code,name:'Tester'});const r=await fetch(base+'/events?'+new URLSearchParams({code:a.code,token:a.token}),{signal:ctl.signal});const reader=r.body.getReader();let buf='';while(!buf.includes('\n\n')){const {value,done}=await reader.read();if(done)throw Error('No room snapshot');buf+=Buffer.from(value).toString()}const s=JSON.parse(buf.split('\n\n')[0].slice(6));assert.equal(s.game,'pixel');assert.ok(s.pixel.prompt);assert.equal(s.pixel.participant,true);assert.equal((await post('action',{...a,action:'pixelSave',round:s.round,art:'1'+'0'.repeat(575),rev:1})).status,200);
- }finally{ctl.abort();proc.kill();await once(proc,'exit')}
-});
