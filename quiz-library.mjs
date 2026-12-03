@@ -1735,6 +1735,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "kids-superheroes-anime",
+    "quiz": {
+      "title": "Heroes Assemble! Marvel, DC & Anime (Kids)",
+      "questions": [
+        {
+          "question": "What is Spider-Man's real name in the original Marvel comics?",
+          "options": [
+            "Bruce Banner",
+            "Peter Parker",
+            "Tony Stark",
+            "Steve Rogers"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Peter Parker is the original Spider-Man."
+        },
+        {
+          "question": "Which DC superhero protects Gotham City?",
+          "options": [
+            "Superman",
+            "Aquaman",
+            "Batman",
+            "The Flash"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Batman protects Gotham City from villains such as the Joker."
+        },
+        {
+          "question": "What is the name of the yellow Pokémon that travels with Ash in the original Pokémon anime?",
+          "options": [
+            "Pikachu",
+            "Eevee",
+            "Meowth",
+            "Psyduck"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Pikachu is Ash's famous Electric-type partner."
+        },
+        {
+          "question": "Which Marvel superhero carries a circular shield decorated with a star?",
+          "options": [
+            "Thor",
+            "Hawkeye",
+            "Black Panther",
+            "Captain America"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Captain America's shield is decorated with a star and red, white and blue rings."
+        },
+        {
+          "question": "In Naruto, what is Naruto Uzumaki training to become?",
+          "options": [
+            "A pirate",
+            "A ninja",
+            "A wizard",
+            "A detective"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Naruto trains as a ninja and dreams of becoming Hokage."
+        },
+        {
+          "question": "Which superhero is originally from the planet Krypton?",
+          "options": [
+            "Superman",
+            "Batman",
+            "Wonder Woman",
+            "Green Arrow"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Superman was born on Krypton and raised on Earth."
+        },
+        {
+          "question": "What is the name of Thor's famous hammer?",
+          "options": [
+            "Stormbreaker",
+            "Excalibur",
+            "Gungnir",
+            "Mjolnir"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Mjolnir is Thor's famous enchanted hammer."
+        },
+        {
+          "question": "In One Piece, which character wears a straw hat and dreams of becoming King of the Pirates?",
+          "options": [
+            "Zoro",
+            "Sanji",
+            "Monkey D. Luffy",
+            "Usopp"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Luffy leads the Straw Hat Pirates and dreams of becoming Pirate King."
+        },
+        {
+          "question": "What is the real name of the scientist who transforms into the Hulk?",
+          "options": [
+            "Bruce Banner",
+            "Stephen Strange",
+            "Scott Lang",
+            "Reed Richards"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Bruce Banner transforms into the Hulk."
+        },
+        {
+          "question": "Which DC superhero is famous for running at incredible speeds?",
+          "options": [
+            "Green Lantern",
+            "The Flash",
+            "Cyborg",
+            "Aquaman"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The Flash possesses extraordinary super-speed."
+        },
+        {
+          "question": "In Dragon Ball, who is the main hero famous for the Kamehameha attack?",
+          "options": [
+            "Vegeta",
+            "Piccolo",
+            "Krillin",
+            "Goku"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Goku is the central hero of Dragon Ball and frequently uses the Kamehameha."
+        },
+        {
+          "question": "What is the name of the fictional African nation protected by Black Panther?",
+          "options": [
+            "Genosha",
+            "Latveria",
+            "Wakanda",
+            "Sokovia"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Wakanda is the technologically advanced nation protected by Black Panther."
+        },
+        {
+          "question": "Which DC superhero carries the Lasso of Truth?",
+          "options": [
+            "Wonder Woman",
+            "Supergirl",
+            "Batgirl",
+            "Black Canary"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Wonder Woman uses the magical Lasso of Truth."
+        },
+        {
+          "question": "In Demon Slayer, what is the name of Tanjiro's younger sister?",
+          "options": [
+            "Shinobu",
+            "Nezuko",
+            "Mitsuri",
+            "Kanao"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Nezuko Kamado is Tanjiro's younger sister."
+        },
+        {
+          "question": "Which Marvel villain collects the Infinity Stones in Avengers: Infinity War?",
+          "options": [
+            "Loki",
+            "Ultron",
+            "Red Skull",
+            "Thanos"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Thanos seeks all six Infinity Stones."
+        },
+        {
+          "question": "In My Hero Academia, what are people's superhuman abilities commonly called?",
+          "options": [
+            "Skills",
+            "Talents",
+            "Quirks",
+            "Powersets"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Superhuman abilities in My Hero Academia are known as Quirks."
+        },
+        {
+          "question": "Which metal coats Wolverine's skeleton and claws in the familiar X-Men comic storyline?",
+          "options": [
+            "Adamantium",
+            "Vibranium",
+            "Titanium",
+            "Uru"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Wolverine's skeleton and claws are famously bonded with adamantium."
+        },
+        {
+          "question": "What is the real name of Batman's butler?",
+          "options": [
+            "Jim Gordon",
+            "Alfred Pennyworth",
+            "Lucius Fox",
+            "Harvey Dent"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Alfred Pennyworth is Bruce Wayne's trusted butler and ally."
+        },
+        {
+          "question": "In Pokémon, what is the name of the villainous team that includes Jessie, James and Meowth?",
+          "options": [
+            "Team Aqua",
+            "Team Galactic",
+            "Team Magma",
+            "Team Rocket"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Jessie, James and Meowth are members of Team Rocket."
+        },
+        {
+          "question": "In One Piece, which member of the Straw Hat Pirates is famous for fighting with three swords?",
+          "options": [
+            "Sanji",
+            "Usopp",
+            "Roronoa Zoro",
+            "Franky"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "Zoro is famous for his Three Sword Style."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
