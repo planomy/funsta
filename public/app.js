@@ -434,17 +434,31 @@ const kabootDemoQuiz={title:'Family warm-up',questions:[
 const kabootAiPrompt='Create a Kaboot multiple-choice quiz for Funsta.\nTopic or source material: [insert topic or paste lesson material]\nAge/year level: [insert]\nNumber of questions: [insert 1–40]\nDifficulty: [insert]\nReturn ONLY valid JSON, with no markdown or commentary. Use exactly this format:\n'+JSON.stringify({title:'Quiz title',questions:[{question:'Question text',options:['First option','Second option','Third option','Fourth option'],correct:0,seconds:20,explanation:'One short explanation of the correct answer.'}]},null,2)+'\nRules: Each question must have exactly four distinct plausible options and exactly one unambiguously correct answer. correct is a ZERO-BASED integer (0 for first, 1 for second, 2 for third, 3 for fourth). Vary correct-answer positions. seconds must be an integer from 5 to 120; allow enough thinking time. Use Australian English and age-appropriate wording. Title max 100 characters, question max 300, each option max 160, explanation max 400. When given lesson material, use only facts supported by that material. Check every answer and calculation. No ambiguous wording.';
 let kabootValidated=null,kabootPreviewIndex=0,kabootImportGeneration=0,kabootKey='',kabootPhase='',kabootFlight=false;
 const kabootShapes=['▲','◆','●','■'];
-function readKabootJson(){let raw=$('kabootJson').value.trim();if(!raw)throw Error('Paste or open a quiz first');raw=raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');try{return JSON.parse(raw)}catch{throw Error('Invalid JSON. Copy the full quiz including the opening and closing braces.')}}
+function readKabootJson(){let raw=$('kabootJson').value.trim();if(!raw)throw Error('Paste or open a quiz first');raw=raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');try{return JSON.parse(raw)}catch{throw Error('That quiz could not be read. Copy the complete response from ChatGPT and try again.')}}
 function kabootStatus(text,bad=false){$('kabootImportStatus').textContent=text;$('kabootImportStatus').classList.toggle('bad',bad)}
 function invalidateKaboot(){kabootImportGeneration++;kabootValidated=null;$('kabootPreviewPane').hidden=true;$('kabootDownload').disabled=true;kabootStatus('')}
 $('kabootJson').addEventListener('input',invalidateKaboot);
-$('kabootCopyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(kabootAiPrompt);kabootStatus('✓ AI prompt copied');$('kabootPromptFallback').hidden=true}catch{$('kabootPromptFallback').value=kabootAiPrompt;$('kabootPromptFallback').hidden=false;$('kabootPromptFallback').select();kabootStatus('Select and copy the prompt above.')}};
+$('kabootCopyPrompt').onclick=()=>$('kabootAiDialog').showModal();
+$('kabootAiClose').onclick=()=>$('kabootAiDialog').close();
+$('kabootAiForm').onsubmit=async e=>{
+ e.preventDefault();
+ const topic=$('kabootAiTopic').value.trim(),audience=$('kabootAiAudience').value.trim();
+ if(!topic||!audience)return;
+ const prompt=kabootAiPrompt.replace('[insert topic or paste lesson material]',()=>topic).replace('[insert]',()=>audience).replace('[insert 1–40]',()=>$('kabootAiCount').value).replace('[insert]',()=>$('kabootAiDifficulty').value);
+ const tab=window.open('about:blank','_blank');
+ if(tab)tab.opener=null;
+ try{await navigator.clipboard.writeText(prompt);$('kabootPromptFallback').hidden=true;kabootStatus('✓ Prompt copied. Paste it into ChatGPT, then paste your quiz here.')}
+ catch{$('kabootPromptFallback').value=prompt;$('kabootPromptFallback').hidden=false;kabootStatus('Copy the prompt above and paste it into ChatGPT.')}
+ $('kabootAiDialog').close();
+ if(!$('kabootPromptFallback').hidden)$('kabootPromptFallback').select();
+ if(tab)tab.location.href='https://chatgpt.com/';else kabootStatus('Open ChatGPT in a new tab and paste your prompt.');
+};
 $('kabootLoad').onclick=()=>$('kabootFile').click();
 $('kabootFile').onchange=async()=>{const f=$('kabootFile').files[0];if(!f)return;try{if(f.size>100000)throw Error('Quiz file is too large');$('kabootJson').value=await f.text();invalidateKaboot();await previewKaboot()}catch(e){kabootStatus(e.message,true)}finally{$('kabootFile').value=''}};
 $('kabootDemo').onclick=()=>{$('kabootJson').value=JSON.stringify(kabootDemoQuiz,null,2);invalidateKaboot();previewKaboot()};
 $('kabootPreview').onclick=()=>previewKaboot();
 async function previewKaboot(){
- const generation=++kabootImportGeneration;try{const quiz=readKabootJson();const res=await api('action',{...session,action:'kabootValidate',quiz});if(generation!==kabootImportGeneration)return;kabootValidated=res.quiz;kabootPreviewIndex=0;$('kabootPreviewPane').hidden=false;$('kabootDownload').disabled=false;kabootStatus('✓ '+res.quiz.questions.length+' questions ready');renderKabootPreview()}
+ const generation=++kabootImportGeneration;try{const quiz=readKabootJson();const res=await api('action',{...session,action:'kabootValidate',quiz});if(generation!==kabootImportGeneration)return;kabootValidated=res.quiz;kabootPreviewIndex=0;$('kabootPreviewPane').hidden=false;$('kabootDownload').disabled=false;kabootStatus('✓ '+res.quiz.questions.length+' questions ready to play');renderKabootPreview()}
  catch(e){if(generation!==kabootImportGeneration)return;kabootValidated=null;$('kabootPreviewPane').hidden=true;$('kabootDownload').disabled=true;kabootStatus(e.message,true)}
 }
 function kabootTile(option,i,interactive=false){const node=el(interactive?'button':'div','kaboot-answer kaboot-a'+i);if(interactive)node.type='button';node.append(el('span','kaboot-shape',kabootShapes[i]),el('span','kaboot-option',option),el('span','kaboot-mark'));return node}
