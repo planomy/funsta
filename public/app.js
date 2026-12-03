@@ -128,7 +128,7 @@ for(const id of ['guessWord','word']){const input=$(id);input.addEventListener('
 window.addEventListener('resize',updateTypingViewport);window.visualViewport?.addEventListener('resize',updateTypingViewport);window.visualViewport?.addEventListener('scroll',updateTypingViewport);
 
 // PICKLE PANIC: one private fleet / public bombardment board.
-const pc=$('pickleCanvas'),px=pc.getContext('2d'),pickleImage=new Image();pickleImage.src='/pickle.webp';const redPickle=document.createElement('canvas');
+const pc=$('pickleCanvas'),px=pc.getContext('2d'),pickleImage=new Image();pickleImage.src='/pickle.webp';const redPickle=document.createElement('canvas'),charcoalPickle=document.createElement('canvas');
 function tintPickle(){
  if(!pickleImage.naturalWidth)return;
  redPickle.width=pickleImage.naturalWidth;redPickle.height=pickleImage.naturalHeight;
@@ -136,6 +136,11 @@ function tintPickle(){
  const img=c.getImageData(0,0,redPickle.width,redPickle.height),d=img.data;
  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]&&g>r*1.04&&g>b*1.12){d[i]=Math.min(255,g*1.08+16);d[i+1]=Math.round(g*.28);d[i+2]=Math.round(g*.24)}}
  c.putImageData(img,0,0);
+ charcoalPickle.width=pickleImage.naturalWidth;charcoalPickle.height=pickleImage.naturalHeight;
+ const grey=charcoalPickle.getContext('2d');grey.drawImage(pickleImage,0,0);
+ const charcoal=grey.getImageData(0,0,charcoalPickle.width,charcoalPickle.height),pixels=charcoal.data;
+ for(let i=0;i<pixels.length;i+=4){if(!pixels[i+3])continue;const lum=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2],tone=Math.round(14+lum*.20);pixels[i]=tone;pixels[i+1]=tone+3;pixels[i+2]=tone+7}
+ grey.putImageData(charcoal,0,0);
 }
 pickleImage.onload=()=>{tintPickle();if(state?.game==='pickle')drawPickles()};if(pickleImage.complete&&pickleImage.naturalWidth)tintPickle();
 const pSize=25,pStep=29,pOffset=43,pLengths=[2,2,3,3,4];
@@ -160,12 +165,12 @@ function renderPickle(s){
  $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
  pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);updatePickleFx(p);drawPickles();
 }
-function drawPickleSprite(ctx,ship,dead,scale=1){
+function drawPickleSprite(ctx,ship,dead,scale=1,own=false){
  const o=pOffset,t=pStep,x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t,sw=pLengths[ship.id]*t-4,sh=t-4;
  ctx.save();ctx.translate(x+w/2,y+h/2);if(ship.v)ctx.rotate(Math.PI/2);ctx.scale(1+(1-scale)*.12,scale);
- const image=dead?redPickle:pickleImage;
- if(pickleImage.complete&&pickleImage.naturalWidth&&(!dead||redPickle.width))ctx.drawImage(image,-sw/2,-sh/2,sw,sh);
- else{ctx.fillStyle=dead?'#e24c49':'#85af40';ctx.beginPath();ctx.roundRect(-sw/2,-sh/2,sw,sh,sh/2);ctx.fill()}
+ const image=dead?(own?charcoalPickle:redPickle):pickleImage;
+ if(pickleImage.complete&&pickleImage.naturalWidth&&(!dead||image.width))ctx.drawImage(image,-sw/2,-sh/2,sw,sh);
+ else{ctx.fillStyle=dead?(own?'#25282c':'#e24c49'):'#85af40';ctx.beginPath();ctx.roundRect(-sw/2,-sh/2,sw,sh,sh/2);ctx.fill()}
  ctx.restore();
 }
 function updatePickleFx(p){
@@ -194,7 +199,7 @@ function drawPickles(){
  ctx.fillStyle=hits.has(c)?'#44343e':misses.has(c)?((x+y)%2?'#0b1e30':'#0d2336'):((x+y)%2?'#193e59':'#1c435f');ctx.fillRect(xx+1,yy+1,t-2,t-2)}
  const seen=new Set();for(const ship of revealed){const key=keyFor(ship);if(seen.has(key))continue;seen.add(key);drawPickleSprite(ctx,ship,true,scaleFor(ship))}
  for(const ship of pLocal){
-  const dead=pCells(ship).every(c=>hits.has(c));drawPickleSprite(ctx,ship,dead,dead?scaleFor(ship):1);
+  const dead=pCells(ship).every(c=>hits.has(c));drawPickleSprite(ctx,ship,dead,dead?scaleFor(ship):1,true);
   if(pSelectedShip===ship.id&&p.phase==='deploy'){const x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t;ctx.strokeStyle='#ffe184';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2)}
  }
  const ownCells=new Set(pLocal.flatMap(pCells));

@@ -50,3 +50,11 @@ test('board uses private misses and dark blue fills, not incoming miss markers',
  assert.ok(!draw.includes('incoming.has(c)'));
  assert.ok(!draw.includes('#34383f'));
 });
+
+test('own sunk sprites are charcoal while enemy wrecks remain red',async()=>{
+ const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('./public/app.js',import.meta.url),'utf8');
+ assert.ok(app.includes("const image=dead?(own?charcoalPickle:redPickle):pickleImage"));
+ assert.ok(app.includes("drawPickleSprite(ctx,ship,dead,dead?scaleFor(ship):1,true)"));
+ assert.ok(app.includes("drawPickleSprite(ctx,ship,true,scaleFor(ship))"));
+ assert.ok(app.includes("tone=Math.round(14+lum*.20)"));
+});
