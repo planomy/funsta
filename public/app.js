@@ -153,11 +153,12 @@ async function claim(a,b){preview(null,null);tap=null;const r=await action({acti
 $('board').onpointerdown=e=>{if(session.host||state?.phase!=='playing')return;const p=coord(e.target);if(!p)return;e.preventDefault();drag={start:p,end:p};$('board').setPointerCapture(e.pointerId);preview(tap||p,p)};$('board').onpointermove=e=>{if(!drag)return;const p=coord(document.elementFromPoint(e.clientX,e.clientY));if(p){drag.end=p;preview(drag.start,p)}};$('board').onpointerup=e=>{if(!drag)return;const p=coord(document.elementFromPoint(e.clientX,e.clientY))||drag.end;const a=drag.start;drag=null;if(!same(a,p)){claim(a,p)}else if(tap&&!same(tap,p)){claim(tap,p)}else{tap=p;preview(p,p)}};$('board').onpointercancel=()=>{drag=tap=null;preview(null,null)};$('board').onkeydown=e=>{if(!['Enter',' '].includes(e.key)||session.host||state?.phase!=='playing')return;const p=coord(e.target);if(!p)return;e.preventDefault();if(tap&&!same(tap,p))claim(tap,p);else{tap=p;preview(p,p)}};
 $('wordForm').onsubmit=async e=>{e.preventDefault();if(state?.phase!=='playing')return;const input=$('word'),word=input.value.trim();if(!word)return;input.focus({preventScroll:true});const round=state.round;const r=await action({action:'claim',round,word});if(r&&state?.round===round){if(input.value.trim()===word)input.value='';notice(r.word+'  +'+r.points+' points')}};
 // Sketch & Guess. Coordinates are normalised to a fixed drawing surface; batches keep network traffic low.
-const canvas=$('sketchCanvas'),ctx=canvas.getContext('2d'),colors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
+const canvas=$('sketchCanvas'),ctx=canvas.getContext('2d',{alpha:false}),colors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
 let inkColor=colors[0],inkRound=-1,inkRev=-1,inkDown=null,inkPending=[],inkFlight=false,inkGeneration=0;
 function canDraw(){return state?.game==='sketch'&&state.phase==='playing'&&state.me&&state.me===state.sketch?.drawerId}
 function paint(seg){const [x,y,ex,ey,color,size]=seg;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x,y*.7);ctx.lineTo(ex,ey*.7);ctx.stroke();if(x===ex&&y===ey){ctx.beginPath();ctx.arc(x,y*.7,size/2,0,Math.PI*2);ctx.fill()}}
-function wipe(){ctx.clearRect(0,0,1000,700)}
+function wipe(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height)}
+wipe();
 function renderSketch(s){const d=s.sketch,playing=s.phase==='playing',artist=!!canDraw();if(inkRound!==s.round){inkRound=s.round;inkRev=-1;inkPending=[];inkDown=null;inkGeneration++;$('guessWord').value=''}
  if(inkRev!==d.rev){wipe();d.ink.forEach(paint);inkRev=d.rev;inkPending.forEach(paint)}
  $('sketchTitle').textContent=artist?'Your turn to draw':d.drawerName+' is drawing';

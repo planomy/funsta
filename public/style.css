@@ -143,3 +143,7 @@
  .podium-score{font-size:12px}.podium-name{font-size:12px}.podium-medal{font-size:30px}
  .place-1 .podium-step{height:100px}.place-2 .podium-step{height:75px}.place-3 .podium-step{height:55px}
 }
+
+/* Drawing surfaces preserve paper and ink colours, independently of OS theme. */
+#sketchCanvas,#pixelCanvas,.pixel-thumb{color-scheme:only light;background-color:#fff;forced-color-adjust:none}
+.ink-palette,.pixel-palette,.swatch,.pixel-swatch{color-scheme:only light;forced-color-adjust:none}
