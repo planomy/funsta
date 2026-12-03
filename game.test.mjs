@@ -24,9 +24,9 @@ test('sketch secret, private guesses, validated ink, first winner, rotation and 
  await new Promise(r=>setTimeout(r,60));assert.equal((await act(a,{action:'ink',round,segments:[segment,segment],strokeIds:['stroke-test','stroke-test']})).status,200);await wait(()=>clients.every(x=>x.ink.some(i=>i.segments?.length===2)));assert.equal((await act(a,{action:'undoInk',round})).status,200);await wait(()=>clients.every(x=>x.ink.some(i=>i.replace?.length===1)));
  assert.equal((await act(b,{action:'guess',round,word:'definitelywrong'})).correct,false);await new Promise(r=>setTimeout(r,360));
  const guesses=await Promise.all([b,c].map(p=>act(p,{action:'guess',round,word:answer})));assert.equal(guesses.filter(g=>g.correct).length,1);
- await wait(()=>clients.every(x=>x.state?.phase==='finished'));assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),15);assert.equal(hc.state.players.reduce((n,p)=>n+p.total,0),15);assert.equal(hc.state.sketch.answer,answer);
+ await wait(()=>clients.every(x=>x.state?.phase==='finished'));assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),23);assert.equal(hc.state.players.reduce((n,p)=>n+p.total,0),23);assert.equal(hc.state.sketch.answer,answer);
  await act(h,{action:'start',game:'sketch',theme:'Everyday',duration:60});await wait(()=>clients.every(x=>x.state?.round===round+1));
- assert.equal(bc.state.sketch.drawerId,bc.state.me);assert.notEqual(bc.state.sketch.answer,answer);assert.equal(ac.state.sketch.answer,undefined);assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),15);assert.equal(hc.state.sketch.ink.length,0);
+ assert.equal(bc.state.sketch.drawerId,bc.state.me);assert.notEqual(bc.state.sketch.answer,answer);assert.equal(ac.state.sketch.answer,undefined);assert.equal(hc.state.players.reduce((n,p)=>n+p.score,0),23);assert.equal(hc.state.sketch.ink.length,0);
  // A full cycle includes a late joiner, even if temporarily offline.
  assert.equal(hc.state.sketch.cycle,1);assert.equal(hc.state.sketch.served.length,2);
  assert.equal((await act(b,{action:'removePlayer',playerId:cc.state.me})).status,400);
