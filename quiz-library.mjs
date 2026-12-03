@@ -991,6 +991,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "adult-scandals",
+    "quiz": {
+      "title": "Spill the Tea! Scandals & Celebrity Drama (Adults)",
+      "questions": [
+        {
+          "question": "Which singer's 2009 MTV Video Music Awards acceptance speech was interrupted by Kanye West?",
+          "options": [
+            "Lady Gaga",
+            "Taylor Swift",
+            "Katy Perry",
+            "Rihanna"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "West interrupted Taylor Swift as she accepted the award for Best Female Video."
+        },
+        {
+          "question": "Which film actually won Best Picture during the infamous 2017 Oscars envelope mix-up?",
+          "options": [
+            "La La Land",
+            "Arrival",
+            "Moonlight",
+            "Lion"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "La La Land was mistakenly announced before Moonlight was confirmed as the winner."
+        },
+        {
+          "question": "Which actor famously jumped on Oprah Winfrey's couch in 2005?",
+          "options": [
+            "Tom Cruise",
+            "Brad Pitt",
+            "George Clooney",
+            "Hugh Jackman"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Cruise was expressing his enthusiasm about his relationship with Katie Holmes."
+        },
+        {
+          "question": "Which awards show was the scene of Will Smith's confrontation with Chris Rock in 2022?",
+          "options": [
+            "The Grammys",
+            "The Golden Globes",
+            "The Emmys",
+            "The Oscars"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The incident occurred during the 94th Academy Awards."
+        },
+        {
+          "question": "Which singer performed alongside Justin Timberlake during the controversial 2004 Super Bowl halftime show?",
+          "options": [
+            "Madonna",
+            "Janet Jackson",
+            "Christina Aguilera",
+            "Jennifer Lopez"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "The performance by Janet Jackson and Justin Timberlake prompted widespread controversy."
+        },
+        {
+          "question": "Which royal abdicated the British throne in 1936 to marry Wallis Simpson?",
+          "options": [
+            "Edward VIII",
+            "George VI",
+            "George V",
+            "Edward VII"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Edward VIII gave up the throne and later married Wallis Simpson."
+        },
+        {
+          "question": "What was the name of the much-publicised luxury music festival that collapsed in the Bahamas in 2017?",
+          "options": [
+            "Coachella",
+            "Burning Man",
+            "Tomorrowland",
+            "Fyre Festival"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Fyre Festival was promoted as a luxury event but failed to deliver the promised experience."
+        },
+        {
+          "question": "Which pop duo had its 1990 Best New Artist Grammy revoked after a lip-syncing scandal?",
+          "options": [
+            "Pet Shop Boys",
+            "Wham!",
+            "Milli Vanilli",
+            "Roxette"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Milli Vanilli lost the award after it emerged that other singers had recorded their vocals."
+        },
+        {
+          "question": "Which sport was rocked by Australia's 2018 Sandpapergate controversy?",
+          "options": [
+            "Cricket",
+            "Rugby league",
+            "Tennis",
+            "Golf"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "The controversy concerned ball tampering during a cricket Test in South Africa."
+        },
+        {
+          "question": "Which cyclist was stripped of seven Tour de France titles in 2012?",
+          "options": [
+            "Miguel Indurain",
+            "Lance Armstrong",
+            "Chris Froome",
+            "Bradley Wiggins"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Armstrong lost the titles following a doping investigation."
+        },
+        {
+          "question": "Which singer's Saturday Night Live performance went famously wrong in 2004 when the wrong vocal backing track played?",
+          "options": [
+            "Jessica Simpson",
+            "Hilary Duff",
+            "Avril Lavigne",
+            "Ashlee Simpson"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Ashlee Simpson's performance became a widely reported lip-syncing controversy."
+        },
+        {
+          "question": "Which singer was joined by Britney Spears and Christina Aguilera in a headline-making performance at the 2003 MTV VMAs?",
+          "options": [
+            "Cher",
+            "Pink",
+            "Madonna",
+            "Kylie Minogue"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Madonna performed with Spears and Aguilera in a much-discussed opening number."
+        },
+        {
+          "question": "What nickname was given to the 2022 libel trial involving Coleen Rooney and Rebekah Vardy?",
+          "options": [
+            "Wagatha Christie",
+            "The Football Files",
+            "Rooneygate",
+            "The WAG Diaries"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "The nickname combined WAG, meaning wives and girlfriends of sportspeople, with mystery writer Agatha Christie."
+        },
+        {
+          "question": "Which Australian wellness influencer admitted in 2015 that she did not have the cancer she had claimed to have?",
+          "options": [
+            "Miranda Kerr",
+            "Belle Gibson",
+            "Kayla Itsines",
+            "Michelle Bridges"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Belle Gibson admitted she had not had cancer; her business practices were subsequently the subject of a Federal Court case."
+        },
+        {
+          "question": "Which country's football team did Diego Maradona represent when he scored the controversial Hand of God goal in 1986?",
+          "options": [
+            "Brazil",
+            "Italy",
+            "Spain",
+            "Argentina"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Maradona scored the disputed goal for Argentina against England."
+        },
+        {
+          "question": "Which footballer was sent off in the 2006 World Cup final after headbutting Marco Materazzi?",
+          "options": [
+            "Thierry Henry",
+            "David Beckham",
+            "Zinedine Zidane",
+            "Luis Figo"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Zidane received a red card during the final between France and Italy."
+        },
+        {
+          "question": "CHALLENGE: Which country did the controversial 1988 Olympic sprinter Ben Johnson represent?",
+          "options": [
+            "Canada",
+            "Jamaica",
+            "United States",
+            "Great Britain"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Johnson represented Canada and was disqualified from the 100 metres at the Seoul Olympics following a positive drug test."
+        },
+        {
+          "question": "CHALLENGE: Which Australian cricketer was filmed using sandpaper on the ball during the 2018 Cape Town Test?",
+          "options": [
+            "Mitchell Starc",
+            "Cameron Bancroft",
+            "Nathan Lyon",
+            "Josh Hazlewood"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Bancroft was the player filmed with the sandpaper."
+        },
+        {
+          "question": "CHALLENGE: Which company was responsible for counting the Oscar votes and acknowledged the envelope error in 2017?",
+          "options": [
+            "Deloitte",
+            "KPMG",
+            "EY",
+            "PricewaterhouseCoopers"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "PricewaterhouseCoopers acknowledged that an incorrect envelope had been handed to the presenters."
+        },
+        {
+          "question": "CHALLENGE: Which US television quiz show was central to the 1950s scandal involving contestant Charles Van Doren?",
+          "options": [
+            "The $64,000 Question",
+            "You Bet Your Life",
+            "Twenty-One",
+            "What's My Line?"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "Van Doren was a contestant on Twenty-One, whose results were manipulated by producers."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
