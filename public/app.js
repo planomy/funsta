@@ -436,8 +436,14 @@ let kabootValidated=null,kabootPreviewIndex=0,kabootImportGeneration=0,kabootKey
 const kabootShapes=['▲','◆','●','■'];
 function readKabootJson(){let raw=$('kabootJson').value.trim();if(!raw)throw Error('Paste or open a quiz first');raw=raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');try{return JSON.parse(raw)}catch{throw Error('That quiz could not be read. Copy the complete response from ChatGPT and try again.')}}
 function kabootStatus(text,bad=false){$('kabootImportStatus').textContent=text;$('kabootImportStatus').classList.toggle('bad',bad)}
-function invalidateKaboot(){kabootImportGeneration++;kabootValidated=null;$('kabootPreviewPane').hidden=true;$('kabootDownload').disabled=true;kabootStatus('')}
-$('kabootJson').addEventListener('input',invalidateKaboot);
+let kabootAutoLoadTimer=null;
+function invalidateKaboot(){clearTimeout(kabootAutoLoadTimer);kabootAutoLoadTimer=null;kabootImportGeneration++;kabootValidated=null;$('kabootPreviewPane').hidden=true;$('kabootDownload').disabled=true;kabootStatus('')}
+$('kabootJson').addEventListener('input',()=>{
+ invalidateKaboot();
+ if(!$('kabootJson').value.trim())return;
+ kabootStatus('Checking your quiz…');
+ kabootAutoLoadTimer=setTimeout(()=>previewKaboot(),350);
+});
 $('kabootCopyPrompt').onclick=()=>$('kabootAiDialog').showModal();
 $('kabootAiClose').onclick=()=>$('kabootAiDialog').close();
 $('kabootAiForm').onsubmit=async e=>{
@@ -461,6 +467,7 @@ $('kabootFile').onchange=async()=>{const f=$('kabootFile').files[0];if(!f)return
 $('kabootDemo').onclick=()=>{$('kabootJson').value=JSON.stringify(kabootDemoQuiz,null,2);invalidateKaboot();previewKaboot()};
 $('kabootPreview').onclick=()=>previewKaboot();
 async function previewKaboot(){
+ clearTimeout(kabootAutoLoadTimer);kabootAutoLoadTimer=null;
  const generation=++kabootImportGeneration;try{const quiz=readKabootJson();const res=await api('action',{...session,action:'kabootValidate',quiz});if(generation!==kabootImportGeneration)return;kabootValidated=res.quiz;kabootPreviewIndex=0;$('kabootPreviewPane').hidden=false;$('kabootDownload').disabled=false;kabootStatus('✓ '+res.quiz.questions.length+' questions ready to play');renderKabootPreview()}
  catch(e){if(generation!==kabootImportGeneration)return;kabootValidated=null;$('kabootPreviewPane').hidden=true;$('kabootDownload').disabled=true;kabootStatus(e.message,true)}
 }
