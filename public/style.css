@@ -67,3 +67,5 @@
 @media(max-width:600px){.pixel-draw{grid-template-columns:minmax(0,1fr) 126px;gap:6px}.pixel-tools{padding:6px;gap:5px}.pixel-palette{grid-template-columns:repeat(4,1fr);gap:4px}.pixel-tools button:not(.pixel-swatch){font-size:10px;padding:6px 2px}.pixel-gallery{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
 
 .start-error{color:#ff9f9f;font-size:12px;font-weight:700}.start-error:empty{display:none}
+
+.game-preview{width:100%;padding:0}.game-preview canvas{width:100%;height:auto;display:block;border-radius:12px}.play-panel:has(.game-preview:not([hidden])){padding:10px}.play-panel:has(.game-preview:not([hidden])) .notice:empty{display:none}

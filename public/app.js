@@ -5,14 +5,15 @@ function notice(text,bad=false){$('notice').textContent=text;$('notice').classLi
 function exitRoom(message){if(stream)stream.close();sessionStorage.removeItem('arena-session');session=null;state=null;inkPending=[];inkDown=null;renderedRound=-1;$('players').replaceChildren();$('celebration').hidden=true;$('finalCountdown').hidden=true;celebratedRound=null;lastCountdown=0;$('arena').hidden=true;$('entrance').hidden=false;$('connection').textContent='READY TO PLAY';$('entryError').textContent=message;}
 function enter(s){session=s;sessionStorage.setItem('arena-session',JSON.stringify(s));$('entrance').hidden=true;$('arena').hidden=false;$('controls').hidden=!s.host;$('roomCode').textContent=s.code;$('connection').textContent='CONNECTING';renderedRound=-1;inkRev=-1;setGame('hunt');if(stream)stream.close();stream=new EventSource('/events?'+new URLSearchParams({code:s.code,token:s.token}));stream.onmessage=e=>{state=JSON.parse(e.data);if(state.topics)Object.assign(topics,state.topics);if(renderedRound===-1&&session.host){setGame(state.game);$('theme').value=state.theme;if(state.game==='pixel')$('pixelPrompt').value=state.theme;}offset=state.serverNow-Date.now();$('connection').textContent='LIVE • CONNECTED';render()};stream.addEventListener('ink',e=>receiveInk(JSON.parse(e.data)));stream.addEventListener('removed',()=>exitRoom('Your teacher removed this player. Join again if needed.'));stream.onerror=()=>{if(stream.readyState===EventSource.CLOSED){exitRoom('This room is no longer available. Join again.');return}$('connection').textContent='RECONNECTING';notice('Connection interrupted. Reconnecting…',true)}}
 $('joinForm').addEventListener('submit',async e=>{e.preventDefault();try{enter(await api('join',{code:$('code').value.trim(),name:$('name').value.trim()}))}catch(e){$('entryError').textContent=e.message}});$('create').onclick=async()=>{try{enter(await api('create',{}))}catch(e){$('entryError').textContent=e.message}};$('leave').onclick=()=>{if(stream)stream.close();sessionStorage.removeItem('arena-session');location.reload()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(session.code);notice('Room code copied')}catch{notice('Room code: '+session.code)}};
-function setGame(g){game=g;document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('selected',b.dataset.game===g));$('theme').replaceChildren(...topics[g].map(t=>{const o=el('option','',t);o.value=t;return o}));$('modeLabel').hidden=g!=='forge';$('duration').closest('label').hidden=g==='pickle';$('theme').closest('label').hidden=g==='pickle'||g==='pixel';$('pixelPromptLabel').hidden=g!=='pixel';$('startError').textContent='';if(g==='sketch')$('duration').value='60';$('start').textContent=g==='sketch'&&state?.game==='sketch'&&state.phase==='finished'&&!state.sketchComplete?'NEXT ARTIST':'START ROUND';}$('controls').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>setGame(b.dataset.game));$('start').onclick=async()=>{if(!session?.host)return;$('startError').textContent='';$('start').disabled=true;try{await api('action',{...session,action:'start',game,theme:$('theme').value,prompt:$('pixelPrompt').value,duration:+$('duration').value,mode:$('mode').value})}catch(e){$('startError').textContent=e.message;$('start').disabled=false}};$('end').onclick=()=>action({action:'end'});$('finishSketch').onclick=()=>{if(confirm('Finish the drawing game and celebrate the winners?'))action({action:'finishSketch'})};
+let previewRequested=false,previewGame='';
+function setGame(g){game=g;document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('selected',b.dataset.game===g));$('theme').replaceChildren(...topics[g].map(t=>{const o=el('option','',t);o.value=t;return o}));$('modeLabel').hidden=g!=='forge';$('duration').closest('label').hidden=g==='pickle';$('theme').closest('label').hidden=g==='pickle'||g==='pixel';$('pixelPromptLabel').hidden=g!=='pixel';$('startError').textContent='';if(g==='sketch')$('duration').value='60';$('start').textContent=g==='sketch'&&state?.game==='sketch'&&state.phase==='finished'&&!state.sketchComplete?'NEXT ARTIST':'START ROUND';}$('controls').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{setGame(b.dataset.game);previewRequested=true;syncGamePreview()});$('start').onclick=async()=>{if(!session?.host)return;$('startError').textContent='';$('start').disabled=true;try{await api('action',{...session,action:'start',game,theme:$('theme').value,prompt:$('pixelPrompt').value,duration:+$('duration').value,mode:$('mode').value})}catch(e){$('startError').textContent=e.message;$('start').disabled=false}};$('end').onclick=()=>action({action:'end'});$('finishSketch').onclick=()=>{if(confirm('Finish the drawing game and celebrate the winners?'))action({action:'finishSketch'})};
 function render(){const s=state;if(!s)return;const playing=s.phase==='playing',finished=s.phase==='finished';$('title').textContent=s.phase==='lobby'?'Waiting for players':({hunt:'Word Hunt',forge:'Word Forge',sketch:'Sketch & Guess',pickle:'Pickle Panic',pixel:'Pixel Party'}[s.game])+' · '+s.theme;$('lobby').hidden=s.phase!=='lobby';$('lobbyText').textContent=session.host?'Share the room code, then start a round.':'Your teacher will start the game.';$('hunt').hidden=s.phase==='lobby'||s.game!=='hunt';$('forge').hidden=s.phase==='lobby'||s.game!=='forge';$('sketch').hidden=s.phase==='lobby'||s.game!=='sketch';$('pickle').hidden=s.phase==='lobby'||s.game!=='pickle';$('pixel').hidden=s.phase==='lobby'||s.game!=='pixel';$('arena').classList.toggle('pixel-active',s.game==='pixel'&&s.phase!=='lobby');$('arena').classList.toggle('pickle-active',s.game==='pickle'&&s.phase!=='lobby');$('start').textContent=game==='sketch'&&s.game==='sketch'&&finished&&!s.sketchComplete?'NEXT ARTIST':'START ROUND';$('end').hidden=!playing;$('end').textContent=s.game==='pixel'?(s.pixel?.phase==='draw'?'Reveal gallery':'Finish voting'):'End round';$('finishSketch').hidden=!session.host||s.game!=='sketch'||s.phase==='lobby'||s.sketchComplete;$('start').disabled=playing;$('wordForm').hidden=session.host||!playing;$('huntHint').textContent=session.host?'Live discoveries appear here.':'Drag across a word, or tap its first and last letters.';$('forgeHint').textContent=s.mode==='race'?'First to find claims the word for the whole class.':'Find as many words as you can. Your discoveries are private to you.';
 if(renderedRound!==s.round){renderedRound=s.round;drag=tap=null;$('notice').textContent='';$('word').value='';if(s.game==='hunt'&&s.grid){$('board').replaceChildren(...s.grid.flatMap((row,y)=>row.map((letter,x)=>{const b=el('button','cell',letter);b.type='button';b.dataset.x=x;b.dataset.y=y;b.setAttribute('aria-label',letter+' row '+(y+1)+' column '+(x+1));return b})));}if(s.game==='forge')$('letters').replaceChildren(...s.letters.split('').map(l=>el('span','letter',l)));}
 if(s.game==='hunt'&&s.grid){const claimed=new Map();for(const c of Object.values(s.claims))for(const xy of c.cells||[])claimed.set(xy.join(','),c.color);for(const b of $('board').children){const color=claimed.get(b.dataset.x+','+b.dataset.y);b.classList.toggle('claimed',!!color);if(color)b.style.setProperty('--claim',color);b.disabled=session.host||!playing}const words=s.words||[];$('remaining').textContent=(words.length-Object.keys(s.claims).length)+' remaining';$('words').replaceChildren(...words.map(w=>{const c=s.claims[w],b=el('span','word-chip'+(c?' found':''),c?w+' · '+c.name:w);if(c)b.style.setProperty('--claim',c.color);return b}));}
 if(s.game==='sketch'&&s.sketch)renderSketch(s);if(s.game==='pickle'&&s.pickle)renderPickle(s);if(s.game==='pixel'&&s.pixel)renderPixel(s);
 const me=s.players.find(p=>p.id===s.me);if(s.game==='forge'){const discoveries=s.mode==='race'?Object.values(s.claims).map(c=>({word:c.word,name:c.name,color:c.color})):(me?.found||[]).map(word=>({word}));$('discoveries').replaceChildren(...discoveries.map(c=>{const b=el('span','word-chip',c.name?c.word+' · '+c.name:c.word);if(c.color)b.style.color=c.color;return b}));}
 $('count').textContent=s.players.filter(p=>p.online).length+' online';const ranked=[...s.players].sort((a,b)=>rankValue(s,b)-rankValue(s,a));if(s.game!=='pixel')renderLeaderboard(s,ranked);else $('players').replaceChildren();
-$('feed').replaceChildren(...s.events.map(e=>{const item=el('div','feed-item');const name=el('span','',e.name);name.style.color=e.color;item.append(name,el('span','',e.word||'found a word'),el('strong','','+'+e.points));return item}));if(s.game==='pickle'&&s.pickle){$('feed').replaceChildren(...(s.pickle.lastResults||[]).map(r=>{const name=s.players.find(p=>p.id===r.id)?.name||'Former player',item=el('div','feed-item');item.append(el('span','',name),el('span','',pName(r.cell)),el('strong','',r.hits?r.hits+' hit'+(r.hits===1?'':'s'):'Miss'));return item}));if(!$('feed').children.length)$('feed').append(el('p','feed-empty','Shots appear here as students fire.'))}else if(!s.events.length)$('feed').append(el('p','feed-empty','Discoveries will appear here.'));$('result').hidden=!finished||s.game==='sketch'||s.game==='pickle'||s.game==='pixel';if(finished&&s.game!=='sketch'&&s.game!=='pickle'&&s.game!=='pixel'){const winners=ranked.filter(p=>p.score===ranked[0]?.score&&p.score>0);$('result').textContent=winners.length?'Round complete · '+winners.map(p=>p.name).join(' & ')+' · '+winners[0].score+' points':'Round complete';}updateClock();renderCelebration(s,ranked)}
+$('feed').replaceChildren(...s.events.map(e=>{const item=el('div','feed-item');const name=el('span','',e.name);name.style.color=e.color;item.append(name,el('span','',e.word||'found a word'),el('strong','','+'+e.points));return item}));if(s.game==='pickle'&&s.pickle){$('feed').replaceChildren(...(s.pickle.lastResults||[]).map(r=>{const name=s.players.find(p=>p.id===r.id)?.name||'Former player',item=el('div','feed-item');item.append(el('span','',name),el('span','',pName(r.cell)),el('strong','',r.hits?r.hits+' hit'+(r.hits===1?'':'s'):'Miss'));return item}));if(!$('feed').children.length)$('feed').append(el('p','feed-empty','Shots appear here as students fire.'))}else if(!s.events.length)$('feed').append(el('p','feed-empty','Discoveries will appear here.'));$('result').hidden=!finished||s.game==='sketch'||s.game==='pickle'||s.game==='pixel';if(finished&&s.game!=='sketch'&&s.game!=='pickle'&&s.game!=='pixel'){const winners=ranked.filter(p=>p.score===ranked[0]?.score&&p.score>0);$('result').textContent=winners.length?'Round complete · '+winners.map(p=>p.name).join(' & ')+' · '+winners[0].score+' points':'Round complete';}updateClock();renderCelebration(s,ranked);if(playing)previewRequested=false;syncGamePreview()}
 function rankValue(s,p){return s.game==='pickle'?(p.participant?(p.winner?1000000:0)+(p.health>0?10000+p.health:p.eliminatedAt||0):-1):p.score}
 function renderLeaderboard(s,ranked){
  const list=$('players'),existing=new Map([...list.children].filter(e=>e.dataset.playerId).map(e=>[e.dataset.playerId,e]));
@@ -59,6 +60,77 @@ function updateClock(){
 setInterval(updateClock,100);
 $('closePodium').onclick=()=>{$('celebration').hidden=true;};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('celebration').hidden)$('celebration').hidden=true});
+function syncGamePreview(){
+ if(!session||!state)return;
+ const active=session.host&&(state.phase==='lobby'||state.phase==='finished'&&previewRequested);
+ $('gamePreview').hidden=!active;
+ if(!active){previewGame='';return}
+ $('lobby').hidden=true;for(const id of ['hunt','forge','sketch','pickle','pixel','result'])$(id).hidden=true;
+ $('arena').classList.remove('pixel-active','pickle-active');
+ if(previewGame!==game){previewGame=game;drawGamePreview(game)}
+}
+function drawGamePreview(g){
+ const canvas=$('gamePreviewCanvas'),c=canvas.getContext('2d'),W=840,H=500;
+ const labels={hunt:'WORD HUNT',forge:'WORD FORGE',sketch:'SKETCH & GUESS',pickle:'PICKLE PANIC',pixel:'PIXEL PARTY'};
+ canvas.setAttribute('aria-label',labels[g]+' sample gameplay screen');
+ const rect=(x,y,w,h,fill,stroke=null,r=8)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}};
+ const text=(s,x,y,size=15,color='#f7f8fc',align='left',weight=700)=>{c.font=weight+' '+size+'px system-ui,sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)};
+ const pill=(s,x,y,w=120)=>{rect(x,y,w,29,'#213e40',null,14);text(s,x+w/2,y+15,12,'#7ee3ca','center')};
+ const button=(s,x,y,w)=>{rect(x,y,w,34,'#7ee3ca');text(s,x+w/2,y+17,13,'#112a29','center',800)};
+ const line=(points,colour,width=4)=>{c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.strokeStyle=colour;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke()};
+ c.clearRect(0,0,W,H);rect(0,0,W,H,'#101321',null,14);rect(12,12,816,476,'#191e30','#35415a',12);
+ text(labels[g],32,40,23,'#f7f8fc');pill('GAME PREVIEW',677,25,130);
+ const title={hunt:'Find the words',forge:'Make words',sketch:'Guess the drawing',pickle:'Frenzy mode',pixel:'DRAW: A pineapple'};
+ text(title[g],32,78,15,'#98a4bd', 'left',600);
+ if(g==='hunt'){
+  const letters=['KANGAROOXQZT','MBDEFGHIJKLU','PLATYPUSMNOR','PQSTUVWXABCT','WOMBATDEFGHL','IJKLMNOPQRSE','TUVWXYZABCDE','ECHIDNAFGHIJ','KLMNOPQRSTUV','WXYZKOALABCD','EFGHIJKLMNOP','QRSTUVWXYZAB'];
+  const words=['KANGAROO','PLATYPUS','WOMBAT','ECHIDNA','KOALA','TURTLE'];const marks=[[0,0,8],[0,2,8],[0,4,6]];
+  const x0=35,y0=105,t=29;
+  for(let y=0;y<12;y++)for(let x=0;x<12;x++){const hit=marks.some(([a,b,n])=>y===b&&x>=a&&x<a+n);rect(x0+x*t,y0+y*t,26,26,hit?'#315b54':'#232b41',hit?'#7ee3ca':'#303a52',4);text(letters[y][x],x0+x*t+13,y0+y*t+13,14,hit?'#a7f4e0':'#f7f8fc','center')}
+  rect(410,106,392,346,'#141a29','#35415a');text('WORDS TO FIND',430,130,13,'#98a4bd');words.forEach((w,i)=>{const done=i<3;rect(430,150+i*44,350,33,done?'#24453f':'#242e44');text((done?'✓  ':'')+w,443,167+i*44,15,done?'#7ee3ca':'#dce3f5')});pill('3 remaining',650,91,132);
+ }else if(g==='forge'){
+  const letters='PLAYGROUND'.split('');letters.forEach((l,i)=>{const x=35+i*57;rect(x,111,51,60,'#343c59','#515d81');text(l,x+25.5,141,27,'#f7f8fc','center',850)});
+  rect(35,191,450,43,'#101626','#3c4661');text('GROUND',49,212,19,'#f7f8fc');button('CLAIM',498,195,105);
+  text('YOUR DISCOVERIES',35,269,13,'#98a4bd');['PLAY','ROUND','LOUD','YARD','ROAD','GOLD','PROUD','RUNG'].forEach((w,i)=>{const x=35+i%4*139,y=286+Math.floor(i/4)*45;rect(x,y,125,34,'#242e44','#38425a');text(w,x+62,y+17,14,'#7ee3ca','center')});
+  rect(626,110,176,268,'#141a29','#35415a');text('LEADERBOARD',714,134,12,'#98a4bd','center');['Player 1','Player 2','Player 3'].forEach((n,i)=>{text(n,641,171+i*49,14);text(String([36,24,18][i]),787,171+i*49,16,'#7ee3ca','right')});
+ }else if(g==='sketch'){
+  rect(35,105,560,327,'#ffffff','#53617d',5);
+  // Example hand-drawn sailboat, in the same simple ink style as the live canvas.
+  line([[110,320],[483,320]],'#2782d6',5);
+  line([[170,293],[459,293],[412,346],[224,346],[170,293]],'#182234',7);
+  line([[310,292],[310,147]],'#182234',7);
+  line([[299,165],[208,278],[299,278],[299,165]],'#e54b4b',6);
+  line([[322,157],[420,277],[322,277],[322,157]],'#2782d6',6);
+  for(let i=0;i<4;i++)line([[100+i*90,366],[121+i*90,359],[142+i*90,366],[163+i*90,359]],'#2782d6',4);
+  rect(615,105,187,327,'#141a29','#35415a');text('YOUR GUESS',630,132,12,'#98a4bd');rect(630,151,157,40,'#101626','#3c4661');text('sailboat',640,171,15);button('GUESS',630,203,157);text('8 letters',708,270,13,'#a7a0ff','center');
+ }else if(g==='pickle'){
+  const x0=49,y0=109,t=13.3;rect(30,89,365,365,'#0a2038','#35506a',7);
+  for(let i=0;i<25;i++){text(String(i+1),x0+i*t+t/2,y0-8,8,'#9ebcdb','center');text(String.fromCharCode(65+i),x0-8,y0+i*t+t/2,8,'#9ebcdb','center')}
+  for(let y=0;y<25;y++)for(let x=0;x<25;x++){const dark=(x+y)%2;rect(x0+x*t,y0+y*t,t-1,t-1,(x*7+y*13)%17===0?(dark?'#0b1e30':'#0d2336'):(dark?'#193e59':'#1c435f'),null,0)}
+  for(const [x,y,n,v,dead] of [[3,4,4,false,false],[12,7,3,true,false],[17,15,3,false,true],[5,17,2,true,false],[19,4,2,false,false]]){
+   c.save();c.translate(x0+(x+(v?1:n)/2)*t,y0+(y+(v?n:1)/2)*t);if(v)c.rotate(Math.PI/2);
+   const image=dead?redPickle:pickleImage;if(image.width&&pickleImage.complete&&pickleImage.naturalWidth)c.drawImage(image,-n*t/2+1,-t/2+1,n*t-2,t-2);else rect(-n*t/2+1,-t/2+1,n*t-2,t-2,dead?'#e24c49':'#85af40',null,6);c.restore();
+  }
+  rect(414,106,388,346,'#141a29','#35415a');pill('8 remaining',434,122,119);text('SELECT TARGET',434,176,13,'#98a4bd');rect(434,195,160,42,'#101626','#3c4661');rect(610,195,170,42,'#101626','#3c4661');text('Row  F  ▾',449,216,15);text('Column  12  ▾',625,216,15);button('FIRE!',434,253,346);text('DIRECT HIT!  2 segments',434,321,18,'#ffca72');text('Last pickle standing wins',434,366,14,'#98a4bd', 'left',500);
+ }else if(g==='pixel'){
+  const x0=35,y0=105,t=10.5,n=32;
+  const art=Array(n*n).fill(0);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const a=x-15.5;let color=0;
+   if(y>=9&&y<=27&&Math.abs(a)<(y<12?5+(y-9):y>24?9-(y-24):9))color=(x+y)%4===0?8:9;
+   if(y>=3&&y<=10&&((Math.abs(a)<2)||(y>=5&&Math.abs(a)<(y-3))||(y>=2&&y<=6&&Math.abs(a-5)<2)||(y>=2&&y<=6&&Math.abs(a+5)<2)))color=(x+y)%2?11:19;
+   if(y>=15&&y<=17&&(x===12||x===19))color=1;
+   if(y===21&&x>=14&&x<=17)color=1;
+   art[y*n+x]=color;
+   rect(x0+x*t,y0+y*t,t,t,pixelColours[color],null,0);
+  }
+  c.strokeStyle='#94a3b833';c.lineWidth=.6;c.beginPath();for(let i=0;i<=n;i++){c.moveTo(x0+i*t,y0);c.lineTo(x0+i*t,y0+n*t);c.moveTo(x0,y0+i*t);c.lineTo(x0+n*t,y0+i*t)}c.stroke();
+  rect(389,105,230,336,'#111827','#35415a');pixelColours.forEach((col,i)=>rect(405+i%5*40,119+Math.floor(i/5)*37,31,29,col,i===9?'#7ee3ca':'#65718a',4));
+  ['Pen','Fill','Erase','Undo','↔ Mirror','↕ Mirror'].forEach((s,i)=>{rect(405+i%2*101,278+Math.floor(i/2)*34,95,29,i===0?'#29544c':'#242c43','#404a66',5);text(s,452+i%2*101,292+Math.floor(i/2)*34,12,'#f7f8fc','center')});button('SUBMIT ART',405,386,198);
+  rect(639,105,163,336,'#141a29','#35415a');text('VOTE FOR 3',720,128,13,'#7ee3ca','center');
+  for(let i=0;i<3;i++){rect(652,149+i*91,137,79,'#222b40',i===0?'#7ee3ca':'#39455c',6);for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=art[y*32+(i===1?31-x:x)];rect(662+x*2,155+i*91+y*2,2,2,v===9&&i===2?'#f68b43':pixelColours[v],null,0)}text(i===0?'✓':'○',768,189+i*91,18,i===0?'#7ee3ca':'#98a4bd','center')}
+ }
+}
 function renderCelebration(s,ranked){
  const complete=s.phase==='finished'&&(s.game!=='sketch'||s.sketchComplete);
  if(!complete){$('celebration').hidden=true;return}
