@@ -1983,6 +1983,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-food-cooking",
+    "quiz": {
+      "title": "What's Cooking? Food & Kitchen Trivia (All Ages)",
+      "questions": [
+        {
+          "question": "Which fruit is the main ingredient in traditional guacamole?",
+          "options": [
+            "Cucumber",
+            "Avocado",
+            "Kiwi fruit",
+            "Green apple"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Guacamole is made by mashing avocado, often with lime and other seasonings."
+        },
+        {
+          "question": "Which country is traditionally associated with the modern pizza that developed in Naples?",
+          "options": [
+            "Greece",
+            "France",
+            "Italy",
+            "Spain"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Modern pizza developed in Naples, Italy."
+        },
+        {
+          "question": "What does it mean to simmer a sauce?",
+          "options": [
+            "Cook it gently with small bubbles",
+            "Freeze it slowly",
+            "Cook it over a roaring flame",
+            "Stir it without heating it"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Simmering means cooking liquid gently, just below a full rolling boil."
+        },
+        {
+          "question": "Which ingredient makes a traditional chocolate mousse taste chocolatey?",
+          "options": [
+            "Vanilla",
+            "Caramel",
+            "Cinnamon",
+            "Chocolate"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Chocolate provides the distinctive flavour of chocolate mousse."
+        },
+        {
+          "question": "Which ingredient is the main base of traditional hummus?",
+          "options": [
+            "Lentils",
+            "Chickpeas",
+            "Potatoes",
+            "Green peas"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Hummus is traditionally made from chickpeas, tahini, lemon juice and other seasonings."
+        },
+        {
+          "question": "What is the name of the Japanese dish traditionally made with vinegared rice?",
+          "options": [
+            "Sushi",
+            "Ramen",
+            "Tempura",
+            "Miso soup"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Vinegared rice is the defining ingredient of sushi; it does not have to contain raw fish."
+        },
+        {
+          "question": "Which kitchen utensil is most useful for beating egg whites until they form peaks?",
+          "options": [
+            "A rolling pin",
+            "A vegetable peeler",
+            "A ladle",
+            "A whisk"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "A whisk incorporates air into egg whites, creating a foam."
+        },
+        {
+          "question": "Which type of pastry is traditionally used for a classic French croissant?",
+          "options": [
+            "Shortcrust pastry",
+            "Choux pastry",
+            "Laminated yeast dough",
+            "Filo pastry"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Croissant dough is folded with butter to create many thin layers, a technique called lamination."
+        },
+        {
+          "question": "What is the main ingredient in traditional mashed potato?",
+          "options": [
+            "Potatoes",
+            "Pumpkin",
+            "Cauliflower",
+            "Parsnips"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Cooked potatoes are mashed, often with butter and milk."
+        },
+        {
+          "question": "What does the Italian cooking term al dente describe?",
+          "options": [
+            "Pasta that is crunchy and dry",
+            "Pasta that is cooked but still firm to the bite",
+            "Pasta that has been fried",
+            "Pasta that is overcooked and mushy"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Al dente describes pasta or other foods cooked until tender but still firm when bitten."
+        },
+        {
+          "question": "Which herb is traditionally the star ingredient of pesto alla Genovese?",
+          "options": [
+            "Mint",
+            "Parsley",
+            "Rosemary",
+            "Basil"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Traditional Genovese pesto combines basil with pine nuts, garlic, cheese and olive oil."
+        },
+        {
+          "question": "Which country is traditionally associated with the rice dish paella?",
+          "options": [
+            "Portugal",
+            "Mexico",
+            "Spain",
+            "Argentina"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Paella originated in Spain's Valencia region."
+        },
+        {
+          "question": "Which ingredient creates bubbles that help traditional yeast bread rise?",
+          "options": [
+            "Yeast",
+            "Salt",
+            "Butter",
+            "Olive oil"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Yeast produces carbon dioxide as it ferments sugars, helping bread dough rise."
+        },
+        {
+          "question": "Which cooking method uses hot water vapour rather than placing food directly in boiling water?",
+          "options": [
+            "Grilling",
+            "Steaming",
+            "Roasting",
+            "Frying"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Steaming cooks food with hot water vapour."
+        },
+        {
+          "question": "Which dessert traditionally has layers of coffee-soaked sponge fingers and mascarpone?",
+          "options": [
+            "Panna cotta",
+            "Crème caramel",
+            "Cheesecake",
+            "Tiramisu"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Tiramisu is an Italian dessert commonly made with coffee-soaked sponge fingers and mascarpone."
+        },
+        {
+          "question": "What usually happens to onions when they are cooked slowly until caramelised?",
+          "options": [
+            "They become icy and crisp",
+            "They become sour and blue",
+            "They become brown and sweet",
+            "They lose all their flavour"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Slow cooking develops the onions' rich brown colour and sweeter flavour."
+        },
+        {
+          "question": "CHALLENGE: Which two ingredients form the traditional base of a roux used to thicken sauces?",
+          "options": [
+            "Flour and butter",
+            "Eggs and milk",
+            "Sugar and water",
+            "Rice and stock"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "A roux is made by cooking flour with fat, traditionally butter."
+        },
+        {
+          "question": "CHALLENGE: What is blanching when preparing vegetables?",
+          "options": [
+            "Roasting them until brown",
+            "Briefly boiling them, often followed by rapid cooling",
+            "Cooking them slowly in oil",
+            "Leaving them to dry overnight"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Blanching involves briefly cooking food in boiling water, commonly followed by rapid cooling to stop the cooking."
+        },
+        {
+          "question": "CHALLENGE: What is a bain-marie in cooking?",
+          "options": [
+            "A type of bread oven",
+            "A sharp French kitchen knife",
+            "A mixture of chopped vegetables",
+            "A hot-water bath used for gentle heating"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "A bain-marie provides gentle, indirect heating using a container of hot water."
+        },
+        {
+          "question": "CHALLENGE: What is the name of the chemical reaction between amino acids and reducing sugars that helps give seared meat and toasted bread their browned flavour?",
+          "options": [
+            "Fermentation",
+            "Emulsification",
+            "The Maillard reaction",
+            "Gelatinisation"
+          ],
+          "correct": 2,
+          "seconds": 30,
+          "explanation": "The Maillard reaction produces many of the flavours and colours associated with browned foods."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
