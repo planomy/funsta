@@ -22,7 +22,7 @@ function award(p,points){p.score+=points;p.total=(p.total||0)+points}
 function creditKaboot(r){const g=r.kaboot;if(!g||g.phase!=='reveal'||g.credited)return;g.credited=true;for(const p of r.players.values()){const result=g.results.get(p.id);if(result)award(p,result.points)}}
 function awardPixel(r){if(r.pixel?.phase!=='finished'||r.pixel.awarded)return;r.pixel.awarded=true;for(const w of r.pixel.winners){const p=[...r.players.values()].find(p=>p.id===w.id);if(p)award(p,[30,20,10][w.rank-1]||0)}}
 const inkColors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
-function sketchView(r,a){const d=r.sketch;if(r.game!=='sketch'||!d)return null;return {drawerId:d.drawerId,drawerName:d.drawerName,ink:d.ink,rev:d.rev,answer:r.phase==='finished'||a.player?.id===d.drawerId?d.answer:undefined,winner:d.winner||null,cancelled:!!d.cancelled,cycle:d.cycle,served:d.served.filter(id=>[...r.players.values()].some(p=>p.id===id)),letters:d.answer.split(' ').map(w=>w.length)}}
+function sketchView(r,a){const d=r.sketch;if(r.game!=='sketch'||!d)return null;return {drawerId:d.drawerId,drawerName:d.drawerName,ink:d.ink,rev:d.rev,answer:r.phase==='finished'||a.player?.id===d.drawerId?d.answer:undefined,winner:d.winner||null,quick:!!d.quick,guesserId:d.guesserId||null,cancelled:!!d.cancelled,cycle:d.cycle,served:d.served.filter(id=>[...r.players.values()].some(p=>p.id===id)),letters:d.answer.split(' ').map(w=>w.length)}}
 function broadcastInk(r,delta){const data='event: ink\ndata: '+JSON.stringify({round:r.round,rev:r.sketch.rev,...delta})+'\n\n';for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000)c.res.destroy();else c.res.write(data)}}}
 function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.drawerId;
  if(b.action==='ink'||b.action==='clearInk'||b.action==='undoInk'){
@@ -40,10 +40,12 @@ function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.draw
  const normal=s=>String(s||'').trim().toLowerCase().replace(/[^a-z]/g,'');
  if(typeof b.word!=='string'||b.word.length>64||!normal(b.word))throw Error('Enter a guess');
  if(normal(b.word)!==normal(d.answer))return{ok:true,correct:false};
- award(p,10);p.found.push(d.answer);const artist=[...r.players.values()].find(x=>x.id===d.drawerId);if(artist)award(artist,5);
- d.winner=p.name;r.events.unshift({id:token(),name:p.name,word:d.answer,points:10,color:p.color});
- if(artist)r.events.unshift({id:token(),name:artist.name,word:'artist bonus',points:5,color:artist.color});
- r.phase='finished';send(r);return{ok:true,correct:true,points:10}
+ const quick=Date.now()-d.started<=Math.min(20000,d.duration/3);d.quick=quick;d.guesserId=p.id;
+ const guessPoints=quick?15:10,artistPoints=quick?8:5;
+ award(p,guessPoints);p.found.push(d.answer);const artist=[...r.players.values()].find(x=>x.id===d.drawerId);if(artist)award(artist,artistPoints);
+ d.winner=p.name;r.events.unshift({id:token(),name:p.name,word:quick?d.answer+' · QUICK GUESS':d.answer,points:guessPoints,color:p.color});
+ if(artist)r.events.unshift({id:token(),name:artist.name,word:quick?'CLEAR COMMUNICATOR':'artist bonus',points:artistPoints,color:artist.color});
+ r.phase='finished';send(r);return{ok:true,correct:true,points:guessPoints}
 }
 function snapshot(r,auth){return{barnSetup:!!r.barnSetup,barn:r.game==='barn'&&r.barn?viewBarn(r.barn):null,kaboot:r.game==='kaboot'?kabootView(r.kaboot,auth.player?.id,auth.host):null,pixel:r.game==='pixel'?pixelView(r.pixel,auth.player?.id,new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
 function send(r){if(r.game==='kaboot')creditKaboot(r);if(r.game==='pixel')awardPixel(r);r.last=Date.now();for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000){c.res.destroy();continue}c.res.write('data: '+JSON.stringify(snapshot(r,c.auth))+'\n\n')}}}
@@ -97,7 +99,7 @@ if(b.game==='sketch'){
  const used=continuing&&r.theme===b.theme?new Set(r.sketch.used):new Set();
  let pool=sketchTopics[b.theme].filter(w=>!used.has(w));if(!pool.length){used.clear();pool=sketchTopics[b.theme]}
  const answer=pool[randomInt(pool.length)];used.add(answer);
- r.sketch={drawerId:artist.id,drawerName:artist.name,answer,used:[...used],served:[...served],cycle,ink:[],strokeIds:[],rev:0,lastInk:0,winner:null};
+ r.sketch={drawerId:artist.id,drawerName:artist.name,answer,used:[...used],served:[...served],cycle,ink:[],strokeIds:[],rev:0,lastInk:0,winner:null,started:Date.now(),duration:Math.min(600,Math.max(30,Number(b.duration)||180))*1000};
 }else r.sketch=null;
 r.sketchComplete=false;r.game=b.game;r.theme=b.theme;r.mode=b.game==='hunt'?'race':b.mode==='race'?'race':'individual';r.puzzle=b.game==='hunt'?makeHunt(b.theme):null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=Date.now()+Math.min(600,Math.max(30,Number(b.duration)||180))*1000;for(const p of r.players.values()){if(!continuing){p.score=0;p.found=[];}p.lastMove=0;}send(r);return{ok:true}}
 if(b.action==='finishSketch'){if(!a.host||r.game!=='sketch'||r.phase==='lobby')throw Error('Teacher only');r.phase='finished';r.sketchComplete=true;send(r);return{ok:true}}
