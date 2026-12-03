@@ -270,6 +270,7 @@ function setPickleSize(size){
  $('pickleTyped').placeholder='A1 – '+String.fromCharCode(64+pSize)+pSize;
 }
 setPickleSize(25);
+const pickleRewardIcons={repair:'🔧',heist:'💰',shield:'🛡️',double:'🚀',radar:'📡',trap:'💣',gold:'👑'},pickleRewardNames={repair:'REPAIR KIT',heist:'POINT HEIST',shield:'PROTECTIVE SHIELD',double:'DOUBLE SHOT',radar:'RADAR SWEEP',trap:'BOOBY TRAP',gold:'GOLDEN PICKLE'};let pickleRewardTimer;function showPickleReward(r){const toast=$('pickleRewardToast');toast.dataset.kind=r.kind;$('pickleRewardIcon').textContent=pickleRewardIcons[r.kind];$('pickleRewardTitle').textContent=pickleRewardNames[r.kind]+'!';$('pickleRewardText').textContent=r.message;toast.hidden=false;clearTimeout(pickleRewardTimer);pickleRewardTimer=setTimeout(()=>toast.hidden=true,2300)}
 function renderPickle(s){
  const p=s.pickle,k=s.code+':'+s.round;
  if(k!==pKey){pKey=k;setPickleSize(p.size||25);pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;pFx=[];pFxSeq=p.volley;resetTarget()}
@@ -283,7 +284,7 @@ function renderPickle(s){
  $('pickleCoord').textContent=pSelectedShip===null?'Select a pickle':pName(pLocal.find(x=>x.id===pSelectedShip).y*pSize+pLocal.find(x=>x.id===pSelectedShip).x);
  $('pickleTarget').hidden=false;$('pickleRow').disabled=!aim;$('pickleCol').disabled=!aim;$('pickleTyped').disabled=!aim;updateTarget();$('pickleBonus').hidden=true;
 
- $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
+ $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.reward?p.last.reward.message:p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
  pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);updatePickleFx(p);drawPickles();
 }
 function drawPickleSprite(ctx,ship,dead,scale=1,own=false){
@@ -323,7 +324,7 @@ function drawPickles(){
   const dead=pCells(ship).every(c=>hits.has(c));drawPickleSprite(ctx,ship,dead,dead?scaleFor(ship):1,true);
   if(pSelectedShip===ship.id&&p.phase==='deploy'){const x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t;ctx.strokeStyle='#ffe184';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2)}
  }
- const ownCells=new Set(pLocal.flatMap(pCells));
+ const ownCells=new Set(pLocal.flatMap(pCells));for(const [cell,kind] of [...(p.items||[]),...(p.discoveries||[])]){const x=o+cell%pSize*t,y=o+Math.floor(cell/pSize)*t;ctx.font='bold '+Math.floor(t*.76)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pickleRewardIcons[kind]||'?',x+t/2,y+t/2)}
  for(const [c,h] of history){if(!h[1]||misses.has(c)||sunkCells.has(c)||ownCells.has(c))continue;drawPickleHit(ctx,c,false)}
  for(const c of hits)if(!ownSunkCells.has(c))drawPickleHit(ctx,c,true);
  if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%pSize*t,y=o+Math.floor(pChoice/pSize)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4)}
@@ -382,7 +383,7 @@ $('pickleFire').onclick=async()=>{
  const key=pKey,round=state.round,cell=pChoice;pShotFlight=true;updateTarget();
  const res=await action({action:'pickleShot',round,cell});
  if(pKey!==key)return;pShotFlight=false;
- if(res){resetTarget();if(pInputMode==='type'&&state?.pickle?.eligible)$('pickleTyped').focus({preventScroll:true});if(state?.round===round)notice(pName(cell)+(res.hits?' · '+res.hits+' hit!':' · Miss'))}
+ if(res){if(res.reward||res.extra)showPickleReward(res.reward||res.extra);resetTarget();if(pInputMode==='type'&&state?.pickle?.eligible)$('pickleTyped').focus({preventScroll:true});if(state?.round===round&&!res.reward&&!res.extra)notice(pName(cell)+(res.hits?' · '+res.hits+' hit!':' · Miss'))}
  updateTarget();drawPickles();
 };
 
