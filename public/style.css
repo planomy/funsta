@@ -234,3 +234,12 @@ body:has(#entrance:not([hidden])){display:flex;flex-direction:column;min-height:
 .lobby-game-card.chosen{border-color:#ffd166;box-shadow:0 0 0 1px #ffd166,0 0 18px #ffc34f66;opacity:1;transform:scale(1.035);z-index:1}.lobby-game-card.chosen .lobby-game-name{color:#ffe2a0;background:#443827}
 @media(max-width:740px){.lobby-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lobby-game-name{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.lobby-game-card{transition:none;transform:none!important}}
+
+/* Host gallery replaces tabs and the duplicated large preview. */
+.host-games{flex:1 0 100%;width:100%;grid-column:1/-1;max-width:900px;margin:0 auto 3px;padding:5px;gap:10px}
+.host-games .lobby-game-card{padding:0;text-align:center;cursor:pointer;font:inherit}.host-games .lobby-game-card:hover{opacity:1;border-color:#d8bd83}.host-games .lobby-game-card.chosen:hover{border-color:#ffd166}
+#chooseGame{white-space:nowrap;align-self:end}
+.host-playing>label,.host-playing>#start{display:none!important}
+.host-choosing .layout{grid-template-columns:minmax(0,1fr)}.host-choosing .play-panel{display:none}.host-choosing .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:740px){.host-games{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:3px}.host-games .lobby-game-name{font-size:10px;padding:5px 2px}.host-choosing .side{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.host-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
