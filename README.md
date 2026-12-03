@@ -42,3 +42,5 @@ Session totals persist across rounds and games in the current room, separately f
 
 ## Kaboot!
 Host imports or pastes quiz JSON (title, questions with question, four options, zero-based correct, seconds, optional explanation). Copy AI prompt, open/save JSON, validate and preview, or use sample quiz. Red, blue, green and purple answers with distinct symbols. Server locks responses, reveals after all participants answer or time expires, awards 10 correct + 0–10 speed points and credits session totals once. Host advances after each reveal; players see response time, rank, quiz score and correct count. Late joiners spectate.
+
+Rejoining a room with the same case-insensitive name restores the existing player ID and game/session state. The browser remembers a room/name-specific token; a disconnected player may also be reclaimed by name, rotating the token. Active players without their original token are protected against accidental takeover. This is a private-room convenience mechanism, not identity authentication.
