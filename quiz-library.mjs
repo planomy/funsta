@@ -2727,6 +2727,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-world-languages",
+    "quiz": {
+      "title": "Hello, World! Languages & Auslan (All Ages)",
+      "questions": [
+        {
+          "question": "In which language does 'bonjour' mean hello or good day?",
+          "options": [
+            "Italian",
+            "French",
+            "German",
+            "Spanish"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Bonjour is a common French greeting."
+        },
+        {
+          "question": "What does the Spanish word 'gracias' mean?",
+          "options": [
+            "Good morning",
+            "Please",
+            "Thank you",
+            "Goodbye"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Gracias is the Spanish word for thanks."
+        },
+        {
+          "question": "What does the name Auslan stand for?",
+          "options": [
+            "Australian Sign Language",
+            "Australian Spoken Language",
+            "Australasian Sound Language",
+            "Australian Standard Latin"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Auslan is short for Australian Sign Language, a natural language used by Australia's Deaf community."
+        },
+        {
+          "question": "Which language is the official language of Brazil?",
+          "options": [
+            "Spanish",
+            "French",
+            "Italian",
+            "Portuguese"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Portuguese is Brazil's official language."
+        },
+        {
+          "question": "In which language is 'konnichiwa' a common daytime greeting?",
+          "options": [
+            "Korean",
+            "Japanese",
+            "Mandarin Chinese",
+            "Thai"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Konnichiwa is a Japanese greeting commonly used during the day."
+        },
+        {
+          "question": "What does the Italian word 'ciao' commonly mean?",
+          "options": [
+            "Hello or goodbye",
+            "Thank you or please",
+            "Yes or no",
+            "Good night only"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Ciao is an informal Italian greeting and farewell."
+        },
+        {
+          "question": "Which of these is an Aboriginal Australian language?",
+          "options": [
+            "Welsh",
+            "Samoan",
+            "Māori",
+            "Pitjantjatjara"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Pitjantjatjara is an Aboriginal Australian language spoken in parts of central Australia."
+        },
+        {
+          "question": "Which language uses a writing system called Hangul?",
+          "options": [
+            "Vietnamese",
+            "Japanese",
+            "Korean",
+            "Hindi"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Hangul is the Korean alphabet."
+        },
+        {
+          "question": "In Auslan, what can help communicate grammatical information in addition to hand signs?",
+          "options": [
+            "Facial expressions and body movements",
+            "Writing every word on paper",
+            "Speaking English aloud",
+            "Using a musical instrument"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Auslan uses handshapes, movement, location, facial expressions and other non-manual features to convey meaning."
+        },
+        {
+          "question": "Which language is commonly associated with the greeting 'Guten Tag'?",
+          "options": [
+            "Dutch",
+            "German",
+            "French",
+            "Swedish"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Guten Tag is a German greeting meaning good day."
+        },
+        {
+          "question": "Which direction is Arabic normally written?",
+          "options": [
+            "Top to bottom",
+            "Left to right",
+            "Bottom to top",
+            "Right to left"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Arabic script is normally written horizontally from right to left."
+        },
+        {
+          "question": "Which language is the source of the word 'sushi'?",
+          "options": [
+            "Chinese",
+            "Korean",
+            "Japanese",
+            "Thai"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Sushi is a Japanese word for a dish based on vinegared rice."
+        },
+        {
+          "question": "Which language is traditionally associated with the greeting 'kia ora'?",
+          "options": [
+            "Māori",
+            "Fijian",
+            "Samoan",
+            "Tongan"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Kia ora is a widely used greeting in te reo Māori, the Indigenous language of New Zealand."
+        },
+        {
+          "question": "Which of these words comes from the Greek language and means the study of living things?",
+          "options": [
+            "Geography",
+            "Biology",
+            "Geometry",
+            "Astronomy"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Biology combines Greek-derived elements meaning life and study."
+        },
+        {
+          "question": "What is someone who can use two languages called?",
+          "options": [
+            "Monolingual",
+            "A linguist",
+            "An interpreter",
+            "Bilingual"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "A bilingual person can use two languages."
+        },
+        {
+          "question": "Which language is traditionally associated with the greeting 'jambo'?",
+          "options": [
+            "Zulu",
+            "Arabic",
+            "Swahili",
+            "Amharic"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Jambo is a Swahili greeting, especially familiar to visitors in East Africa."
+        },
+        {
+          "question": "CHALLENGE: How many hands are normally used to form letters in the standard Auslan fingerspelling alphabet?",
+          "options": [
+            "Two",
+            "One",
+            "Three",
+            "None"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Auslan traditionally uses a two-handed manual alphabet, unlike the one-handed alphabet used in American Sign Language."
+        },
+        {
+          "question": "CHALLENGE: Which of these languages belongs to the same Romance language family as French and Italian?",
+          "options": [
+            "German",
+            "Romanian",
+            "Greek",
+            "Dutch"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Romanian, like French and Italian, developed from Latin."
+        },
+        {
+          "question": "CHALLENGE: Which ancient language is the main historical ancestor of Spanish, Portuguese and Italian?",
+          "options": [
+            "Ancient Greek",
+            "Sanskrit",
+            "Old English",
+            "Latin"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "These Romance languages developed from varieties of spoken Latin."
+        },
+        {
+          "question": "CHALLENGE: Which of these languages is considered a language isolate, with no proven genealogical relationship to any other living language?",
+          "options": [
+            "Finnish",
+            "Hungarian",
+            "Basque",
+            "Icelandic"
+          ],
+          "correct": 2,
+          "seconds": 30,
+          "explanation": "Basque is a language isolate spoken in parts of Spain and France."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
