@@ -31,3 +31,6 @@ Prototype: no permanent student accounts, analytics or assessment record; room d
 
 ## Word Forge dictionaries
 The server uses `dictionary-en-au` and `dictionary-en-gb` (Hunspell dictionaries derived from SCOWL) with `nspell`, plus exact-word high-confidence classroom filtering using `cuss` and a small additional blocklist. No external dictionary service is contacted during play. Third-party dictionary licences are included in their installed packages. This is a spelling dictionary, not a guarantee of exhaustive or age-appropriate vocabulary. Run `npm install` before `npm test` locally.
+
+## Pickle Panic
+25×25 simultaneous battle. Five private pickles (2,2,3,3,4); 10-second deployment, five-second server-controlled attack windows, hit-based bonus volleys, no self damage, last survivor wins. Missed selections (including temporary disconnects) auto-fire at a legal random square; late arrivals spectate. A square first attacked by only one shooter can be attacked once more to reach the previously immune shooter. Fleet locations and pending shots are never broadcast to other clients. Teacher may end early or remove players. All game state remains in memory, like the other games.
