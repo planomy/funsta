@@ -750,9 +750,10 @@ function renderWabble(s,force=false){
  const w=s.wabble,key=s.code+':'+s.round,active=s.phase==='playing'&&!session.host&&w.participant;
  if(key!==wbKey||w.rev!==wbRev){wbKey=key;wbRev=w.rev;wbPending.clear();wbSelected=null;wbFlight=false;wbSignature='';$('wabbleFeedback').textContent=w.last?(w.last.wabble?'WABBLE! +25 BONUS · ':'')+'+'+w.last.points+' POINTS · '+w.last.words.map(x=>x.word).join(' · '):''}
  if(!active){wbPending.clear();wbSelected=null}
- const sig=key+':'+w.rev+':'+s.phase+':'+active+':'+wbFlight+':'+wbSelected+':'+JSON.stringify([...wbPending])+':'+JSON.stringify(w.gallery||[]);
+ const lead=session.host?Math.max(0,...s.players.map(p=>p.score)):w.score;
+ const sig=key+':'+w.rev+':'+s.phase+':'+active+':'+wbFlight+':'+wbSelected+':'+lead+':'+JSON.stringify([...wbPending])+':'+JSON.stringify(w.gallery||[]);
  if(sig===wbSignature&&!force)return;wbSignature=sig;
- $('wabbleScore').textContent=session.host?Math.max(0,...s.players.map(p=>p.score)):w.score;
+ $('wabbleScore').textContent=lead;$('wabbleScore').previousElementSibling.textContent=session.host?'LEADING SCORE':'ROUND SCORE';
  const board=[...w.board];for(const [c,t] of wbPending)board[c]=w.rack[t];
  $('wabbleBoard').replaceChildren(wbBoardNode(w,board,active));
  $('wabbleControls').hidden=!active;$('wabbleRack').replaceChildren();
