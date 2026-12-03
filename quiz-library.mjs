@@ -1,6 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import {randomBytes,createHash} from 'node:crypto';
 import {validateQuiz} from './kaboot.mjs';
 const seeds=[
   {
@@ -997,16 +994,8 @@ const seeds=[
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
-const volume=process.env.KABOOT_LIBRARY_DIR||process.env.RAILWAY_VOLUME_MOUNT_PATH;
-const dir=volume?path.join(volume,'kaboot-library'):null;
-function file(key){if(!/^[a-f0-9]{48}$/.test(key||''))throw Error('Invalid library key');return path.join(dir,createHash('sha256').update(key).digest('hex')+'.json')}
-function read(key){if(!dir)throw Error('Online saving needs persistent storage on the server');try{return JSON.parse(fs.readFileSync(file(key),'utf8'))}catch(e){if(e.code==='ENOENT')throw Error('Library not found. Check your key.');throw e}}
-function write(key,entries){fs.mkdirSync(dir,{recursive:true,mode:0o700});const f=file(key),tmp=f+'.'+randomBytes(8).toString('hex');try{fs.writeFileSync(tmp,JSON.stringify(entries),{mode:0o600,flag:'wx'});fs.renameSync(tmp,f)}finally{try{fs.unlinkSync(tmp)}catch{}}}
-const info=(entry,starter)=>({id:entry.id,title:entry.quiz.title,count:entry.quiz.questions.length,starter});
 export function libraryAction(b){
- const key=String(b.libraryKey||'').trim().toLowerCase();
- if(b.action==='kabootLibraryList'){const own=key?read(key):[];return {ok:true,storage:!!dir,quizzes:[...own.map(q=>info(q,false)),...seeds.map(q=>info(q,true))]}}
- if(b.action==='kabootLibraryOpen'){const entry=seeds.find(q=>q.id===b.id)||(key?read(key).find(q=>q.id===b.id):null);if(!entry)throw Error('Quiz not found');return {ok:true,quiz:entry.quiz}}
- if(b.action==='kabootLibrarySave'){if(!dir)throw Error('Online saving is not configured. Download a backup instead.');const quiz=validateQuiz(b.quiz),newKey=key||randomBytes(24).toString('hex'),own=key?read(key):[];const same=own.find(q=>JSON.stringify(q.quiz)===JSON.stringify(quiz));if(!same){if(own.length>=100)throw Error('Library is full (100 quizzes)');own.unshift({id:randomBytes(12).toString('hex'),quiz});write(newKey,own)}return {ok:true,libraryKey:newKey}}
+ if(b.action==='kabootLibraryList')return {ok:true,quizzes:seeds.map(entry=>({id:entry.id,title:entry.quiz.title,count:entry.quiz.questions.length,starter:true}))};
+ if(b.action==='kabootLibraryOpen'){const entry=seeds.find(q=>q.id===b.id);if(!entry)throw Error('Quiz not found');return {ok:true,quiz:entry.quiz}}
  throw Error('Unknown library action')
 }

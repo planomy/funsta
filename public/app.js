@@ -449,8 +449,8 @@ const kabootShapes=['▲','◆','●','■'];
 function readKabootJson(){let raw=$('kabootJson').value.trim();if(!raw)throw Error('Paste or open a quiz first');raw=raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');try{return JSON.parse(raw)}catch{throw Error('That quiz could not be read. Copy the complete response from ChatGPT and try again.')}}
 function kabootStatus(text,bad=false){$('kabootImportStatus').textContent=text;$('kabootImportStatus').classList.toggle('bad',bad)}
 let kabootAutoLoadTimer=null;
-let libraryKey='',libraryEntries=[],libraryStorage=false,libraryRequest=0;
-try{libraryKey=localStorage.getItem('funsta-kaboot-library')||''}catch{}
+let libraryEntries=[],libraryRequest=0;
+const localQuizKey='funsta-kaboot-local-quizzes-v1';
 function invalidateKaboot(){clearTimeout(kabootAutoLoadTimer);kabootAutoLoadTimer=null;kabootImportGeneration++;kabootValidated=null;$('kabootPreviewPane').hidden=true;$('kabootDownload').disabled=true;$('kabootSaveLibrary').disabled=true;kabootStatus('')}
 $('kabootJson').addEventListener('input',()=>{
  invalidateKaboot();
@@ -490,18 +490,32 @@ function renderKabootPreview(){if(!kabootValidated)return;const q=kabootValidate
 $('kabootPrev').onclick=()=>{if(kabootValidated&&kabootPreviewIndex>0){kabootPreviewIndex--;renderKabootPreview()}};
 $('kabootPreviewNext').onclick=()=>{if(kabootValidated&&kabootPreviewIndex+1<kabootValidated.questions.length){kabootPreviewIndex++;renderKabootPreview()}};
 
-function storeLibraryKey(key){libraryKey=key;try{if(key)localStorage.setItem('funsta-kaboot-library',key);else localStorage.removeItem('funsta-kaboot-library')}catch{}}
+function readLocalQuizzes(){const raw=localStorage.getItem(localQuizKey);if(!raw)return [];const data=JSON.parse(raw);if(!Array.isArray(data))throw Error('Saved quizzes could not be read.');return data}
+function writeLocalQuizzes(entries){localStorage.setItem(localQuizKey,JSON.stringify(entries))}
 function libraryMessage(t){$('kabootLibraryStatus').textContent=t}
-function libraryApi(action,data={}){return api('action',{...session,action,libraryKey,...data})}
-function renderLibrary(){const search=$('kabootLibrarySearch').value.trim().toLowerCase(),list=$('kabootLibraryList');list.replaceChildren();for(const starter of [false,true]){const entries=libraryEntries.filter(q=>q.starter===starter&&q.title.toLowerCase().includes(search));if(!entries.length)continue;list.append(el('h4','',starter?'Starter quizzes':'My saved quizzes'));for(const q of entries){const row=el('div','kaboot-library-row'),copy=el('div','kaboot-library-info');copy.append(el('strong','',q.title),el('small','',q.count+' questions'));const open=el('button','primary','Load');open.type='button';open.onclick=async()=>{open.disabled=true;try{const d=await libraryApi('kabootLibraryOpen',{id:q.id});$('kabootJson').value=JSON.stringify(d.quiz,null,2);invalidateKaboot();$('kabootLibraryDialog').close();await previewKaboot()}catch(e){libraryMessage(e.message)}finally{open.disabled=false}};row.append(copy,open);list.append(row)}}if(!list.children.length)list.append(el('p','','No matching quizzes.'))}
-async function refreshLibrary(key=libraryKey){const request=++libraryRequest;libraryMessage('Loading quizzes…');try{const d=await libraryApi('kabootLibraryList',{libraryKey:key});if(request!==libraryRequest)return;storeLibraryKey(key);libraryEntries=d.quizzes;libraryStorage=d.storage;renderLibrary();libraryMessage(d.storage?(key?'Your library is connected.':'Save a quiz to create your private library.'):'Starter quizzes are available. Online saving needs server storage.')}catch(e){if(request===libraryRequest)libraryMessage(e.message)}}
-$('kabootLibrary').onclick=()=>{$('kabootLibraryKey').value='';$('kabootLibrarySearch').value='';$('kabootLibraryDialog').showModal();refreshLibrary()};
+function libraryApi(action,data={}){return api('action',{...session,action,...data})}
+function renderLibrary(){
+ const search=$('kabootLibrarySearch').value.trim().toLowerCase(),list=$('kabootLibraryList');list.replaceChildren();
+ let own=[];try{own=readLocalQuizzes()}catch{libraryMessage('Browser storage is unavailable. Download quizzes to keep a backup.')}
+ for(const starter of [true,false]){
+  list.append(el('h4','',starter?'Funsta Collection':'My Quizzes'));
+  const entries=(starter?libraryEntries:own.map(q=>({id:q.id,title:q.quiz.title,count:q.quiz.questions.length,starter:false}))).filter(q=>q.title.toLowerCase().includes(search));
+  if(!entries.length){list.append(el('p','',search?'No matching quizzes.':starter?'No quizzes available.':'Quizzes you save in this browser will appear here.'));continue}
+  for(const q of entries){
+   const row=el('div','kaboot-library-row'),copy=el('div','kaboot-library-info');copy.append(el('strong','',q.title),el('small','',q.count+' questions'));
+   const open=el('button','primary','Load');open.type='button';open.onclick=async()=>{open.disabled=true;try{const quiz=starter?(await libraryApi('kabootLibraryOpen',{id:q.id})).quiz:readLocalQuizzes().find(x=>x.id===q.id)?.quiz;if(!quiz)throw Error('Quiz not found');$('kabootJson').value=JSON.stringify(quiz,null,2);invalidateKaboot();$('kabootLibraryDialog').close();await previewKaboot()}catch(e){libraryMessage(e.message)}finally{open.disabled=false}};
+   const actions=el('div','kaboot-library-row-actions');actions.append(open);
+   if(!starter){const remove=el('button','secondary','×');remove.type='button';remove.title='Remove quiz';remove.setAttribute('aria-label','Remove '+q.title);remove.onclick=()=>{if(!confirm('Remove '+q.title+' from this browser?'))return;try{writeLocalQuizzes(readLocalQuizzes().filter(x=>x.id!==q.id));renderLibrary();libraryMessage('Quiz removed.')}catch(e){libraryMessage('Could not remove quiz from browser storage.')}};actions.append(remove)}
+   row.append(copy,actions);list.append(row);
+  }
+ }
+}
+async function refreshLibrary(){const request=++libraryRequest;libraryMessage('');renderLibrary();try{const d=await libraryApi('kabootLibraryList');if(request!==libraryRequest)return;libraryEntries=d.quizzes;renderLibrary()}catch(e){if(request===libraryRequest)libraryMessage('Could not load Funsta Collection. Your browser quizzes are still available.')}}
+$('kabootLibrary').onclick=()=>{$('kabootLibrarySearch').value='';$('kabootLibraryDialog').showModal();refreshLibrary()};
 $('kabootLibraryClose').onclick=()=>$('kabootLibraryDialog').close();
 $('kabootLibrarySearch').oninput=renderLibrary;
-$('kabootLibraryConnect').onclick=()=>{const key=$('kabootLibraryKey').value.trim().toLowerCase();if(!key)return;refreshLibrary(key)};
-$('kabootLibraryDisconnect').onclick=()=>{storeLibraryKey('');$('kabootLibraryKey').value='';refreshLibrary('')};
-$('kabootLibraryCopy').onclick=async()=>{if(!libraryKey){libraryMessage('Save a quiz or connect your library first.');return}try{await navigator.clipboard.writeText(libraryKey);libraryMessage('Library key copied. Keep it private.')}catch{$('kabootLibraryKey').type='text';$('kabootLibraryKey').value=libraryKey;$('kabootLibraryKey').select();libraryMessage('Copy your key and keep it private.')}};
-$('kabootSaveLibrary').onclick=async()=>{if(!kabootValidated)return;const button=$('kabootSaveLibrary'),quiz=kabootValidated;button.disabled=true;try{const d=await libraryApi('kabootLibrarySave',{quiz});storeLibraryKey(d.libraryKey);kabootStatus('✓ Saved to My Library');$('kabootLibraryDialog').showModal();refreshLibrary()}catch(e){kabootStatus(e.message,true)}finally{button.disabled=!kabootValidated}};
+$('kabootSaveLibrary').onclick=()=>{if(!kabootValidated)return;try{const own=readLocalQuizzes(),quiz=kabootValidated;if(!own.some(q=>JSON.stringify(q.quiz)===JSON.stringify(quiz))){const id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);own.unshift({id,quiz});writeLocalQuizzes(own)}kabootStatus('✓ Saved to My Quizzes')}catch(e){kabootStatus('Could not save in this browser. Use Download Quiz to keep a copy.',true)}};
+window.addEventListener('storage',e=>{if(e.key===localQuizKey&&$('kabootLibraryDialog').open)renderLibrary()});
 
 $('kabootDownload').onclick=()=>{if(!kabootValidated)return;const url=URL.createObjectURL(new Blob([JSON.stringify(kabootValidated,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=(kabootValidated.title.replace(/[^a-z0-9_-]+/gi,'-')||'kaboot')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 function updateKabootClock(){const q=state?.kaboot;if(!q)return;const active=q.phase==='question'&&state.phase==='playing',ms=active?Math.max(0,q.deadline-Date.now()-offset):0,seconds=Math.ceil(ms/1000);$('kabootSeconds').textContent=seconds;$('kabootTimer').hidden=!active;$('kabootTimer').classList.toggle('urgent',active&&seconds<=5);$('kabootTimeBar').parentElement.hidden=!active;$('kabootTimeBar').style.width=(ms/(q.seconds*1000)*100)+'%';if(active&&ms<=0)for(const b of $('kabootAnswers').children)b.disabled=true}
