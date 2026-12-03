@@ -201,3 +201,11 @@ body:has(#entrance:not([hidden])){display:flex;flex-direction:column;min-height:
 .kaboot-awards{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}.kaboot-awards[hidden],.sketch-quick-bonus[hidden]{display:none}
 .kaboot-award,.sketch-quick-bonus{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid #e9bf6d;border-radius:9px;background:linear-gradient(135deg,#3f2b52,#293b42);color:#ffeba9;font-size:clamp(11px,2.3vw,15px);font-weight:850;line-height:1.25;animation:funstaBonusIn .25s ease-out}.kaboot-award>span{font-size:21px}.kaboot-award b{color:#b2ffd2;font-variant-numeric:tabular-nums}.sketch-quick-bonus{margin-top:8px;text-align:center}.kaboot-number-window{min-width:2.05em}
 @keyframes funstaBonusIn{from{opacity:0;transform:translateY(6px) scale(.95)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.kaboot-award,.sketch-quick-bonus{animation:none}}
+
+/* Choose a quiz source first. Keep the host setup compact. */
+.kaboot-source-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kaboot-source-row .kaboot-source{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:11px 5px;min-height:86px;line-height:1.15;border-radius:10px;white-space:normal}
+.kaboot-source-icon{font-size:25px;line-height:1;color:#cbb5ff}.kaboot-source strong{font-size:clamp(12px,1.5vw,15px);color:#fff}.kaboot-source small{font-size:11px;font-weight:500;color:#c2c9dc;line-height:1.25}
+.kaboot-source-row .kaboot-source-primary{background:#7253b7;border-color:#a68cdb;color:#fff}.kaboot-source-primary .kaboot-source-icon,.kaboot-source-primary small{color:#f0e8ff}
+#kabootJson{min-height:100px;resize:vertical}#kabootSaveActions[hidden],#start[hidden]{display:none!important}
+@media(max-width:440px){.kaboot-source-row{gap:5px}.kaboot-source-row .kaboot-source{padding:9px 3px;min-height:90px}.kaboot-source small{font-size:10px}.kaboot-source strong{font-size:12px}}
