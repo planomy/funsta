@@ -1,3 +1,4 @@
+import {newPixel,savePixel,castPixelVote,finishPixel,advancePixel,removePixel,pixelView} from './pixel.mjs';
 import {newBattle,battleView,fleetStats,advanceBattle,moveFleet,fireShot,removeFleet,stopBattle} from './pickle.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {randomBytes,randomInt} from 'node:crypto';import {fileURLToPath} from 'node:url';import {hunts,forges,validForgeWord,makeHunt,selectedWord} from './game.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');const rooms=new Map(),attempts=new Map();const palette=['#ffb54a','#7ee3ca','#a7a0ff','#ff94b3','#7dc9ff','#f1df68','#a4e888','#e7a2ff'];const token=()=>randomBytes(24).toString('hex');const publicPlayer=p=>({id:p.id,name:p.name,score:p.score,color:p.color,foundCount:p.found.length,online:p.connections>0});
@@ -13,7 +14,7 @@ Object.assign(sketchTopics,{
  Fantasy:'unicorn;wizard;dragon;castle;knight;fairy;mermaid;giant;magic wand;treasure map;crown;shield;sword;magic potion;witch hat;flying carpet;genie;ghost;monster;phoenix;griffin;elf;troll;goblin;enchanted forest;crystal ball;secret door;magic lamp;gold coin;pegasus'.split(';'),
  Nature:'sunflower;rainbow;waterfall;volcano;mountain;river;island;tree;cactus;rose;mushroom;cloud;snowflake;lightning;moon;star;wave;beach;forest;leaf;acorn;pine cone;rock;seashell;coral;nest;spider web;sunset;pond;glacier'.split(';')
 });
-const gameTopics={hunt:Object.keys(hunts),forge:Object.keys(forges),sketch:Object.keys(sketchTopics),pickle:['Last Pickle Standing']};
+const gameTopics={hunt:Object.keys(hunts),forge:Object.keys(forges),sketch:Object.keys(sketchTopics),pickle:['Last Pickle Standing'],pixel:['Custom challenge']};
 const inkColors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
 function sketchView(r,a){const d=r.sketch;if(r.game!=='sketch'||!d)return null;return {drawerId:d.drawerId,drawerName:d.drawerName,ink:d.ink,rev:d.rev,answer:r.phase==='finished'||a.player?.id===d.drawerId?d.answer:undefined,winner:d.winner||null,cancelled:!!d.cancelled,cycle:d.cycle,served:d.served.filter(id=>[...r.players.values()].some(p=>p.id===id)),letters:d.answer.split(' ').map(w=>w.length)}}
 function broadcastInk(r,delta){const data='event: ink\ndata: '+JSON.stringify({round:r.round,rev:r.sketch.rev,...delta})+'\n\n';for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000)c.res.destroy();else c.res.write(data)}}}
@@ -36,9 +37,9 @@ function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.draw
  if(artist)r.events.unshift({id:token(),name:artist.name,word:'artist bonus',points:5,color:artist.color});
  r.phase='finished';send(r);return{ok:true,correct:true,points:10}
 }
-function snapshot(r,auth){return{pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
+function snapshot(r,auth){return{pixel:r.game==='pixel'?pixelView(r.pixel,auth.player?.id,new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
 function send(r){r.last=Date.now();for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000){c.res.destroy();continue}c.res.write('data: '+JSON.stringify(snapshot(r,c.auth))+'\n\n')}}}
-function finish(r){if(r.game==='pickle'&&r.phase==='playing'){if(!advanceBattle(r.pickle,Date.now()))return false;r.endsAt=r.pickle.deadline;if(r.pickle.phase==='finished')r.phase='finished';return true}if(r.phase==='playing'&&Date.now()>=r.endsAt){r.phase='finished';return true}return false;}
+function finish(r){if(r.game==='pixel'&&r.phase==='playing'){if(!advancePixel(r.pixel))return false;r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';return true}if(r.game==='pickle'&&r.phase==='playing'){if(!advanceBattle(r.pickle,Date.now()))return false;r.endsAt=r.pickle.deadline;if(r.pickle.phase==='finished')r.phase='finished';return true}if(r.phase==='playing'&&Date.now()>=r.endsAt){r.phase='finished';return true}return false;}
 function authRoom(body){const r=rooms.get(String(body.code));if(!r)throw Error('Room not found. Ask your teacher for the code.');if(body.token===r.host)return{r,host:true};const player=r.players.get(body.token);if(!player)throw Error('Join the room again.');return{r,host:false,player};}
 function reply(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
 async function body(req){let s='';for await(const c of req){s+=c;if(s.length>16000)throw Error('Request too large')}return JSON.parse(s||'{}')}
@@ -47,12 +48,17 @@ if(b.action==='removePlayer'){
  if(!a.host)throw Error('Teacher only');
  const entry=[...r.players.entries()].find(([,p])=>p.id===b.playerId);
  if(!entry)throw Error('Player already removed');
- const [key,p]=entry;r.players.delete(key);if(r.game==='pickle'&&r.pickle){removeFleet(r.pickle,p.id);if(r.pickle.phase==='finished')r.phase='finished';}
+ const [key,p]=entry;r.players.delete(key);if(r.game==='pixel'&&r.pixel&&r.phase==='playing'){removePixel(r.pixel,p.id);if(r.pixel.phase==='finished')r.phase='finished'}if(r.game==='pickle'&&r.pickle){removeFleet(r.pickle,p.id);if(r.pickle.phase==='finished')r.phase='finished';}
  if(r.game==='sketch'&&r.phase==='playing'&&r.sketch.drawerId===p.id){r.sketch.cancelled=true;r.sketch.ink=[];r.sketch.rev++;r.phase='finished';}
  for(const c of [...r.clients])if(c.auth.player?.id===p.id){r.clients.delete(c);if(!c.res.destroyed)c.res.end('event: removed\ndata: {}\n\n')}
  send(r);return{ok:true};
 }
-if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(r.phase==='playing')throw Error('Finish this round first');if(!['hunt','forge','sketch','pickle'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
+if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(r.phase==='playing')throw Error('Finish this round first');if(!['hunt','forge','sketch','pickle','pixel'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
+if(b.game==='pixel'){
+ const ids=[...r.players.values()].filter(p=>p.connections>0).map(p=>p.id);
+ r.pixel=newPixel(ids,b.prompt,b.duration);r.game='pixel';r.theme=r.pixel.prompt;r.mode='individual';r.sketch=null;r.pickle=null;r.sketchComplete=false;r.puzzle=null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=r.pixel.deadline;for(const p of r.players.values()){p.score=0;p.found=[];p.lastMove=0}send(r);return{ok:true}
+}
+r.pixel=null;
 if(b.game==='pickle'){
  const ids=[...r.players.values()].filter(p=>p.connections>0).map(p=>p.id);
  r.pickle=newBattle(ids);r.game='pickle';r.theme='Last Pickle Standing';r.mode='race';r.sketch=null;r.sketchComplete=false;r.puzzle=null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=r.pickle.deadline;for(const p of r.players.values()){p.score=0;p.found=[];p.lastMove=0}send(r);return{ok:true}
@@ -76,7 +82,14 @@ if(b.game==='sketch'){
 }else r.sketch=null;
 r.sketchComplete=false;r.game=b.game;r.theme=b.theme;r.mode=b.game==='hunt'?'race':b.mode==='race'?'race':'individual';r.puzzle=b.game==='hunt'?makeHunt(b.theme):null;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=Date.now()+Math.min(600,Math.max(30,Number(b.duration)||180))*1000;for(const p of r.players.values()){if(!continuing){p.score=0;p.found=[];}p.lastMove=0;}send(r);return{ok:true}}
 if(b.action==='finishSketch'){if(!a.host||r.game!=='sketch'||r.phase==='lobby')throw Error('Teacher only');r.phase='finished';r.sketchComplete=true;send(r);return{ok:true}}
+if(b.action==='end'&&r.game==='pixel'&&r.phase==='playing'){if(!a.host)throw Error('Teacher only');finishPixel(r.pixel);r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';send(r);return{ok:true}}
 if(b.action==='end'||b.action==='lobby'){if(!a.host)throw Error('Teacher only');if(r.game==='pickle'&&r.pickle&&b.action==='end')stopBattle(r.pickle);r.phase=b.action==='end'?'finished':'lobby';send(r);return{ok:true}}
+if(r.game==='pixel'){
+ if(a.host||r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');
+ if(b.action==='pixelSave'){savePixel(r.pixel,a.player.id,b.art,b.rev,!!b.submit);if(b.submit)send(r);return{ok:true}}
+ if(b.action==='pixelVote'){castPixelVote(r.pixel,a.player.id,b.keys);r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';send(r);return{ok:true}}
+ throw Error('Invalid Pixel Party action')
+}
 if(r.game==='pickle'){if(a.host||r.phase!=='playing'||b.round!==r.round)throw Error('This battle is not active');if(b.action==='pickleMove')moveFleet(r.pickle,a.player.id,b.fleet);else if(b.action==='pickleShot'){if(a.player.connections<=0)throw Error('Reconnect before firing');const result=fireShot(r.pickle,a.player.id,b.cell);if(r.pickle.phase==='finished')r.phase='finished';send(r);return{ok:true,...result};}else throw Error('Invalid battle action');return {ok:true}}
 if(r.game==='sketch'){if(r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');return sketchMove(a,b)}
 if(b.action!=='claim'||a.host)throw Error('Invalid move');if(r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');const p=a.player;if(Date.now()-p.lastMove<120)throw Error('One move at a time');p.lastMove=Date.now();let word,cells,points;if(r.game==='hunt'){const selection=selectedWord(r.puzzle.grid,b.start,b.end);if(!selection)throw Error('Choose a straight line');word=selection.word;if(!r.puzzle.words.includes(word))word=[...word].reverse().join('');if(!r.puzzle.words.includes(word))throw Error('Not a target word');cells=selection.cells;points=10;}else{word=String(b.word||'').trim().toUpperCase();if(word===r.theme)throw Error('Make a new word from the letters');if(!validForgeWord(word,r.theme))throw Error('Not a valid word for these letters');points=word.length;}
