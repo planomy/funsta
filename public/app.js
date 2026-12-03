@@ -445,13 +445,16 @@ $('kabootAiForm').onsubmit=async e=>{
  const topic=$('kabootAiTopic').value.trim(),audience=$('kabootAiAudience').value.trim();
  if(!topic||!audience)return;
  const prompt=kabootAiPrompt.replace('[insert topic or paste lesson material]',()=>topic).replace('[insert]',()=>audience).replace('[insert 1–40]',()=>$('kabootAiCount').value).replace('[insert]',()=>$('kabootAiDifficulty').value);
- const tab=window.open('about:blank','_blank');
- if(tab)tab.opener=null;
- try{await navigator.clipboard.writeText(prompt);$('kabootPromptFallback').hidden=true;kabootStatus('✓ Prompt copied. Paste it into ChatGPT, then paste your quiz here.')}
- catch{$('kabootPromptFallback').value=prompt;$('kabootPromptFallback').hidden=false;kabootStatus('Copy the prompt above and paste it into ChatGPT.')}
+ const url='https://chatgpt.com/';
+ // Navigate during the click itself; never leave a blank popup waiting for clipboard permission.
+ let copying;
+ try{copying=navigator.clipboard.writeText(prompt)}catch{copying=Promise.reject(Error('Clipboard unavailable'))}
+ const tab=window.open(url,'_blank');
+ if(tab)try{tab.opener=null}catch{}
  $('kabootAiDialog').close();
- if(!$('kabootPromptFallback').hidden)$('kabootPromptFallback').select();
- if(tab)tab.location.href='https://chatgpt.com/';else kabootStatus('Open ChatGPT in a new tab and paste your prompt.');
+ try{await copying;$('kabootPromptFallback').hidden=true;kabootStatus(tab?'✓ Prompt copied. Paste it into ChatGPT, then paste your quiz here.':'✓ Prompt copied. Open ChatGPT in a new tab and paste it there.')}
+ catch{$('kabootPromptFallback').value=prompt;$('kabootPromptFallback').hidden=false;$('kabootPromptFallback').select();kabootStatus('Copy the prompt above and paste it into ChatGPT.')}
+
 };
 $('kabootLoad').onclick=()=>$('kabootFile').click();
 $('kabootFile').onchange=async()=>{const f=$('kabootFile').files[0];if(!f)return;try{if(f.size>100000)throw Error('Quiz file is too large');$('kabootJson').value=await f.text();invalidateKaboot();await previewKaboot()}catch(e){kabootStatus(e.message,true)}finally{$('kabootFile').value=''}};
