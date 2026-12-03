@@ -2975,6 +2975,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-famous-sayings",
+    "quiz": {
+      "title": "Who Said That? Famous Quotes & Sayings (All Ages)",
+      "questions": [
+        {
+          "question": "Complete the saying: A picture is worth a thousand ...",
+          "options": [
+            "Stories",
+            "Words",
+            "Dollars",
+            "Memories"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The proverb suggests that an image can communicate a great deal of information."
+        },
+        {
+          "question": "Complete the saying: Don't count your chickens before they ...",
+          "options": [
+            "Grow",
+            "Fly",
+            "Hatch",
+            "Sleep"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The proverb warns against assuming a successful outcome too early."
+        },
+        {
+          "question": "Which Shakespeare character asks whether to be or not to be?",
+          "options": [
+            "Hamlet",
+            "Macbeth",
+            "Romeo",
+            "Othello"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Hamlet reflects on existence in Shakespeare's famous tragedy."
+        },
+        {
+          "question": "Complete the proverb: Every cloud has a silver ...",
+          "options": [
+            "Shadow",
+            "Raindrop",
+            "Spark",
+            "Lining"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The saying encourages people to find something positive in difficult circumstances."
+        },
+        {
+          "question": "Who is traditionally credited with the Latin declaration 'Veni, vidi, vici' (I came, I saw, I conquered)?",
+          "options": [
+            "Augustus",
+            "Julius Caesar",
+            "Alexander the Great",
+            "Marcus Aurelius"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "The declaration is traditionally attributed to Julius Caesar following a swift military victory."
+        },
+        {
+          "question": "Complete the saying: Too many cooks spoil the ...",
+          "options": [
+            "Broth",
+            "Cake",
+            "Kitchen",
+            "Dinner"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Too many people trying to control a task can make the result worse."
+        },
+        {
+          "question": "What does the expression 'break the ice' mean in a social situation?",
+          "options": [
+            "End a friendship",
+            "Leave a party early",
+            "Win an argument",
+            "Make people feel more comfortable"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Breaking the ice helps people relax and begin interacting."
+        },
+        {
+          "question": "Complete the proverb: The pen is mightier than the ...",
+          "options": [
+            "Hammer",
+            "Shield",
+            "Sword",
+            "Arrow"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The saying emphasises the power of ideas and communication over physical force."
+        },
+        {
+          "question": "Which ancient Greek storyteller is traditionally associated with the fable about a tortoise and a hare?",
+          "options": [
+            "Aesop",
+            "Homer",
+            "Sophocles",
+            "Plato"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "The Tortoise and the Hare is traditionally included among Aesop's fables."
+        },
+        {
+          "question": "Complete the saying: People who live in glass houses shouldn't throw ...",
+          "options": [
+            "Bricks",
+            "Stones",
+            "Sticks",
+            "Sand"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The proverb warns against criticising others for faults you share."
+        },
+        {
+          "question": "What does it mean to 'let the cat out of the bag'?",
+          "options": [
+            "Make a lucky discovery",
+            "Escape a difficult situation",
+            "Lose something valuable",
+            "Reveal a secret"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The idiom means disclosing information that was supposed to remain secret."
+        },
+        {
+          "question": "Which Shakespeare play contains the line 'All the world's a stage'?",
+          "options": [
+            "Twelfth Night",
+            "The Tempest",
+            "As You Like It",
+            "Much Ado About Nothing"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "The line is spoken by Jaques in As You Like It."
+        },
+        {
+          "question": "Complete the saying: When in Rome, do as the ...",
+          "options": [
+            "Romans do",
+            "Greeks do",
+            "Locals say",
+            "Emperors command"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "The proverb encourages adapting to local customs when visiting another place."
+        },
+        {
+          "question": "What does the saying 'the early bird catches the worm' encourage?",
+          "options": [
+            "Working only at night",
+            "Getting started early",
+            "Taking frequent holidays",
+            "Waiting for others to act"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "It suggests that acting early can give someone an advantage."
+        },
+        {
+          "question": "Complete the saying: Absence makes the heart grow ...",
+          "options": [
+            "Stronger",
+            "Colder",
+            "Wiser",
+            "Fonder"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The proverb suggests that separation can increase affection."
+        },
+        {
+          "question": "What does the expression 'a storm in a teacup' describe?",
+          "options": [
+            "An unexpected success",
+            "A serious natural disaster",
+            "A great fuss over a small problem",
+            "A difficult decision"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "It describes excessive excitement or anger about a relatively minor matter."
+        },
+        {
+          "question": "CHALLENGE: Which ancient Greek philosopher is associated with the statement that the unexamined life is not worth living?",
+          "options": [
+            "Socrates",
+            "Aristotle",
+            "Epicurus",
+            "Pythagoras"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Plato's Apology presents Socrates making this statement during his trial."
+        },
+        {
+          "question": "CHALLENGE: Which philosopher is associated with the Latin phrase 'Cogito, ergo sum' (I think, therefore I am)?",
+          "options": [
+            "John Locke",
+            "René Descartes",
+            "Immanuel Kant",
+            "David Hume"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Descartes used the certainty of his own thinking as a philosophical starting point."
+        },
+        {
+          "question": "CHALLENGE: Which Shakespeare play contains the line 'The lady doth protest too much, methinks'?",
+          "options": [
+            "King Lear",
+            "Julius Caesar",
+            "Macbeth",
+            "Hamlet"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Queen Gertrude speaks the line during the play-within-a-play in Hamlet."
+        },
+        {
+          "question": "CHALLENGE: Which English poet wrote 'A little learning is a dangerous thing' in An Essay on Criticism?",
+          "options": [
+            "William Wordsworth",
+            "John Keats",
+            "Alexander Pope",
+            "Samuel Taylor Coleridge"
+          ],
+          "correct": 2,
+          "seconds": 30,
+          "explanation": "Alexander Pope wrote the line in his poem An Essay on Criticism, published in 1711."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
