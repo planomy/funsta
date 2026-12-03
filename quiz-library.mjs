@@ -1239,6 +1239,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "adult-tv-moments",
+    "quiz": {
+      "title": "Remember That? Iconic TV Moments (Adults)",
+      "questions": [
+        {
+          "question": "In the famous Dallas cliffhanger, who was eventually revealed as the person who shot J.R. Ewing?",
+          "options": [
+            "Sue Ellen Ewing",
+            "Kristin Shepard",
+            "Bobby Ewing",
+            "Cliff Barnes"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Kristin Shepard, Sue Ellen's sister, was revealed as the shooter in 1980."
+        },
+        {
+          "question": "Which TV series featured a group of survivors discovering a mysterious hatch on an island?",
+          "options": [
+            "Heroes",
+            "Lost",
+            "Prison Break",
+            "The Walking Dead"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The mysterious hatch was one of the major early cliffhangers in Lost."
+        },
+        {
+          "question": "On which Australian soap did Scott and Charlene marry in 1987?",
+          "options": [
+            "Neighbours",
+            "Home and Away",
+            "A Country Practice",
+            "Sons and Daughters"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Scott and Charlene, played by Jason Donovan and Kylie Minogue, married on Neighbours."
+        },
+        {
+          "question": "In the final episode of M*A*S*H, what word did B.J. leave in stones for Hawkeye to see from a helicopter?",
+          "options": [
+            "FAREWELL",
+            "PEACE",
+            "THANKS",
+            "GOODBYE"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "B.J. arranged stones to spell GOODBYE as Hawkeye departed."
+        },
+        {
+          "question": "Which Australian television character died of leukaemia in a memorable 1985 episode of A Country Practice?",
+          "options": [
+            "Shirley Gilroy",
+            "Molly Jones",
+            "Vicky Dean",
+            "Matron Sloan"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Molly Jones, played by Anne Tenney, died in one of Australia's most remembered television storylines."
+        },
+        {
+          "question": "Which famous TV mystery revolved around the question of who killed Laura Palmer?",
+          "options": [
+            "Twin Peaks",
+            "The X-Files",
+            "Lost",
+            "Melrose Place"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "The death of Laura Palmer was the central mystery that launched Twin Peaks."
+        },
+        {
+          "question": "In The Simpsons, who was revealed as the person who shot Mr Burns?",
+          "options": [
+            "Homer",
+            "Bart",
+            "Smithers",
+            "Maggie"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Baby Maggie was revealed as the shooter in the conclusion to the two-part mystery."
+        },
+        {
+          "question": "In the final episode of Friends, what did Rachel famously get off to reunite with Ross?",
+          "options": [
+            "A train",
+            "A cruise ship",
+            "A plane",
+            "A bus"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Rachel returned after getting off the plane that was meant to take her to Paris."
+        },
+        {
+          "question": "In the 1989 finale of Blackadder Goes Forth, where do the main characters finally go?",
+          "options": [
+            "Over the top of the trenches",
+            "Back to London",
+            "Into a field hospital",
+            "Onto a ship home"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "The final scene depicts the men going over the top during the First World War."
+        },
+        {
+          "question": "Which long-running TV series ended in 2007 with its famous abrupt cut to black in a diner?",
+          "options": [
+            "The Wire",
+            "The Sopranos",
+            "Breaking Bad",
+            "Mad Men"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The Sopranos ended with Tony and his family in a diner before the screen abruptly went black."
+        },
+        {
+          "question": "Which Australian soap featured the dramatic 1995 storyline in which Bobby Simpson appeared in Ailsa's refrigerator?",
+          "options": [
+            "Neighbours",
+            "E Street",
+            "A Country Practice",
+            "Home and Away"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Bobby appeared to Ailsa in a memorable hallucination on Home and Away."
+        },
+        {
+          "question": "Which TV series featured the famous Red Wedding episode?",
+          "options": [
+            "Vikings",
+            "The Tudors",
+            "Game of Thrones",
+            "The Last Kingdom"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The Red Wedding appeared in the Game of Thrones episode The Rains of Castamere."
+        },
+        {
+          "question": "In the final episode of Seinfeld, where do Jerry, George, Elaine and Kramer end up?",
+          "options": [
+            "In prison",
+            "On a cruise ship",
+            "At a wedding",
+            "In Hollywood"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "The four friends are found guilty under a fictional Good Samaritan law and sentenced to prison."
+        },
+        {
+          "question": "Which British comedy featured Del Boy famously falling through an open bar hatch?",
+          "options": [
+            "Fawlty Towers",
+            "Keeping Up Appearances",
+            "Only Fools and Horses",
+            "Absolutely Fabulous"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "The scene appeared in the Only Fools and Horses episode Yuppy Love."
+        },
+        {
+          "question": "Which television show featured the memorable 2005 episode in which Rose Tyler first met the Ninth Doctor?",
+          "options": [
+            "Torchwood",
+            "Primeval",
+            "Life on Mars",
+            "Doctor Who"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The revived Doctor Who began with Rose, featuring Billie Piper and Christopher Eccleston."
+        },
+        {
+          "question": "Who won the first season of Australian Idol in 2003?",
+          "options": [
+            "Shannon Noll",
+            "Anthony Callea",
+            "Guy Sebastian",
+            "Damien Leith"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Guy Sebastian won the inaugural season, with Shannon Noll finishing runner-up."
+        },
+        {
+          "question": "CHALLENGE: Who was the first person voted off the original US season of Survivor in 2000?",
+          "options": [
+            "Sonja Christopher",
+            "Susan Hawk",
+            "Kelly Wiglesworth",
+            "Richard Hatch"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Sonja Christopher was the first contestant eliminated from Survivor: Borneo."
+        },
+        {
+          "question": "CHALLENGE: Which medical drama ended in 1988 with a famous snow-globe scene involving Tommy Westphall?",
+          "options": [
+            "Hill Street Blues",
+            "St Elsewhere",
+            "ER",
+            "Chicago Hope"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "St Elsewhere ended with Tommy looking at a snow globe containing a model of the hospital."
+        },
+        {
+          "question": "CHALLENGE: Which Australian television variety show featured the Red Faces talent segment?",
+          "options": [
+            "The Midday Show",
+            "Good Morning Australia",
+            "The Footy Show",
+            "Hey Hey It's Saturday"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Red Faces was the humorous amateur talent competition on Hey Hey It's Saturday."
+        },
+        {
+          "question": "CHALLENGE: Which sitcom ended in 1990 with Bob Newhart waking up beside his wife from an earlier television series?",
+          "options": [
+            "Cheers",
+            "Family Ties",
+            "Newhart",
+            "The Golden Girls"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "Newhart ended with Bob waking up beside Suzanne Pleshette, revealing the series as a dream."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
