@@ -261,13 +261,13 @@ $('pickleFire').onclick=async()=>{
 
 // PIXEL PARTY. Artwork stays on the artist's client until autosaved to their private server entry.
 const pixelColours=['#ffffff','#121827','#475569','#94a3b8','#d9dce4','#f5deb3','#8b552f','#e63946','#f68b43','#ffd166','#a6d64b','#38a169','#0e7490','#38bdf8','#3659cf','#854ed1','#e879c6','#f6a9a9','#713c2b','#164e38'];
-const pixN=24,pixCanvas=$('pixelCanvas'),pixCtx=pixCanvas.getContext('2d');
-let pixKey='',pixData=Array(576).fill(0),pixUndo=[],pixColour=1,pixTool='pen',pixMX=false,pixMY=false,pixPointer=null,pixLast=null,pixRev=0,pixDirty=false,pixFlight=false,pixSubmit=false,pixVotes=new Set(),pixGalleryKey='',pixVoteFlight=false,pixSaveTimer=null;
-function pixelThumb(art){const c=el('canvas','pixel-thumb');c.width=c.height=24;const ctx=c.getContext('2d');for(let i=0;i<576;i++){ctx.fillStyle=pixelColours[parseInt(art[i],36)]||'#ffffff';ctx.fillRect(i%24,Math.floor(i/24),1,1)}return c}
+const pixN=32,pixCanvas=$('pixelCanvas'),pixCtx=pixCanvas.getContext('2d');
+let pixKey='',pixData=Array(pixN**2).fill(0),pixUndo=[],pixColour=1,pixTool='pen',pixMX=false,pixMY=false,pixPointer=null,pixLast=null,pixRev=0,pixDirty=false,pixFlight=false,pixSubmit=false,pixVotes=new Set(),pixGalleryKey='',pixVoteFlight=false,pixSaveTimer=null;
+function pixelThumb(art){const c=el('canvas','pixel-thumb');c.width=c.height=pixN;const ctx=c.getContext('2d');for(let i=0;i<pixN**2;i++){ctx.fillStyle=pixelColours[parseInt(art[i],36)]||'#ffffff';ctx.fillRect(i%pixN,Math.floor(i/pixN),1,1)}return c}
 function pixDraw(){
- const t=24;for(let i=0;i<576;i++){pixCtx.fillStyle=pixelColours[pixData[i]];pixCtx.fillRect(i%24*t,Math.floor(i/24)*t,t,t)}
- pixCtx.strokeStyle='rgba(100,116,139,.20)';pixCtx.lineWidth=1;pixCtx.beginPath();for(let i=1;i<24;i++){pixCtx.moveTo(i*t+.5,0);pixCtx.lineTo(i*t+.5,576);pixCtx.moveTo(0,i*t+.5);pixCtx.lineTo(576,i*t+.5)}pixCtx.stroke();
- pixCtx.strokeStyle='rgba(133,78,209,.8)';pixCtx.lineWidth=2;pixCtx.setLineDash([6,5]);pixCtx.beginPath();if(pixMX){pixCtx.moveTo(288,0);pixCtx.lineTo(288,576)}if(pixMY){pixCtx.moveTo(0,288);pixCtx.lineTo(576,288)}pixCtx.stroke();pixCtx.setLineDash([]);
+ const t=pixCanvas.width/pixN;for(let i=0;i<pixN**2;i++){pixCtx.fillStyle=pixelColours[pixData[i]];pixCtx.fillRect(i%pixN*t,Math.floor(i/pixN)*t,t,t)}
+ pixCtx.strokeStyle='rgba(100,116,139,.15)';pixCtx.lineWidth=1;pixCtx.beginPath();for(let i=1;i<pixN;i++){pixCtx.moveTo(i*t+.5,0);pixCtx.lineTo(i*t+.5,pixCanvas.width);pixCtx.moveTo(0,i*t+.5);pixCtx.lineTo(pixCanvas.width,i*t+.5)}pixCtx.stroke();
+ pixCtx.strokeStyle='rgba(133,78,209,.8)';pixCtx.lineWidth=2;pixCtx.setLineDash([6,5]);pixCtx.beginPath();if(pixMX){pixCtx.moveTo(pixCanvas.width/2,0);pixCtx.lineTo(pixCanvas.width/2,pixCanvas.width)}if(pixMY){pixCtx.moveTo(0,pixCanvas.width/2);pixCtx.lineTo(pixCanvas.width,pixCanvas.width/2)}pixCtx.stroke();pixCtx.setLineDash([]);
 }
 function pixCanDraw(){return state?.game==='pixel'&&state.phase==='playing'&&state.pixel?.phase==='draw'&&state.pixel.participant&&!state.pixel.submitted&&!pixSubmit}
 function pixTools(){for(const id of ['pixelPen','pixelFill','pixelErase'])$(id).classList.toggle('selected',id==='pixel'+pixTool[0].toUpperCase()+pixTool.slice(1));$('pixelMirrorX').classList.toggle('selected',pixMX);$('pixelMirrorY').classList.toggle('selected',pixMY);$('pixelMirrorX').setAttribute('aria-pressed',String(pixMX));$('pixelMirrorY').setAttribute('aria-pressed',String(pixMY));for(const b of $('pixelPalette').children)b.classList.toggle('selected',Number(b.dataset.color)===pixColour);$('pixelUndo').disabled=!pixUndo.length||!pixCanDraw()}
@@ -276,11 +276,11 @@ for(const [id,tool] of [['pixelPen','pen'],['pixelFill','fill'],['pixelErase','e
 $('pixelMirrorX').onclick=()=>{pixMX=!pixMX;pixTools();pixDraw()};$('pixelMirrorY').onclick=()=>{pixMY=!pixMY;pixTools();pixDraw()};
 function pixRemember(){pixUndo.push(pixData.slice());if(pixUndo.length>40)pixUndo.shift();pixTools()}
 function pixChanged(){pixDirty=true;$('pixelSaveStatus').textContent='Saving…';clearTimeout(pixSaveTimer);pixSaveTimer=setTimeout(()=>flushPixel(),100);pixDraw()}
-function pixSeeds(x,y){const points=[[x,y]];if(pixMX)points.push([23-x,y]);if(pixMY)points.push([x,23-y]);if(pixMX&&pixMY)points.push([23-x,23-y]);return points}
-function pixPaint(x,y){let changed=false;const color=pixTool==='erase'?0:pixColour;for(const [a,b] of pixSeeds(x,y)){const i=b*24+a;if(pixData[i]!==color){pixData[i]=color;changed=true}}return changed}
-function pixFill(x,y){const original=pixData.slice(),seen=new Set(),targets=new Set();for(const [a,b] of pixSeeds(x,y)){const seed=b*24+a,old=original[seed];if(old===pixColour||seen.has(seed))continue;const queue=[seed];seen.add(seed);for(let j=0;j<queue.length;j++){const i=queue[j],xx=i%24,yy=Math.floor(i/24);targets.add(i);for(const n of [xx>0?i-1:-1,xx<23?i+1:-1,yy>0?i-24:-1,yy<23?i+24:-1])if(n>=0&&!seen.has(n)&&original[n]===old){seen.add(n);queue.push(n)}}}for(const i of targets)pixData[i]=pixColour;return targets.size>0}
+function pixSeeds(x,y){const points=[[x,y]];if(pixMX)points.push([pixN-1-x,y]);if(pixMY)points.push([x,pixN-1-y]);if(pixMX&&pixMY)points.push([pixN-1-x,pixN-1-y]);return points}
+function pixPaint(x,y){let changed=false;const color=pixTool==='erase'?0:pixColour;for(const [a,b] of pixSeeds(x,y)){const i=b*pixN+a;if(pixData[i]!==color){pixData[i]=color;changed=true}}return changed}
+function pixFill(x,y){const original=pixData.slice(),seen=new Set(),targets=new Set();for(const [a,b] of pixSeeds(x,y)){const seed=b*pixN+a,old=original[seed];if(old===pixColour||seen.has(seed))continue;const queue=[seed];seen.add(seed);for(let j=0;j<queue.length;j++){const i=queue[j],xx=i%pixN,yy=Math.floor(i/pixN);targets.add(i);for(const n of [xx>0?i-1:-1,xx<pixN-1?i+1:-1,yy>0?i-pixN:-1,yy<pixN-1?i+pixN:-1])if(n>=0&&!seen.has(n)&&original[n]===old){seen.add(n);queue.push(n)}}}for(const i of targets)pixData[i]=pixColour;return targets.size>0}
 function pixLine(a,b){let [x,y]=a,[x1,y1]=b,dx=Math.abs(x1-x),sx=x<x1?1:-1,dy=-Math.abs(y1-y),sy=y<y1?1:-1,err=dx+dy,changed=false;while(true){changed=pixPaint(x,y)||changed;if(x===x1&&y===y1)break;const e=2*err;if(e>=dy){err+=dy;x+=sx}if(e<=dx){err+=dx;y+=sy}}return changed}
-function pixPoint(e){const r=pixCanvas.getBoundingClientRect();return [Math.max(0,Math.min(23,Math.floor((e.clientX-r.left)/r.width*24))),Math.max(0,Math.min(23,Math.floor((e.clientY-r.top)/r.height*24)))]}
+function pixPoint(e){const r=pixCanvas.getBoundingClientRect();return [Math.max(0,Math.min(pixN-1,Math.floor((e.clientX-r.left)/r.width*pixN))),Math.max(0,Math.min(pixN-1,Math.floor((e.clientY-r.top)/r.height*pixN)))]}
 pixCanvas.onpointerdown=e=>{if(!pixCanDraw()||pixPointer!==null)return;e.preventDefault();pixRemember();const p=pixPoint(e);if(pixTool==='fill'){if(pixFill(...p))pixChanged();return}pixPointer=e.pointerId;pixLast=p;pixCanvas.setPointerCapture(e.pointerId);if(pixPaint(...p))pixChanged()};
 pixCanvas.onpointermove=e=>{if(!pixCanDraw()||pixPointer!==e.pointerId)return;const p=pixPoint(e);if(pixLine(pixLast,p))pixChanged();pixLast=p};
 pixCanvas.onpointerup=pixCanvas.onpointercancel=e=>{if(pixPointer===e.pointerId){pixPointer=null;pixLast=null;flushPixel()}};
@@ -300,7 +300,7 @@ setInterval(()=>{if(pixDirty&&!pixFlight&&pixCanDraw())flushPixel()},500);
 $('pixelSubmit').onclick=()=>{if(!pixCanDraw())return;pixSubmit=true;$('pixelSubmit').disabled=true;flushPixel()};
 function renderPixel(s){
  const p=s.pixel,key=s.code+':'+s.round,changed=key!==pixKey;
- if(changed){pixKey=key;clearTimeout(pixSaveTimer);pixData=(p.art||'0'.repeat(576)).split('').map(x=>parseInt(x,36));pixRev=p.rev;pixUndo=[];pixDirty=false;pixFlight=false;pixSubmit=false;pixPointer=null;pixMX=pixMY=false;pixColour=1;pixTool='pen';pixVotes=new Set();pixGalleryKey='';pixVoteFlight=false;$('pixelSaveStatus').textContent='';pixDraw();pixTools()}
+ if(changed){pixKey=key;clearTimeout(pixSaveTimer);pixData=(p.art||'0'.repeat(pixN**2)).split('').map(x=>parseInt(x,36));pixRev=p.rev;pixUndo=[];pixDirty=false;pixFlight=false;pixSubmit=false;pixPointer=null;pixMX=pixMY=false;pixColour=1;pixTool='pen';pixVotes=new Set();pixGalleryKey='';pixVoteFlight=false;$('pixelSaveStatus').textContent='';pixDraw();pixTools()}
  const drawing=p.phase==='draw',voting=p.phase==='vote',done=p.phase==='finished';
  $('pixelTitle').textContent=drawing?'DRAW: '+p.prompt:voting?'CHOOSE YOUR FAVOURITES':'PIXEL PARTY RESULTS';
  $('pixelProgress').textContent=drawing?p.submittedCount+'/'+p.total+' submitted':voting?p.votedCount+'/'+p.total+' voted':'Complete';
