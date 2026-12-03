@@ -123,7 +123,7 @@ if(r.game==='kaboot'&&r.phase==='playing'&&['kabootNext','end','kabootAnswer','k
  else{if(!a.host)throw Error('Teacher only');if(b.action==='kabootReveal')revealKaboot(g);else if(b.action==='kabootNext'){if(g.phase!=='reveal'||b.index!==g.index)throw Error('Question changed');creditKaboot(r);nextKaboot(g)}else{revealKaboot(g);creditKaboot(r);g.phase='finished'}}
  r.endsAt=g.deadline;if(g.phase==='finished')r.phase='finished';send(r);return{ok:true}
 }
-if(b.action==='end'&&r.game==='pixel'&&r.phase==='playing'){if(!a.host)throw Error('Teacher only');finishPixel(r.pixel);r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';send(r);return{ok:true}}
+if(b.action==='end'&&r.game==='pixel'&&r.phase==='playing'){if(!a.host)throw Error('Teacher only');if(r.pixel.phase==='vote'&&!r.pixel.votes.size&&r.pixel.gallery.length>1&&Date.now()<r.pixel.deadline)throw Error('Let students vote before finishing.');finishPixel(r.pixel);r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';send(r);return{ok:true}}
 if(b.action==='end'||b.action==='lobby'){if(!a.host)throw Error('Teacher only');if(r.game==='pickle'&&r.pickle&&b.action==='end')stopBattle(r.pickle);r.phase=b.action==='end'?'finished':'lobby';send(r);return{ok:true}}
 if(r.game==='barn'){if(a.host||r.phase!=='playing'||b.round!==r.round||!a.player.connections)throw Error('Round not active');if(b.action==='barnMove'){const animal=r.barn.players.get(a.player.id);const changed=animal&&(Math.sign(b.x)!==animal.dx||Math.sign(b.y)!==animal.dy);if(!changed&&Date.now()-a.player.lastMove<25)return{ok:true};a.player.lastMove=Date.now();inputBarn(r.barn,a.player.id,b.x,b.y,b.seq);return{ok:true}}throw Error('Invalid farm action')}
 if(r.game==='wabble'){

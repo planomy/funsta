@@ -243,3 +243,10 @@ body:has(#entrance:not([hidden])){display:flex;flex-direction:column;min-height:
 .host-choosing .layout{grid-template-columns:minmax(0,1fr)}.host-choosing .play-panel{display:none}.host-choosing .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:740px){.host-games{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:3px}.host-games .lobby-game-name{font-size:10px;padding:5px 2px}.host-choosing .side{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:400px){.host-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Clear, consistent icons and a full preset list on every visit. */
+.entrance-simple .join-chevron{width:13px;height:13px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-70%) rotate(45deg);border-radius:1px}
+.entrance-simple #joinToggle[aria-expanded="true"] .join-chevron{transform:translateY(-15%) rotate(225deg)}
+#shuffleName{display:grid;place-items:center}
+#pixelIdeas{width:min(280px,65vw);min-width:0}#pixelPromptLabel #pixelPrompt{width:min(280px,65vw)}
+@media(max-width:740px){.host-games,.lobby-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.host-games .lobby-game-name{font-size:12px}#pixelIdeas,#pixelPromptLabel #pixelPrompt{width:100%;max-width:100%}}

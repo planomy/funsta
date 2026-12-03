@@ -17,11 +17,11 @@ export function openPixelVoting(g,now=Date.now()){
  if(g.phase!=='draw')return false;
  g.gallery=[...g.entries].filter(([,e])=>e.art!==blank).map(([id,e])=>({id,key:e.key,art:e.art}));
  g.phase='vote';g.deadline=now+60000;
- if(!g.gallery.length)finishPixel(g);return true;
+ if(!g.gallery.length)finishPixel(g);else if(g.gallery.length===1){const entry=g.gallery[0];g.winners=[{...entry,rank:1,votes:0}];g.phase='finished';g.deadline=0}return true;
 }
 export function castPixelVote(g,id,keys,now=Date.now()){
  if(g.phase!=='vote'||now>=g.deadline||!g.entries.has(id)||g.votes.has(id))throw Error('Voting is closed or already submitted');
- if(!Array.isArray(keys)||keys.length>3||new Set(keys).size!==keys.length||!keys.every(k=>typeof k==='string'&&g.gallery.some(a=>a.key===k&&a.id!==id)))throw Error('Choose up to three other artworks');
+ if(!Array.isArray(keys)||(!keys.length&&g.gallery.some(a=>a.id!==id))||keys.length>3||new Set(keys).size!==keys.length||!keys.every(k=>typeof k==='string'&&g.gallery.some(a=>a.key===k&&a.id!==id)))throw Error('Choose up to three other artworks');
  g.votes.set(id,[...keys]);
  if(g.votes.size===g.entries.size)finishPixel(g);
 }
