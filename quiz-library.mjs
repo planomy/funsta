@@ -2231,6 +2231,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-world-geography",
+    "quiz": {
+      "title": "Around the World! Landmarks & Geography (All Ages)",
+      "questions": [
+        {
+          "question": "In which city would you find the Eiffel Tower?",
+          "options": [
+            "Rome",
+            "Paris",
+            "Barcelona",
+            "Berlin"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The Eiffel Tower stands in Paris, France."
+        },
+        {
+          "question": "Which country is home to the Great Pyramid of Giza?",
+          "options": [
+            "Greece",
+            "Morocco",
+            "Egypt",
+            "Jordan"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The Great Pyramid stands near Cairo in Egypt."
+        },
+        {
+          "question": "Which Australian city is famous for its Opera House and Harbour Bridge?",
+          "options": [
+            "Sydney",
+            "Melbourne",
+            "Brisbane",
+            "Perth"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Both landmarks stand beside Sydney Harbour."
+        },
+        {
+          "question": "In which country would you visit the Taj Mahal?",
+          "options": [
+            "Pakistan",
+            "Nepal",
+            "Sri Lanka",
+            "India"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The Taj Mahal is a marble mausoleum in Agra, India."
+        },
+        {
+          "question": "Which city is famous for its canals and gondolas?",
+          "options": [
+            "Florence",
+            "Venice",
+            "Milan",
+            "Naples"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Venice is built across islands connected by canals and bridges."
+        },
+        {
+          "question": "Which country is home to the ancient Inca site of Machu Picchu?",
+          "options": [
+            "Peru",
+            "Chile",
+            "Mexico",
+            "Bolivia"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Machu Picchu lies high in the Andes mountains of Peru."
+        },
+        {
+          "question": "Which ocean surrounds the popular holiday islands of the Maldives?",
+          "options": [
+            "Pacific Ocean",
+            "Atlantic Ocean",
+            "Arctic Ocean",
+            "Indian Ocean"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "The Maldives is an island nation in the Indian Ocean."
+        },
+        {
+          "question": "Which American city is home to the Statue of Liberty?",
+          "options": [
+            "Boston",
+            "San Francisco",
+            "New York City",
+            "Philadelphia"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The Statue of Liberty stands on Liberty Island in New York Harbor."
+        },
+        {
+          "question": "Which country is famous for the mountain known as Mount Fuji?",
+          "options": [
+            "Japan",
+            "China",
+            "South Korea",
+            "Vietnam"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Mount Fuji is Japan's highest mountain and a famous national symbol."
+        },
+        {
+          "question": "Which country shares Niagara Falls with the United States?",
+          "options": [
+            "Mexico",
+            "Canada",
+            "Iceland",
+            "Cuba"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Niagara Falls straddles the border between Canada and the United States."
+        },
+        {
+          "question": "Which country is home to the famous temple complex of Angkor Wat?",
+          "options": [
+            "Thailand",
+            "Laos",
+            "Vietnam",
+            "Cambodia"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Angkor Wat is near Siem Reap in Cambodia."
+        },
+        {
+          "question": "In which Australian state would you find the Whitsunday Islands?",
+          "options": [
+            "Western Australia",
+            "New South Wales",
+            "Queensland",
+            "Tasmania"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The Whitsundays lie off the Queensland coast near the Great Barrier Reef."
+        },
+        {
+          "question": "Which city is home to the Colosseum?",
+          "options": [
+            "Rome",
+            "Athens",
+            "Istanbul",
+            "Madrid"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "The Colosseum is an ancient Roman amphitheatre in Rome."
+        },
+        {
+          "question": "Which country is home to the popular tourist island of Bali?",
+          "options": [
+            "Malaysia",
+            "Indonesia",
+            "Thailand",
+            "Philippines"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Bali is one of Indonesia's many islands."
+        },
+        {
+          "question": "Which city is home to the Burj Khalifa?",
+          "options": [
+            "Doha",
+            "Abu Dhabi",
+            "Riyadh",
+            "Dubai"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "The Burj Khalifa stands in Dubai in the United Arab Emirates."
+        },
+        {
+          "question": "The Serengeti National Park, famous for its wildlife migrations, is in which country?",
+          "options": [
+            "Kenya",
+            "South Africa",
+            "Tanzania",
+            "Botswana"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Serengeti National Park is in northern Tanzania."
+        },
+        {
+          "question": "CHALLENGE: In which country would you find the ancient rock-cut city of Petra?",
+          "options": [
+            "Jordan",
+            "Oman",
+            "Egypt",
+            "Türkiye"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Petra is an ancient city carved into sandstone in southern Jordan."
+        },
+        {
+          "question": "CHALLENGE: Which South American country is home to the Galápagos Islands?",
+          "options": [
+            "Colombia",
+            "Ecuador",
+            "Peru",
+            "Chile"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "The Galápagos Islands belong to Ecuador and are renowned for their distinctive wildlife."
+        },
+        {
+          "question": "CHALLENGE: Which country is home to the spectacular geothermal pools of Pamukkale?",
+          "options": [
+            "Iceland",
+            "Greece",
+            "Italy",
+            "Türkiye"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Pamukkale in southwestern Türkiye is famous for its white travertine terraces."
+        },
+        {
+          "question": "CHALLENGE: Which country is home to the Salar de Uyuni, the world's largest salt flat?",
+          "options": [
+            "Argentina",
+            "Chile",
+            "Bolivia",
+            "Peru"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "Salar de Uyuni lies on the high plateau of southwestern Bolivia."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
