@@ -30,7 +30,7 @@ export function makePuzzle(rand=Math.random){
 export function newWabble(ids,duration,now=Date.now(),rand=Math.random){
  if(!ids.length)throw Error('At least one connected player is needed');
  const puzzle=makePuzzle(rand),seconds=Math.min(600,Math.max(60,Number(duration)||180));
- return {puzzle,deadline:now+seconds*1000,players:new Map(ids.map(id=>[id,{board:[...puzzle.board],used:[],score:0,rev:0,words:[],moves:[]}]))};
+ return {puzzle,deadline:now+seconds*1000,players:new Map(ids.map(id=>[id,{board:[...puzzle.board],used:[],score:0,rev:0,words:[],moves:[],draft:[],draftSeq:-1}]))};
 }
 const inBounds=(x,y)=>x>=0&&x<10&&y>=0&&y<10;
 function readLine(board,cell,dx,dy){
@@ -70,11 +70,20 @@ export function playWabble(g,id,rev,tiles,now=Date.now()){
  if(!p||now>=g.deadline)throw Error('This round is closed');
  if(rev!==p.rev)throw Error('Board changed. Try again');
  const result=scoreMove(g.puzzle,p,tiles);
- p.board=result.board;p.used=result.used;p.score+=result.points;p.rev++;p.words.push(...result.words);p.moves.push({words:result.words,points:result.points,wabble:result.wabble});
+ p.board=result.board;p.used=result.used;p.score+=result.points;p.rev++;p.draft=[];p.draftSeq=-1;p.words.push(...result.words);p.moves.push({words:result.words,points:result.points,wabble:result.wabble});
  return {points:result.points,words:result.words,wabble:result.wabble,rev:p.rev};
 }
-export function wabbleView(g,id,finished,names){
+// A draft is a spectator-only preview. It never modifies the score or locked board.
+export function previewWabble(g,id,rev,seq,tiles,now=Date.now()){
+ const p=g.players.get(id);if(!p||now>=g.deadline||rev!==p.rev||!Number.isSafeInteger(seq)||seq<=p.draftSeq)return false;
+ if(!Array.isArray(tiles)||tiles.length>8)return false;
+ const seen=new Set(p.used),cells=new Set();
+ for(const t of tiles){if(!t||!Number.isInteger(t.cell)||t.cell<0||t.cell>=100||p.board[t.cell]||cells.has(t.cell)||!Number.isInteger(t.tile)||t.tile<0||t.tile>=8||seen.has(t.tile))return false;seen.add(t.tile);cells.add(t.cell)}
+ p.draft=tiles.map(({cell,tile})=>({cell,tile}));p.draftSeq=seq;return true;
+}
+export function wabbleView(g,id,finished,names,host=false){
  if(!g)return null;const p=g.players.get(id),base={starter:g.puzzle.starter,rack:g.puzzle.rack,seed:g.puzzle.board,premiums:PREMIUM,values:VALUES,participant:!!p,board:p?.board||g.puzzle.board,used:p?.used||[],score:p?.score||0,rev:p?.rev||0,words:p?.words||[],last:p?.moves.at(-1)||null};
+ if(host&&!finished)base.liveBoards=[...g.players].filter(([key])=>names.has(key)).map(([key,v])=>({id:key,name:names.get(key),board:v.board,score:v.score,used:v.used.length,draft:v.draft,rev:v.rev,draftSeq:v.draftSeq}));
  if(finished){let previous=null,rank=0;const ranked=[...g.players].filter(([key,v])=>names.has(key)&&v.score>0).sort((a,b)=>b[1].score-a[1].score);
  base.gallery=ranked.slice(0,3).map(([key,v],i)=>{if(previous!==v.score)rank++;previous=v.score;return {id:key,name:names.get(key),rank,score:v.score,board:v.board,words:v.words,used:v.used.length}})}
  return base;
