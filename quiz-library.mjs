@@ -1487,6 +1487,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "kids-animal-trivia",
+    "quiz": {
+      "title": "Wild Wonders! Animal Trivia (Kids)",
+      "questions": [
+        {
+          "question": "Which is the fastest land animal?",
+          "options": [
+            "Lion",
+            "Cheetah",
+            "Ostrich",
+            "Leopard"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The cheetah is the fastest land animal over short distances."
+        },
+        {
+          "question": "What do koalas mainly eat?",
+          "options": [
+            "Bamboo",
+            "Grass",
+            "Eucalyptus leaves",
+            "Acacia seeds"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Koalas feed mainly on eucalyptus leaves."
+        },
+        {
+          "question": "How many hearts does an octopus have?",
+          "options": [
+            "Three",
+            "One",
+            "Two",
+            "Four"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Two hearts pump blood to the gills and one pumps it around the body."
+        },
+        {
+          "question": "Which of these mammals lays eggs?",
+          "options": [
+            "Dingo",
+            "Wombat",
+            "Possum",
+            "Platypus"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Platypuses and echidnas belong to a group of egg-laying mammals called monotremes."
+        },
+        {
+          "question": "What is the largest living animal on Earth?",
+          "options": [
+            "African elephant",
+            "Blue whale",
+            "Whale shark",
+            "Giant squid"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The blue whale is the largest living animal."
+        },
+        {
+          "question": "Which Australian animal is famous for producing cube-shaped poo?",
+          "options": [
+            "Wombat",
+            "Kangaroo",
+            "Koala",
+            "Echidna"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "A wombat's intestines shape its droppings into cubes."
+        },
+        {
+          "question": "Which bird is the largest living bird?",
+          "options": [
+            "Emu",
+            "Cassowary",
+            "Emperor penguin",
+            "Ostrich"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The ostrich is the largest living bird."
+        },
+        {
+          "question": "What is a group of lions called?",
+          "options": [
+            "A pack",
+            "A herd",
+            "A pride",
+            "A flock"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Lions live in social groups called prides."
+        },
+        {
+          "question": "Which animal uses echolocation to hunt flying insects at night?",
+          "options": [
+            "An insect-eating bat",
+            "An owl",
+            "A flying fox",
+            "A sugar glider"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Many insect-eating bats use returning echoes to locate prey in darkness."
+        },
+        {
+          "question": "What is the main food of a giant panda?",
+          "options": [
+            "Eucalyptus",
+            "Bamboo",
+            "Seaweed",
+            "Grass seeds"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Giant pandas eat mostly bamboo."
+        },
+        {
+          "question": "Which animal is famous for changing colour to communicate and regulate its temperature?",
+          "options": [
+            "Komodo dragon",
+            "Iguana",
+            "Gecko",
+            "Chameleon"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Chameleons change colour for communication and temperature regulation, among other reasons."
+        },
+        {
+          "question": "What is a baby kangaroo called?",
+          "options": [
+            "A cub",
+            "A calf",
+            "A joey",
+            "A pup"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "A baby kangaroo is called a joey."
+        },
+        {
+          "question": "Which animal has black skin beneath its pale fur?",
+          "options": [
+            "Polar bear",
+            "Arctic fox",
+            "Snowshoe hare",
+            "Snow leopard"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Polar bears have black skin beneath fur that appears white."
+        },
+        {
+          "question": "Which of these animals is an amphibian?",
+          "options": [
+            "Crocodile",
+            "Frog",
+            "Turtle",
+            "Snake"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Frogs are amphibians, while the other choices are reptiles."
+        },
+        {
+          "question": "Which creature has eight legs?",
+          "options": [
+            "Ant",
+            "Dragonfly",
+            "Cricket",
+            "Spider"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Spiders are arachnids and have eight legs."
+        },
+        {
+          "question": "Which Australian bird is famous for a call that sounds like loud human laughter?",
+          "options": [
+            "Cockatoo",
+            "Magpie",
+            "Laughing kookaburra",
+            "Emu"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The laughing kookaburra has a distinctive, laughter-like call."
+        },
+        {
+          "question": "Which parent carries developing babies in a seahorse brood pouch?",
+          "options": [
+            "The male",
+            "The female",
+            "Both parents",
+            "Neither parent"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Male seahorses carry developing embryos in a brood pouch and give birth."
+        },
+        {
+          "question": "What is a narwhal's long tusk actually made from?",
+          "options": [
+            "A horn",
+            "A tooth",
+            "A bone from its skull",
+            "Hardened skin"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "A narwhal's tusk is an elongated tooth."
+        },
+        {
+          "question": "What is the largest living fish?",
+          "options": [
+            "Great white shark",
+            "Bluefin tuna",
+            "Manta ray",
+            "Whale shark"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "The whale shark is the largest living fish. Whales themselves are mammals."
+        },
+        {
+          "question": "What unusual ability is an axolotl famous for?",
+          "options": [
+            "Flying short distances",
+            "Producing its own light",
+            "Regrowing lost limbs",
+            "Living without water"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "Axolotls can regenerate lost limbs and some other damaged tissues."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
