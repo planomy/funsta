@@ -1,4 +1,4 @@
-import {newBarn,inputBarn,tagBarn,tickBarn,viewBarn} from './barn.mjs';
+import {newBarn,inputBarn,tickBarn,viewBarn} from './barn.mjs';
 import {libraryAction} from './quiz-library.mjs';
 import {validateQuiz,newKaboot,answerKaboot,revealKaboot,advanceKaboot,nextKaboot,removeKaboot,kabootView} from './kaboot.mjs';
 import {newPixel,savePixel,castPixelVote,finishPixel,advancePixel,removePixel,pixelView} from './pixel.mjs';
@@ -107,7 +107,7 @@ if(r.game==='kaboot'&&r.phase==='playing'&&['kabootNext','end','kabootAnswer','k
 }
 if(b.action==='end'&&r.game==='pixel'&&r.phase==='playing'){if(!a.host)throw Error('Teacher only');finishPixel(r.pixel);r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';send(r);return{ok:true}}
 if(b.action==='end'||b.action==='lobby'){if(!a.host)throw Error('Teacher only');if(r.game==='pickle'&&r.pickle&&b.action==='end')stopBattle(r.pickle);r.phase=b.action==='end'?'finished':'lobby';send(r);return{ok:true}}
-if(r.game==='barn'){if(a.host||r.phase!=='playing'||b.round!==r.round||!a.player.connections)throw Error('Round not active');if(b.action==='barnMove'){if(Date.now()-a.player.lastMove<25)return{ok:true};a.player.lastMove=Date.now();inputBarn(r.barn,a.player.id,b.x,b.y,b.seq);return{ok:true}}if(b.action==='barnTag'){const result=tagBarn(r.barn,a.player.id);return{ok:true,hit:!!result}}throw Error('Invalid farm action')}
+if(r.game==='barn'){if(a.host||r.phase!=='playing'||b.round!==r.round||!a.player.connections)throw Error('Round not active');if(b.action==='barnMove'){if(Date.now()-a.player.lastMove<25)return{ok:true};a.player.lastMove=Date.now();inputBarn(r.barn,a.player.id,b.x,b.y,b.seq);return{ok:true}}throw Error('Invalid farm action')}
 if(r.game==='kaboot')throw Error('This quiz action is not available');
 if(r.game==='pixel'){
  if(a.host||r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');
