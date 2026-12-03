@@ -15,7 +15,7 @@ export const health=p=>p?LENGTHS.reduce((a,b)=>a+b,0)-p.hits.size:0;
 export const alive=g=>[...g.fleets].filter(([,p])=>!p.removed&&health(p)>0).map(([id])=>id);
 export function newBattle(ids,now=Date.now(),rand=randomInt){
  if(ids.length<2)throw Error('At least two connected students are needed');
- return {phase:'deploy',deadline:now+10000,volley:0,bonus:false,fleets:new Map(ids.map(id=>[id,{ships:randomFleet(rand),hits:new Set(),incoming:new Set(),score:0,eliminatedAt:null,removed:false,last:null}])),history:new Map(),eligible:new Set(ids),shots:new Map(),lastShots:[],winners:[],reason:null};
+ return {phase:'deploy',deadline:now+10000,volley:0,bonus:false,fleets:new Map(ids.map(id=>[id,{ships:randomFleet(rand),hits:new Set(),incoming:new Set(),score:0,eliminatedAt:null,removed:false,last:null}])),history:new Map(),eligible:new Set(ids),shots:new Map(),lastShots:[],lastResults:[],winners:[],reason:null};
 }
 export function legalShot(g,id,c){if(!Number.isInteger(c)||c<0||c>=SIZE*SIZE)return false;const h=g.history.get(c);return !h||(h.spared!==null&&h.spared!==id&&!g.fleets.get(h.spared)?.removed&&health(g.fleets.get(h.spared))>0)}
 export function moveFleet(g,id,fleet,now=Date.now()){
@@ -32,8 +32,8 @@ export function chooseShot(g,id,c,volley,now=Date.now()){
 function endBattle(g,winners,reason){g.phase='finished';g.winners=winners;g.reason=reason;g.deadline=0;g.eligible.clear();g.shots.clear()}
 export function stopBattle(g){if(g.phase==='finished')return;const survivors=alive(g);const max=Math.max(0,...survivors.map(id=>health(g.fleets.get(id))));endBattle(g,survivors.filter(id=>health(g.fleets.get(id))===max),'teacher')}
 export function removeFleet(g,id){const p=g.fleets.get(id);if(!p)return;p.removed=true;g.eligible.delete(id);g.shots.delete(id);const remaining=alive(g);if(g.phase!=='finished'&&remaining.length<=1)endBattle(g,remaining,'survivor')}
-function beginAim(g,ids,now,bonus){g.phase='aim';g.deadline=now+5000;g.volley++;g.bonus=bonus;g.eligible=new Set(ids);g.shots.clear()}
-export function advanceBattle(g,now=Date.now(),rand=randomInt){
+function beginAim(g,ids,now,bonus){g.phase='aim';g.deadline=now+10000;g.volley++;g.bonus=bonus;g.eligible=new Set(ids);g.shots.clear()}
+export function advanceBattle(g,now=Date.now(),connected=null){
  if(g.phase==='finished'||now<g.deadline)return false;
  const before=alive(g);if(before.length<=1){endBattle(g,before,'survivor');return true}
  if(g.phase==='deploy'){beginAim(g,before,now,false);return true}
@@ -44,14 +44,11 @@ export function advanceBattle(g,now=Date.now(),rand=randomInt){
  if(g.phase!=='aim')return false;
  const shots=new Map();
  for(const id of before.filter(id=>g.eligible.has(id))){
-  let c=g.shots.get(id);
-  if(!legalShot(g,id,c)){
-   const legal=Array.from({length:SIZE*SIZE},(_,i)=>i).filter(i=>legalShot(g,id,i));
-   if(!legal.length)continue;c=legal[rand(legal.length)];
-  }
-  shots.set(id,c);
+  if(connected&&!connected.has(id))continue;
+  const c=g.shots.get(id);
+  if(legalShot(g,id,c))shots.set(id,c);
  }
- if(!shots.size){endBattle(g,before,'shared');return true}
+ if(!shots.size){g.lastShots=[];g.lastResults=[];for(const p of g.fleets.values())p.last=null;g.phase='reveal';g.deadline=now+850;g.shots.clear();g.eligible.clear();return true}
  const byCell=new Map();for(const [id,c] of shots){if(!byCell.has(c))byCell.set(c,[]);byCell.get(c).push(id)}
  const results=new Map([...shots].map(([id,c])=>[id,{cell:c,hits:0,sunk:0}]));
  for(const [c,shooters] of byCell){
@@ -71,12 +68,12 @@ export function advanceBattle(g,now=Date.now(),rand=randomInt){
  for(const p of g.fleets.values())p.last=null;
  for(const [id,result] of results){const p=g.fleets.get(id);p.last=result;p.score+=10*result.hits+15*result.sunk}
  for(const id of before){const p=g.fleets.get(id);if(!health(p))p.eliminatedAt=g.volley}
- g.lastShots=[...byCell.keys()];const after=alive(g);
+ g.lastShots=[...byCell.keys()];g.lastResults=[...results].map(([id,result])=>({id,...result}));const after=alive(g);
  if(after.length<=1){endBattle(g,after.length?after:before,after.length?'survivor':'shared');return true}
  g.phase='reveal';g.deadline=now+850;g.shots.clear();g.eligible=new Set(after.filter(id=>results.get(id)?.hits>0));return true
 }
 export function battleView(g,id){
  if(!g)return null;const p=g.fleets.get(id);
- return {phase:g.phase,deadline:g.deadline,volley:g.volley,bonus:g.bonus,eligible:g.phase==='aim'&&g.eligible.has(id)&&!!p&&!p.removed&&health(p)>0,selected:g.shots.get(id)??null,alive:alive(g).length,winners:g.winners,reason:g.reason,lastShots:g.lastShots,history:[...g.history].map(([c,h])=>[c,h.hits,legalShot(g,id,c)?1:0]),fleet:p&&!p.removed?p.ships:null,hits:p?[...p.hits]:[],incoming:p?[...p.incoming]:[],last:p?.last||null};
+ return {phase:g.phase,deadline:g.deadline,volley:g.volley,bonus:g.bonus,eligible:g.phase==='aim'&&g.eligible.has(id)&&!!p&&!p.removed&&health(p)>0,selected:g.shots.get(id)??null,alive:alive(g).length,winners:g.winners,reason:g.reason,lastShots:g.lastShots,lastResults:g.lastResults,eligibleIds:g.phase==='aim'?[...g.eligible]:[],history:[...g.history].map(([c,h])=>[c,h.hits,legalShot(g,id,c)?1:0]),fleet:p&&!p.removed?p.ships:null,hits:p?[...p.hits]:[],incoming:p?[...p.incoming]:[],last:p?.last||null};
 }
 export function fleetStats(g,id){const p=g?.fleets.get(id);return {health:health(p),fleetCount:p?p.ships.filter(s=>cells(s).some(c=>!p.hits.has(c))).length:0,eliminatedAt:p?.eliminatedAt??null,participant:!!p&&!p.removed,winner:!!g?.winners.includes(id),score:p?.score||0}}

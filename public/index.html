@@ -8,10 +8,16 @@
 <div id="sketchResult" class="result" hidden></div>
 </div><div id="pickle" hidden>
 <div class="section-head pickle-head"><h2 id="picklePhase">Deploy your pickles</h2><span id="pickleAlive" class="pill"></span></div>
-<div class="pickle-bar"><span id="pickleInfo"></span><div id="pickleActions" hidden><button id="pickleRotate" class="secondary" type="button">↻ Rotate</button><span id="pickleCoord" class="pill"></span></div></div>
+<div class="pickle-battle-layout">
 <div class="pickle-board-wrap"><canvas id="pickleCanvas" width="780" height="780" aria-label="Pickle Panic coordinate grid"></canvas></div>
-<div class="pickle-target" id="pickleTarget" hidden><label>Row<select id="pickleRow" aria-label="Target row"></select></label><label>Column<select id="pickleCol" aria-label="Target column"></select></label><button id="pickleFire" class="primary" type="button">TARGET</button><span id="pickleSelected"></span></div>
+<div class="pickle-console">
+<div class="pickle-local-clock"><span id="pickleClockLabel">TIME LEFT</span><strong id="pickleClock">10</strong><div class="pickle-time-track"><div id="pickleTimeBar"></div></div></div>
+<div id="pickleInfo" class="pickle-info"></div>
+<div id="pickleActions" hidden><button id="pickleRotate" class="secondary" type="button">↻ Rotate</button><span id="pickleCoord" class="pill"></span></div>
+<div class="pickle-target" id="pickleTarget" hidden><div class="pickle-selects"><label>Row<select id="pickleRow" aria-label="Target row"></select></label><label>Column<select id="pickleCol" aria-label="Target column"></select></label></div><button id="pickleFire" class="primary" type="button">TARGET</button><span id="pickleSelected"></span></div>
 <div id="pickleFeedback" aria-live="polite" class="pickle-feedback"></div>
+<div id="pickleBonus" class="pickle-bonus" hidden></div>
+</div></div>
 </div><div id="notice" class="notice" aria-live="polite"></div><div id="result" class="result" hidden></div></section><aside class="side"><section class="panel roster-panel"><div class="section-head"><h2>Leaderboard</h2><span id="count" class="pill"></span></div><div id="cycleProgress" class="cycle-progress" hidden></div><div id="players" class="players"></div></section><section class="panel feed-panel"><div class="section-head"><h2>Live activity</h2><span class="live-dot"></span></div><div id="feed"></div></section></aside></div></section></main><div id="finalCountdown" aria-hidden="true" hidden></div>
 <div id="celebration" class="celebration" hidden role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
  <div class="celebration-card"><div id="confetti" aria-hidden="true"></div><div class="celebration-kicker">FUNSTA CHAMPIONS</div><h2 id="celebrationTitle">Game complete!</h2><div id="podium" class="podium"></div><p id="podiumMessage"></p><button id="closePodium" class="primary">CONTINUE</button></div>
