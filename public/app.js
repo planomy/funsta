@@ -450,6 +450,19 @@ $('kabootPrev').onclick=()=>{if(kabootValidated&&kabootPreviewIndex>0){kabootPre
 $('kabootPreviewNext').onclick=()=>{if(kabootValidated&&kabootPreviewIndex+1<kabootValidated.questions.length){kabootPreviewIndex++;renderKabootPreview()}};
 $('kabootDownload').onclick=()=>{if(!kabootValidated)return;const url=URL.createObjectURL(new Blob([JSON.stringify(kabootValidated,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=(kabootValidated.title.replace(/[^a-z0-9_-]+/gi,'-')||'kaboot')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 function updateKabootClock(){const q=state?.kaboot;if(!q)return;const active=q.phase==='question'&&state.phase==='playing',ms=active?Math.max(0,q.deadline-Date.now()-offset):0,seconds=Math.ceil(ms/1000);$('kabootSeconds').textContent=seconds;$('kabootTimer').hidden=!active;$('kabootTimer').classList.toggle('urgent',active&&seconds<=5);$('kabootTimeBar').parentElement.hidden=!active;$('kabootTimeBar').style.width=(ms/(q.seconds*1000)*100)+'%';if(active&&ms<=0)for(const b of $('kabootAnswers').children)b.disabled=true}
+let kabootPointsKey='',kabootPointsAnimation=null;
+function rollKabootPoints(key,points){
+ if(kabootPointsKey===key)return;kabootPointsKey=key;
+ const reel=$('kabootNumberReel'),earned=$('kabootEarned');
+ kabootPointsAnimation?.cancel();kabootPointsAnimation=null;
+ earned.setAttribute('aria-label',points+' points earned');
+ const final=Math.max(0,Math.min(20,points));
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced||final===0||!reel.animate){reel.replaceChildren(el('span','',String(final)));reel.style.transform='none';return}
+ reel.replaceChildren(...Array.from({length:final+1},(_,i)=>el('span','',String(i))));
+ reel.style.transform='translateY(-'+final+'em)';
+ kabootPointsAnimation=reel.animate([{transform:'translateY(0)'},{transform:'translateY(-'+final+'em)'}],{duration:950,easing:'cubic-bezier(.12,.65,.18,1)'});
+}
 function renderKaboot(s){
  const q=s.kaboot,key=s.code+':'+s.round+':'+q.index,isNew=key!==kabootKey,changed=isNew||q.phase!==kabootPhase;
  if(isNew){kabootKey=key;kabootFlight=false;$('kabootAnswers').replaceChildren(...q.options.map((option,i)=>{const b=kabootTile(option,i,true);b.onclick=()=>submitKaboot(i);return b}));$('kabootQuestion').textContent=q.question;$('kabootCounter').textContent='QUESTION '+(q.index+1)+' OF '+q.count;$('kabootQuestionProgress').style.width=((q.index+1)/q.count*100)+'%'}
@@ -463,11 +476,11 @@ function renderKaboot(s){
   if(revealed&&session.host&&q.distribution)b.querySelector('.kaboot-mark').textContent=(i===q.correct?'✓ · ':'')+q.distribution[i];
  }
  $('kabootResult').hidden=!revealed||session.host||!me;$('kabootHostResult').hidden=!revealed||!session.host;
- if(revealed&&me){const result=$('kabootResult');result.classList.toggle('is-correct',me.correct);result.classList.toggle('is-incorrect',!me.correct);$('kabootResultTitle').textContent=me.correct?'CORRECT!':me.choice===null?'TIME’S UP':'NOT QUITE';$('kabootEarned').textContent='+'+me.points+' POINTS';$('kabootPosition').textContent='#'+me.position;$('kabootResponseTime').textContent=me.elapsed===null?'—':(me.elapsed/1000).toFixed(1)+'s';$('kabootQuizScore').textContent=me.score;$('kabootCorrectCount').textContent=me.correctCount+'/'+(q.index+1);$('kabootBreakdown').textContent=me.correct?'10 accuracy + '+me.bonus+' speed bonus · #'+me.questionPosition+' on this question':'Correct answer: '+q.options[q.correct]}
+ if(revealed&&me&&!session.host){const result=$('kabootResult');result.classList.toggle('is-correct',me.correct);result.classList.toggle('is-incorrect',!me.correct);rollKabootPoints(key,me.points)}
  if(revealed&&session.host)$('kabootHostResult').textContent=(q.distribution?.[q.correct]||0)+' / '+q.playerCount+' correct';
- $('kabootExplanation').hidden=!revealed||!q.explanation;$('kabootExplanation').textContent=q.explanation||'';
+ $('kabootExplanation').hidden=!session.host||!revealed||!q.explanation;$('kabootExplanation').textContent=q.explanation||'';
  $('kabootHostActions').hidden=!session.host||s.phase!=='playing';$('kabootReveal').hidden=!active;$('kabootNext').hidden=active;$('kabootNext').textContent=q.index+1===q.count?'FINISH QUIZ':'NEXT QUESTION →';
- if(changed){kabootPhase=q.phase;const panel=$('kaboot');panel.classList.remove('kaboot-pop');void panel.offsetWidth;panel.classList.add('kaboot-pop');if(revealed&&me&&me.correct&&!matchMedia('(prefers-reduced-motion: reduce)').matches){$('kabootEarned').animate?.([{transform:'scale(.8)',opacity:.5},{transform:'scale(1.07)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:420})}}
+ if(changed){kabootPhase=q.phase;const panel=$('kaboot');panel.classList.remove('kaboot-pop');void panel.offsetWidth;panel.classList.add('kaboot-pop');}
  updateKabootClock()
 }
 async function submitKaboot(i){const q=state?.kaboot;if(!q||q.phase!=='question'||state.phase!=='playing'||session.host||!q.participant||q.answered||kabootFlight||Date.now()+offset>=q.deadline)return;const key=kabootKey;kabootFlight=true;for(const b of $('kabootAnswers').children)b.disabled=true;$('kabootAnswers').children[i]?.classList.add('chosen');const res=await action({action:'kabootAnswer',round:state.round,index:q.index,choice:i});if(kabootKey!==key)return;kabootFlight=false;if(!res&&state?.game==='kaboot')renderKaboot(state)}
