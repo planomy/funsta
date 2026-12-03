@@ -23,3 +23,30 @@ test('enemy fleet positions revealed only after a whole pickle sinks',()=>{
  fireShot(g,'a',coords[0],10001);assert.deepEqual(battleView(g,'a').sunkShips,[]);
  fireShot(g,'a',coords[1],10301);assert.deepEqual(battleView(g,'a').sunkShips,[{...ship,seq:2}]);assert.deepEqual(battleView(g,'host').sunkShips,[{...ship,seq:2}]);assert.equal(battleView(g,'host').fleet,null);assert.equal(battleView(g,'a').fleet,g.fleets.get('a').ships);
 });
+
+test('misses are private to the firing player and survive later shots',()=>{
+ const g=newBattle(['a','b','c'],0);
+ const occupied=new Set([...g.fleets.values()].flatMap(p=>p.ships.flatMap(cells)));
+ const empty=Array.from({length:625},(_,i)=>i).filter(i=>!occupied.has(i));
+ advanceBattle(g,10000);
+ assert.equal(fireShot(g,'a',empty[0],10001).hits,0);
+ assert.deepEqual(battleView(g,'a').misses,[empty[0]]);
+ assert.deepEqual(battleView(g,'b').misses,[]);
+ assert.deepEqual(battleView(g,'c').misses,[]);
+ assert.deepEqual(battleView(g,'host').misses,[]);
+ assert.ok(g.fleets.get('b').incoming.has(empty[0]));
+ assert.equal(fireShot(g,'b',empty[1],10301).hits,0);
+ assert.deepEqual(battleView(g,'a').misses,[empty[0]]);
+ assert.deepEqual(battleView(g,'b').misses,[empty[1]]);
+ const hit=cells(g.fleets.get('c').ships[0])[0];
+ fireShot(g,'a',hit,10601);
+ assert.ok(!battleView(g,'a').misses.includes(hit));
+});
+test('board uses private misses and dark blue fills, not incoming miss markers',async()=>{
+ const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('./public/app.js',import.meta.url),'utf8');
+ const draw=app.slice(app.indexOf('function drawPickles(){'),app.indexOf('function pPoint('));
+ assert.ok(draw.includes("misses=new Set(p.misses||[])"));
+ assert.ok(draw.includes("misses.has(c)?((x+y)%2?'#102b40':'#123047')"));
+ assert.ok(!draw.includes('incoming.has(c)'));
+ assert.ok(!draw.includes('#34383f'));
+});

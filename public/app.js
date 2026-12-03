@@ -183,7 +183,7 @@ function animatePickleFx(now){
 }
 function drawPickles(){
  if(state?.game!=='pickle'||!state.pickle)return;
- const p=state.pickle,ctx=px,o=pOffset,t=pStep,hits=new Set(p.hits),incoming=new Set(p.incoming),history=new Map(p.history.map(x=>[x[0],x]));
+ const p=state.pickle,ctx=px,o=pOffset,t=pStep,hits=new Set(p.hits),misses=new Set(p.misses||[]),history=new Map(p.history.map(x=>[x[0],x]));
  const ownSunk=pLocal.filter(s=>pCells(s).every(c=>hits.has(c))),ownSunkCells=new Set(ownSunk.flatMap(pCells));
  const revealed=p.sunkShips||[],sunkCells=new Set(revealed.flatMap(pCells)),now=performance.now();
  const keyFor=s=>pCells(s).join(',');
@@ -191,14 +191,14 @@ function drawPickles(){
  ctx.clearRect(0,0,780,780);ctx.fillStyle='#0a2038';ctx.fillRect(0,0,780,780);ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#9ebcdb';
  for(let i=0;i<25;i++){ctx.fillText(String(i+1),o+i*t+t/2,o-16);ctx.fillText(String.fromCharCode(65+i),o-18,o+i*t+t/2)}
  for(let y=0;y<25;y++)for(let x=0;x<25;x++){const c=y*25+x,h=history.get(c),xx=o+x*t,yy=o+y*t;
- ctx.fillStyle=h||incoming.has(c)?(h?.[1]||hits.has(c)?'#44343e':'#34383f'):((x+y)%2?'#193e59':'#1c435f');ctx.fillRect(xx+1,yy+1,t-2,t-2)}
+ ctx.fillStyle=hits.has(c)?'#44343e':misses.has(c)?((x+y)%2?'#102b40':'#123047'):((x+y)%2?'#193e59':'#1c435f');ctx.fillRect(xx+1,yy+1,t-2,t-2)}
  const seen=new Set();for(const ship of revealed){const key=keyFor(ship);if(seen.has(key))continue;seen.add(key);drawPickleSprite(ctx,ship,true,scaleFor(ship))}
  for(const ship of pLocal){
   const dead=pCells(ship).every(c=>hits.has(c));drawPickleSprite(ctx,ship,dead,dead?scaleFor(ship):1);
   if(pSelectedShip===ship.id&&p.phase==='deploy'){const x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t;ctx.strokeStyle='#ffe184';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2)}
  }
  const ownCells=new Set(pLocal.flatMap(pCells));
- for(const [c,h] of history){if(!h[1]||sunkCells.has(c)||ownCells.has(c))continue;drawPickleHit(ctx,c,false)}
+ for(const [c,h] of history){if(!h[1]||misses.has(c)||sunkCells.has(c)||ownCells.has(c))continue;drawPickleHit(ctx,c,false)}
  for(const c of hits)if(!ownSunkCells.has(c))drawPickleHit(ctx,c,true);
  if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%25*t,y=o+Math.floor(pChoice/25)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4)}
  for(const f of pFx){
