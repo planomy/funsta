@@ -4,3 +4,15 @@ test('valid five-pickle private deployment',()=>{for(let i=0;i<500;i++)assert.ok
 test('frenzy has no turn clock, no automatic shots, immediate results, no self hit or repeated damage',()=>{const g=newBattle(['a','b','c'],0);const a=g.fleets.get('a'),b=g.fleets.get('b');const hit=cells(b.ships[0])[0];advanceBattle(g,10000);assert.equal(g.phase,'frenzy');assert.equal(g.deadline,0);assert.equal(advanceBattle(g,999999),false);assert.equal(g.history.size,0);const r=fireShot(g,'a',hit,10001);assert.ok(r.hits>=1);assert.ok(b.hits.has(hit));assert.equal(a.hits.size,0);assert.equal(g.lastResults[0].id,'a');assert.equal(legalShot(g,'a',hit),false);assert.throws(()=>fireShot(g,'a',hit,10300));assert.throws(()=>fireShot(g,'spectator',0,10300));const other=Array.from({length:625},(_,i)=>i).find(c=>legalShot(g,'a',c));assert.throws(()=>fireShot(g,'a',other,10002));assert.doesNotThrow(()=>fireShot(g,'a',other,10300));});
 test('last survivor wins and eliminated students cannot fire',()=>{const g=newBattle(['a','b'],0),b=g.fleets.get('b'),bc=b.ships.flatMap(cells);b.hits=new Set(bc.slice(1));advanceBattle(g,10000);fireShot(g,'a',bc[0],10001);assert.equal(g.phase,'finished');assert.deepEqual(g.winners,['a']);assert.throws(()=>fireShot(g,'b',1,10400));const h=newBattle(['a','b'],0);removeFleet(h,'a');assert.deepEqual(h.winners,['b']);const j=newBattle(['a','b'],0);stopBattle(j);assert.deepEqual(j.winners,['a','b']);});
 test('30-player independent attacks terminate, private fleets remain hidden',()=>{const ids=Array.from({length:30},(_,i)=>'p'+i),g=newBattle(ids,0);advanceBattle(g,10000);let now=10001,steps=0;while(g.phase!=='finished'&&steps++<2000){let fired=false;for(const id of ids){if(g.phase!=='frenzy')break;if(!battleView(g,id).eligible)continue;const c=Array.from({length:625},(_,i)=>i).find(i=>legalShot(g,id,i));if(c===undefined)continue;fireShot(g,id,c,now+=300);fired=true}if(!fired)break}assert.equal(g.phase,'finished');assert.ok(g.winners.length);assert.ok(g.history.size<=625);assert.equal(battleView(g,'host').fleet,null);for(const p of g.fleets.values()){assert.ok(p.hits.size<=14);assert.ok([...p.hits].every(c=>p.incoming.has(c)))}});
+
+test('targeting panel stays visible; both clocks disappear after deployment; grid cannot fire',async()=>{
+ const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('./public/app.js',import.meta.url),'utf8'),html=readFileSync(new URL('./public/index.html',import.meta.url),'utf8'),css=readFileSync(new URL('./public/style.css',import.meta.url),'utf8');
+ assert.ok(app.includes("$('pickleTarget').hidden=false"));
+ assert.ok(app.includes("$('pickleRow').disabled=!aim"));
+ assert.ok(app.includes("$('pickleCol').disabled=!aim"));
+ assert.ok(app.includes("closest('.pickle-local-clock').hidden=!deploy"));
+ assert.ok(css.includes('.pickle-active .topbar .clock{display:none!important}'));
+ assert.ok(html.includes('id="pickleTarget"><'));
+ const grid=app.slice(app.indexOf('pc.onpointerdown='),app.indexOf('pc.onpointermove='));
+ assert.ok(!grid.includes('pickleShot')&&!grid.includes('selectTarget'));
+});

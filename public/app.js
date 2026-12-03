@@ -52,7 +52,7 @@ function updateClock(){
  if(!state)return;
  const ms=state.phase==='playing'?Math.max(0,state.endsAt-Date.now()-offset):0,sec=Math.ceil(ms/1000);
  $('timer').textContent=state.phase==='lobby'?'--:--':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
- if(state.game==='pickle'&&state.pickle&&state.phase!=='lobby'){const p=state.pickle,deploy=state.phase==='playing'&&p.phase==='deploy',live=state.phase==='playing'&&p.phase==='frenzy';$('timer').textContent=live?'LIVE':deploy?String(sec):'—';$('pickleClock').textContent=deploy?String(sec):live?(p.eligible?'READY':'LIVE'):'—';$('pickleClockLabel').textContent=deploy?'DEPLOYMENT':live?'FRENZY MODE':'BATTLE COMPLETE';$('pickleClock').classList.toggle('urgent',deploy&&sec<=3);$('pickleClock').classList.toggle('ready',live);$('pickleTimeBar').parentElement.hidden=!deploy;$('pickleTimeBar').style.width=(deploy?Math.min(100,ms/100):0)+'%'}
+ if(state.game==='pickle'&&state.pickle&&state.phase!=='lobby'){const p=state.pickle,deploy=state.phase==='playing'&&p.phase==='deploy',live=state.phase==='playing'&&p.phase==='frenzy';$('timer').textContent=live?'LIVE':deploy?String(sec):'—';$('pickleClock').textContent=deploy?String(sec):live?(p.eligible?'READY':'LIVE'):'—';$('pickleClockLabel').textContent='DEPLOYMENT';$('pickleClock').closest('.pickle-local-clock').hidden=!deploy;$('pickleClock').classList.toggle('urgent',deploy&&sec<=3);$('pickleClock').classList.toggle('ready',live);$('pickleTimeBar').parentElement.hidden=!deploy;$('pickleTimeBar').style.width=(deploy?Math.min(100,ms/100):0)+'%'}
  const n=state.game!=='pickle'&&state.phase==='playing'&&sec>=1&&sec<=5?sec:0,node=$('finalCountdown');
  if(n!==lastCountdown){lastCountdown=n;node.hidden=!n;node.textContent=n||'';node.classList.remove('count-pulse');if(n){void node.offsetWidth;node.classList.add('count-pulse')}}
 }
@@ -145,7 +145,7 @@ function renderPickle(s){
  $('pickleInfo').textContent=session.host?'Live battlefield · private fleets hidden':!me?.participant?'Spectating · join the next battle':!me.health?'PICKLED! Watch the survivors.':deploy?'Drag to move · select and rotate':aim?'Select row and column, then FIRE!':'';
  $('pickleActions').hidden=!deploy;$('pickleRotate').disabled=pSelectedShip===null;
  $('pickleCoord').textContent=pSelectedShip===null?'Select a pickle':pName(pLocal.find(x=>x.id===pSelectedShip).y*25+pLocal.find(x=>x.id===pSelectedShip).x);
- $('pickleTarget').hidden=!aim;updateTarget();$('pickleBonus').hidden=true;
+ $('pickleTarget').hidden=false;$('pickleRow').disabled=!aim;$('pickleCol').disabled=!aim;updateTarget();$('pickleBonus').hidden=true;
 
  $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
  pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);drawPickles();
@@ -193,8 +193,8 @@ function updateTarget(){
  pChoice=row!==''&&col!==''?Number(row)*25+Number(col):null;
  const h=pChoice===null?null:p?.history.find(x=>x[0]===pChoice);
  const blocked=!!h&&!h[2];
- $('pickleFire').disabled=pShotFlight||!p?.eligible||pChoice===null||blocked;
- $('pickleSelected').textContent=pChoice===null?'Choose coordinates':pName(pChoice)+(blocked?' · already hit':'');
+ $('pickleFire').disabled=pShotFlight||p?.phase!=='frenzy'||!p?.eligible||pChoice===null||blocked;
+ $('pickleSelected').textContent=p?.phase==='deploy'?'Firing opens after deployment':p?.phase==='finished'?'Battle complete':!p?.eligible?'Spectating':pChoice===null?'Choose coordinates':pName(pChoice)+(blocked?' · already bombarded':'');
 }
 for(const id of ['pickleRow','pickleCol'])$(id).addEventListener('change',()=>{updateTarget();drawPickles()});
 $('pickleFire').onclick=async()=>{

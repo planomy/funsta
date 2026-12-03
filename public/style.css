@@ -45,3 +45,10 @@
 @media(max-width:580px){.pickle-battle-layout{grid-template-columns:minmax(0,1fr);gap:8px}.pickle-battle-layout .pickle-board-wrap{max-width:100%}.pickle-console{grid-row:1;display:grid;grid-template-columns:80px minmax(0,1fr);gap:6px;align-items:center;padding:8px}.pickle-console .pickle-target{grid-column:2;grid-row:2;display:flex;flex-direction:row;align-items:end;flex-wrap:wrap}.pickle-console .pickle-feedback,.pickle-console .pickle-bonus{grid-column:1/-1}.pickle-active .side{grid-template-columns:1fr}}
 
 .pickle-local-clock strong.ready{color:#b9ed81;font-size:clamp(22px,3vw,32px)}#pickleCanvas:not(.can-deploy){cursor:default;touch-action:auto}.pickle-console #pickleFire{min-height:44px;font-size:16px}.pickle-selects select{min-height:44px}.pickle-active .clock small{visibility:hidden}
+
+/* Deployment has its own timer. No duplicate or residual clock during frenzy. */
+.pickle-active .topbar .clock{display:none!important}
+.pickle-console .pickle-target{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.pickle-console .pickle-selects{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pickle-console select:disabled{opacity:.65}
+@media(max-width:580px){.pickle-console{display:flex;flex-direction:column;align-items:stretch}.pickle-console .pickle-target{display:flex;flex-direction:column;align-items:stretch}.pickle-selects{grid-template-columns:1fr 1fr}}
