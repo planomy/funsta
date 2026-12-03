@@ -250,3 +250,10 @@ body:has(#entrance:not([hidden])){display:flex;flex-direction:column;min-height:
 #shuffleName{display:grid;place-items:center}
 #pixelIdeas{width:min(280px,65vw);min-width:0}#pixelPromptLabel #pixelPrompt{width:min(280px,65vw)}
 @media(max-width:740px){.host-games,.lobby-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.host-games .lobby-game-name{font-size:12px}#pixelIdeas,#pixelPromptLabel #pixelPrompt{width:100%;max-width:100%}}
+
+/* Compact entrance credit; allow wrapping on narrow screens rather than clipping. */
+.entrance-simple .entrance-slogan{text-align:center;overflow:visible}
+.entrance-simple .entrance-slogan .funsta-fact{max-width:100%;margin:18px auto 5px;font-size:12px;line-height:1.4;text-wrap:balance}
+.entrance-simple .entrance-slogan .funsta-fact-credit{font-size:11px;color:#8792ab;margin:8px 0 0;text-align:center;letter-spacing:.2px}
+@media(min-width:701px){.entrance-simple .entrance-slogan .funsta-fact{position:relative;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 48px);margin-left:0;margin-right:0;text-wrap:wrap}}
+@media(max-width:700px){.entrance-simple .entrance-slogan .funsta-fact{font-size:11px}}
