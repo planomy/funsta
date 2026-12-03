@@ -3471,6 +3471,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-brand-taglines",
+    "quiz": {
+      "title": "Brand Brain! Famous Advertising Taglines (All Ages)",
+      "questions": [
+        {
+          "question": "Which car company is famous for the tagline 'Zoom-Zoom'?",
+          "options": [
+            "Toyota",
+            "Mazda",
+            "Honda",
+            "Hyundai"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Mazda Australia revived its iconic Zoom-Zoom campaign in 2024."
+        },
+        {
+          "question": "Which sportswear brand is associated with 'Just Do It'?",
+          "options": [
+            "Adidas",
+            "Puma",
+            "Nike",
+            "Reebok"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Nike made the slogan famous through its sports advertising."
+        },
+        {
+          "question": "Which fast-food chain is known for 'I'm Lovin' It'?",
+          "options": [
+            "McDonald's",
+            "Hungry Jack's",
+            "KFC",
+            "Subway"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "McDonald's launched this global advertising campaign in 2003."
+        },
+        {
+          "question": "Which energy drink is known for the slogan about giving you wings?",
+          "options": [
+            "Monster",
+            "V",
+            "Mother",
+            "Red Bull"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Red Bull is famous for its cartoon advertisements and wings slogan."
+        },
+        {
+          "question": "Which Australian hardware retailer historically used 'Lowest prices are just the beginning'?",
+          "options": [
+            "Mitre 10",
+            "Bunnings",
+            "Total Tools",
+            "Home Timber & Hardware"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Bunnings used this famous slogan for many years."
+        },
+        {
+          "question": "Which technology company ran the 'Think Different' campaign?",
+          "options": [
+            "Apple",
+            "Microsoft",
+            "IBM",
+            "Samsung"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Apple launched the campaign in 1997."
+        },
+        {
+          "question": "Which airline is associated with 'The Spirit of Australia'?",
+          "options": [
+            "Virgin Australia",
+            "Jetstar",
+            "Air New Zealand",
+            "Qantas"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "The slogan has long been associated with Qantas."
+        },
+        {
+          "question": "Which fast-food chain is associated with 'Finger Lickin' Good'?",
+          "options": [
+            "Red Rooster",
+            "Hungry Jack's",
+            "KFC",
+            "Subway"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "KFC has used this memorable slogan for decades."
+        },
+        {
+          "question": "Which Australian supermarket is associated with 'The Fresh Food People'?",
+          "options": [
+            "Woolworths",
+            "Coles",
+            "ALDI",
+            "IGA"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Woolworths made this positioning familiar through its advertising."
+        },
+        {
+          "question": "Which beauty brand is associated with 'Because You're Worth It'?",
+          "options": [
+            "Maybelline",
+            "L'Oréal",
+            "Revlon",
+            "Olay"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "L'Oréal has used variations of this famous beauty slogan."
+        },
+        {
+          "question": "Which payment brand is famous for its 'Priceless' campaign?",
+          "options": [
+            "Visa",
+            "PayPal",
+            "American Express",
+            "Mastercard"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Mastercard launched its Priceless campaign in 1997."
+        },
+        {
+          "question": "Which confectionery brand is associated with 'Have a break'?",
+          "options": [
+            "Mars",
+            "Twix",
+            "KitKat",
+            "Snickers"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "KitKat has long promoted its chocolate wafers as a snack for a break."
+        },
+        {
+          "question": "Which shaving brand is famous for 'The Best a Man Can Get'?",
+          "options": [
+            "Gillette",
+            "Schick",
+            "Braun",
+            "Remington"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Gillette made the slogan famous in its shaving advertisements."
+        },
+        {
+          "question": "Which car manufacturer is famous for 'The Ultimate Driving Machine'?",
+          "options": [
+            "Audi",
+            "BMW",
+            "Mercedes-Benz",
+            "Lexus"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "BMW has long used this slogan, particularly in English-language advertising."
+        },
+        {
+          "question": "Which soft drink was advertised as 'The Real Thing'?",
+          "options": [
+            "Pepsi",
+            "Sprite",
+            "Fanta",
+            "Coca-Cola"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Coca-Cola famously used this slogan in its advertising."
+        },
+        {
+          "question": "Which chocolate bar is associated with the advertising idea that you are not yourself when hungry?",
+          "options": [
+            "Twix",
+            "Milky Way",
+            "Snickers",
+            "Bounty"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Snickers built a global campaign around hunger changing people's behaviour."
+        },
+        {
+          "question": "CHALLENGE: Which courier company famously promised delivery when a package absolutely had to arrive overnight?",
+          "options": [
+            "FedEx",
+            "DHL",
+            "UPS",
+            "TNT"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Federal Express built its reputation with a memorable overnight-delivery campaign."
+        },
+        {
+          "question": "CHALLENGE: Which diamond company launched the enduring slogan 'A Diamond Is Forever'?",
+          "options": [
+            "Tiffany & Co.",
+            "De Beers",
+            "Cartier",
+            "Pandora"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "De Beers introduced this influential diamond advertising slogan in the 1940s."
+        },
+        {
+          "question": "CHALLENGE: Which car brand has long used 'Vorsprung durch Technik'?",
+          "options": [
+            "Volkswagen",
+            "Porsche",
+            "Mercedes-Benz",
+            "Audi"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Audi's German slogan expresses advancement through technology."
+        },
+        {
+          "question": "CHALLENGE: Which technology company became famous for the advertising slogan 'Think' long before personal computers became widespread?",
+          "options": [
+            "HP",
+            "Dell",
+            "IBM",
+            "Intel"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "IBM has been associated with its THINK motto since its early history."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
