@@ -1,3 +1,4 @@
+import {newWabble,playWabble,wabbleView} from './wabble.mjs';
 import {newBarn,inputBarn,tickBarn,viewBarn} from './barn.mjs';
 import {libraryAction} from './quiz-library.mjs';
 import {validateQuiz,newKaboot,answerKaboot,revealKaboot,advanceKaboot,nextKaboot,removeKaboot,kabootView} from './kaboot.mjs';
@@ -17,7 +18,7 @@ Object.assign(sketchTopics,{
  Fantasy:'unicorn;wizard;dragon;castle;knight;fairy;mermaid;giant;magic wand;treasure map;crown;shield;sword;magic potion;witch hat;flying carpet;genie;ghost;monster;phoenix;griffin;elf;troll;goblin;enchanted forest;crystal ball;secret door;magic lamp;gold coin;pegasus'.split(';'),
  Nature:'sunflower;rainbow;waterfall;volcano;mountain;river;island;tree;cactus;rose;mushroom;cloud;snowflake;lightning;moon;star;wave;beach;forest;leaf;acorn;pine cone;rock;seashell;coral;nest;spider web;sunset;pond;glacier'.split(';')
 });
-const gameTopics={hunt:Object.keys(hunts),forge:Object.keys(forges),sketch:Object.keys(sketchTopics),pickle:['Last Pickle Standing'],pixel:['Custom challenge'],kaboot:['Imported quiz'],barn:['Barnyard Bandits']};
+const gameTopics={hunt:Object.keys(hunts),forge:Object.keys(forges),sketch:Object.keys(sketchTopics),pickle:['Last Pickle Standing'],pixel:['Custom challenge'],kaboot:['Imported quiz'],barn:['Barnyard Bandits'],wabble:['Word board']};
 function award(p,points){p.score+=points;p.total=(p.total||0)+points}
 function creditKaboot(r){const g=r.kaboot;if(!g||g.phase!=='reveal'||g.credited)return;g.credited=true;for(const p of r.players.values()){const result=g.results.get(p.id);if(result)award(p,result.points)}}
 function awardPixel(r){if(r.pixel?.phase!=='finished'||r.pixel.awarded)return;r.pixel.awarded=true;for(const w of r.pixel.winners){const p=[...r.players.values()].find(p=>p.id===w.id);if(p)award(p,[30,20,10][w.rank-1]||0)}}
@@ -47,7 +48,7 @@ function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.draw
  if(artist)r.events.unshift({id:token(),name:artist.name,word:quick?'CLEAR COMMUNICATOR':'artist bonus',points:artistPoints,color:artist.color});
  r.phase='finished';send(r);return{ok:true,correct:true,points:guessPoints}
 }
-function snapshot(r,auth){return{barnSetup:!!r.barnSetup,barn:r.game==='barn'&&r.barn?viewBarn(r.barn):null,kaboot:r.game==='kaboot'?kabootView(r.kaboot,auth.player?.id,auth.host):null,pixel:r.game==='pixel'?pixelView(r.pixel,auth.player?.id,new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
+function snapshot(r,auth){return{wabble:r.game==='wabble'?wabbleView(r.wabble,auth.player?.id,r.phase==='finished',new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,barnSetup:!!r.barnSetup,barn:r.game==='barn'&&r.barn?viewBarn(r.barn):null,kaboot:r.game==='kaboot'?kabootView(r.kaboot,auth.player?.id,auth.host):null,pixel:r.game==='pixel'?pixelView(r.pixel,auth.player?.id,new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
 function send(r){if(r.game==='kaboot')creditKaboot(r);if(r.game==='pixel')awardPixel(r);r.last=Date.now();for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000){c.res.destroy();continue}c.res.write('data: '+JSON.stringify(snapshot(r,c.auth))+'\n\n')}}}
 function finish(r){if(r.game==='barn'&&r.phase==='playing')return false;if(r.game==='kaboot'&&r.phase==='playing'){if(!advanceKaboot(r.kaboot))return false;r.endsAt=r.kaboot.deadline;return true}if(r.game==='pixel'&&r.phase==='playing'){if(!advancePixel(r.pixel))return false;r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';return true}if(r.game==='pickle'&&r.phase==='playing'){if(!advanceBattle(r.pickle,Date.now()))return false;r.endsAt=r.pickle.deadline;if(r.pickle.phase==='finished')r.phase='finished';return true}if(r.phase==='playing'&&Date.now()>=r.endsAt){r.phase='finished';return true}return false;}
 function authRoom(body){const r=rooms.get(String(body.code));if(!r)throw Error('Room not found. Ask your teacher for the code.');if(body.token===r.host)return{r,host:true};const player=r.players.get(body.token);if(!player)throw Error('Join the room again.');return{r,host:false,player};}
@@ -58,7 +59,7 @@ if(b.action==='removePlayer'){
  if(!a.host)throw Error('Teacher only');
  const entry=[...r.players.entries()].find(([,p])=>p.id===b.playerId);
  if(!entry)throw Error('Player already removed');
- const [key,p]=entry;r.players.delete(key);if(r.game==='barn'&&r.barn)r.barn.players.delete(p.id);if(r.game==='kaboot'&&r.phase==='playing'){removeKaboot(r.kaboot,p.id);r.endsAt=r.kaboot.deadline}if(r.game==='pixel'&&r.pixel&&r.phase==='playing'){removePixel(r.pixel,p.id);if(r.pixel.phase==='finished')r.phase='finished'}if(r.game==='pickle'&&r.pickle){removeFleet(r.pickle,p.id);if(r.pickle.phase==='finished')r.phase='finished';}
+ const [key,p]=entry;r.players.delete(key);if(r.game==='wabble')r.wabble?.players.delete(p.id);if(r.game==='barn'&&r.barn)r.barn.players.delete(p.id);if(r.game==='kaboot'&&r.phase==='playing'){removeKaboot(r.kaboot,p.id);r.endsAt=r.kaboot.deadline}if(r.game==='pixel'&&r.pixel&&r.phase==='playing'){removePixel(r.pixel,p.id);if(r.pixel.phase==='finished')r.phase='finished'}if(r.game==='pickle'&&r.pickle){removeFleet(r.pickle,p.id);if(r.pickle.phase==='finished')r.phase='finished';}
  if(r.game==='sketch'&&r.phase==='playing'&&r.sketch.drawerId===p.id){r.sketch.cancelled=true;r.sketch.ink=[];r.sketch.rev++;r.phase='finished';}
  for(const c of [...r.clients])if(c.auth.player?.id===p.id){r.clients.delete(c);if(!c.res.destroyed)c.res.end('event: removed\ndata: {}\n\n')}
  send(r);return{ok:true};
@@ -67,7 +68,14 @@ if(['kabootLibraryList','kabootLibraryOpen'].includes(b.action)){if(!a.host)thro
 if(b.action==='kabootValidate'){if(!a.host)throw Error('Teacher only');return {ok:true,quiz:validateQuiz(b.quiz)}}
 if(b.action==='barnSetup'){if(!a.host||r.phase==='playing')throw Error('Host only');r.barnSetup=!!b.open;send(r);return{ok:true}}
 if(b.action==='barnChoose'){if(a.host||r.phase==='playing'||!r.barnSetup||!Number.isInteger(b.kind)||b.kind<0||b.kind>11)throw Error('Choose before the round starts');a.player.barnKind=b.kind;send(r);return{ok:true}}
-if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(r.phase==='playing')throw Error('Finish this round first');if(!['hunt','forge','sketch','pickle','pixel','kaboot','barn'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
+if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(r.phase==='playing')throw Error('Finish this round first');if(!['hunt','forge','sketch','pickle','pixel','kaboot','barn','wabble'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
+if(b.game==='wabble'){
+ const ids=[...r.players.values()].filter(p=>p.connections>0).map(p=>p.id);
+ const g=newWabble(ids,b.duration);r.wabble=g;r.game='wabble';r.theme=g.puzzle.starter;r.mode='individual';r.barnSetup=false;r.barn=r.sketch=r.pickle=r.pixel=r.kaboot=r.puzzle=null;r.sketchComplete=false;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=g.deadline;
+ for(const p of r.players.values()){p.score=0;p.found=[];p.lastMove=0}
+ send(r);return{ok:true}
+}
+r.wabble=null;
 if(b.game==='barn'){const roster=[...r.players.values()];if(roster.length<2)throw Error('Barnyard needs at least 2 joined players (host is spectator). Currently '+roster.length+' joined, '+roster.filter(p=>p.connections>0).length+' connected.');r.barn=newBarn(roster.map(p=>p.id),Date.now(),Math.random,b.arena,Object.fromEntries(roster.map(p=>[p.id,p.barnKind])));r.barnSetup=true;for(const p of roster)r.barn.players.get(p.id).online=p.connections>0;r.game='barn';r.theme=({farm:'Farmyard',orchard:'Apple Orchard',harvest:'Harvest Field'})[r.barn.arena];r.mode='race';r.sketch=r.pickle=r.pixel=r.kaboot=r.puzzle=null;r.sketchComplete=false;r.claims={};r.events=[];r.round++;r.phase='playing';r.endsAt=r.barn.deadline;for(const p of r.players.values()){p.score=0;p.found=[];p.lastMove=0;p.barnBase=p.total||0}send(r);return{ok:true}}
 r.barn=null;r.barnSetup=false;
 if(b.game==='kaboot'){
@@ -112,6 +120,12 @@ if(r.game==='kaboot'&&r.phase==='playing'&&['kabootNext','end','kabootAnswer','k
 if(b.action==='end'&&r.game==='pixel'&&r.phase==='playing'){if(!a.host)throw Error('Teacher only');finishPixel(r.pixel);r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';send(r);return{ok:true}}
 if(b.action==='end'||b.action==='lobby'){if(!a.host)throw Error('Teacher only');if(r.game==='pickle'&&r.pickle&&b.action==='end')stopBattle(r.pickle);r.phase=b.action==='end'?'finished':'lobby';send(r);return{ok:true}}
 if(r.game==='barn'){if(a.host||r.phase!=='playing'||b.round!==r.round||!a.player.connections)throw Error('Round not active');if(b.action==='barnMove'){const animal=r.barn.players.get(a.player.id);const changed=animal&&(Math.sign(b.x)!==animal.dx||Math.sign(b.y)!==animal.dy);if(!changed&&Date.now()-a.player.lastMove<25)return{ok:true};a.player.lastMove=Date.now();inputBarn(r.barn,a.player.id,b.x,b.y,b.seq);return{ok:true}}throw Error('Invalid farm action')}
+if(r.game==='wabble'){
+ if(a.host||r.phase!=='playing'||b.round!==r.round||!a.player?.connections||b.action!=='wabblePlay')throw Error('This Wabble round is not active');
+ const result=playWabble(r.wabble,a.player.id,b.rev,b.tiles);
+ award(a.player,result.points);a.player.found.push(...result.words.map(w=>w.word));
+ r.events.unshift({id:token(),name:a.player.name,word:null,points:result.points,color:a.player.color});r.events=r.events.slice(0,6);send(r);return {ok:true,...result};
+}
 if(r.game==='kaboot')throw Error('This quiz action is not available');
 if(r.game==='pixel'){
  if(a.host||r.phase!=='playing'||b.round!==r.round)throw Error('This round is not active');
