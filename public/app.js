@@ -12,7 +12,7 @@ if(s.game==='hunt'&&s.grid){const claimed=new Map();for(const c of Object.values
 if(s.game==='sketch'&&s.sketch)renderSketch(s);if(s.game==='pickle'&&s.pickle)renderPickle(s);
 const me=s.players.find(p=>p.id===s.me);if(s.game==='forge'){const discoveries=s.mode==='race'?Object.values(s.claims).map(c=>({word:c.word,name:c.name,color:c.color})):(me?.found||[]).map(word=>({word}));$('discoveries').replaceChildren(...discoveries.map(c=>{const b=el('span','word-chip',c.name?c.word+' · '+c.name:c.word);if(c.color)b.style.color=c.color;return b}));}
 $('count').textContent=s.players.filter(p=>p.online).length+' online';const ranked=[...s.players].sort((a,b)=>rankValue(s,b)-rankValue(s,a));renderLeaderboard(s,ranked);
-$('feed').replaceChildren(...s.events.map(e=>{const item=el('div','feed-item');const name=el('span','',e.name);name.style.color=e.color;item.append(name,el('span','',e.word||'found a word'),el('strong','','+'+e.points));return item}));if(s.game==='pickle'&&s.pickle){$('feed').replaceChildren(...(s.pickle.lastResults||[]).map(r=>{const name=s.players.find(p=>p.id===r.id)?.name||'Former player',item=el('div','feed-item');item.append(el('span','',name),el('span','',pName(r.cell)),el('strong','',r.hits?r.hits+' hit'+(r.hits===1?'':'s'):'Miss'));return item}));if(!$('feed').children.length)$('feed').append(el('p','feed-empty',s.pickle.phase==='reveal'?'No shots fired this volley.':'Shots appear after each volley.'))}else if(!s.events.length)$('feed').append(el('p','feed-empty','Discoveries will appear here.'));$('result').hidden=!finished||s.game==='sketch'||s.game==='pickle';if(finished&&s.game!=='sketch'&&s.game!=='pickle'){const winners=ranked.filter(p=>p.score===ranked[0]?.score&&p.score>0);$('result').textContent=winners.length?'Round complete · '+winners.map(p=>p.name).join(' & ')+' · '+winners[0].score+' points':'Round complete';}updateClock();renderCelebration(s,ranked)}
+$('feed').replaceChildren(...s.events.map(e=>{const item=el('div','feed-item');const name=el('span','',e.name);name.style.color=e.color;item.append(name,el('span','',e.word||'found a word'),el('strong','','+'+e.points));return item}));if(s.game==='pickle'&&s.pickle){$('feed').replaceChildren(...(s.pickle.lastResults||[]).map(r=>{const name=s.players.find(p=>p.id===r.id)?.name||'Former player',item=el('div','feed-item');item.append(el('span','',name),el('span','',pName(r.cell)),el('strong','',r.hits?r.hits+' hit'+(r.hits===1?'':'s'):'Miss'));return item}));if(!$('feed').children.length)$('feed').append(el('p','feed-empty','Shots appear here as students fire.'))}else if(!s.events.length)$('feed').append(el('p','feed-empty','Discoveries will appear here.'));$('result').hidden=!finished||s.game==='sketch'||s.game==='pickle';if(finished&&s.game!=='sketch'&&s.game!=='pickle'){const winners=ranked.filter(p=>p.score===ranked[0]?.score&&p.score>0);$('result').textContent=winners.length?'Round complete · '+winners.map(p=>p.name).join(' & ')+' · '+winners[0].score+' points':'Round complete';}updateClock();renderCelebration(s,ranked)}
 function rankValue(s,p){return s.game==='pickle'?(p.participant?(p.winner?1000000:0)+(p.health>0?10000+p.health:p.eliminatedAt||0):-1):p.score}
 function renderLeaderboard(s,ranked){
  const list=$('players'),existing=new Map([...list.children].filter(e=>e.dataset.playerId).map(e=>[e.dataset.playerId,e]));
@@ -52,7 +52,7 @@ function updateClock(){
  if(!state)return;
  const ms=state.phase==='playing'?Math.max(0,state.endsAt-Date.now()-offset):0,sec=Math.ceil(ms/1000);
  $('timer').textContent=state.phase==='lobby'?'--:--':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
- if(state.game==='pickle'&&state.pickle){const p=state.pickle,active=state.phase==='playing'&&(p.phase==='deploy'||p.phase==='aim');$('pickleClock').textContent=active?String(sec):p.phase==='reveal'?'FIRE!':'—';$('pickleClockLabel').textContent=p.phase==='deploy'?'DEPLOYMENT':p.bonus&&p.phase==='aim'?'BONUS SHOT':'TIME LEFT';$('pickleClock').classList.toggle('urgent',active&&sec<=3);$('pickleTimeBar').style.width=(active?Math.min(100,ms/100):0)+'%'}
+ if(state.game==='pickle'&&state.pickle&&state.phase!=='lobby'){const p=state.pickle,deploy=state.phase==='playing'&&p.phase==='deploy',live=state.phase==='playing'&&p.phase==='frenzy';$('timer').textContent=live?'LIVE':deploy?String(sec):'—';$('pickleClock').textContent=deploy?String(sec):live?(p.eligible?'READY':'LIVE'):'—';$('pickleClockLabel').textContent=deploy?'DEPLOYMENT':live?'FRENZY MODE':'BATTLE COMPLETE';$('pickleClock').classList.toggle('urgent',deploy&&sec<=3);$('pickleClock').classList.toggle('ready',live);$('pickleTimeBar').parentElement.hidden=!deploy;$('pickleTimeBar').style.width=(deploy?Math.min(100,ms/100):0)+'%'}
  const n=state.game!=='pickle'&&state.phase==='playing'&&sec>=1&&sec<=5?sec:0,node=$('finalCountdown');
  if(n!==lastCountdown){lastCountdown=n;node.hidden=!n;node.textContent=n||'';node.classList.remove('count-pulse');if(n){void node.offsetWidth;node.classList.add('count-pulse')}}
 }
@@ -65,7 +65,7 @@ function renderCelebration(s,ranked){
  const key=s.code+':'+s.round+':'+s.game;
  if(celebratedRound===key)return;celebratedRound=key;
  const positive=ranked.filter(p=>s.game==='pickle'?p.participant:p.score>0),groups=[];
- for(const p of positive){const value=s.game==='pickle'?(p.winner?1000000:rankValue(s,p)):p.score,label=s.game==='pickle'?(p.winner?'LAST PICKLE':p.health?p.health+' health':'Volley '+p.eliminatedAt):p.score+' pts',last=groups.at(-1);if(last&&last.value===value)last.names.push(p.name);else groups.push({value,label,names:[p.name]})}
+ for(const p of positive){const value=s.game==='pickle'?(p.winner?1000000:rankValue(s,p)):p.score,label=s.game==='pickle'?(p.winner?'LAST PICKLE':p.health?p.health+' health':'Shot '+p.eliminatedAt):p.score+' pts',last=groups.at(-1);if(last&&last.value===value)last.names.push(p.name);else groups.push({value,label,names:[p.name]})}
  const top=groups.slice(0,3);$('podium').replaceChildren();
  // Use equal-score groups so ties share the same podium level.
  [1,0,2].forEach(i=>{const g=top[i];if(!g)return;const col=el('div','podium-column place-'+(i+1));col.style.setProperty('--delay',((2-i)*.65)+'s');col.append(el('div','podium-medal',['🥇','🥈','🥉'][i]),el('div','podium-name',g.names.join(' · ')),el('div','podium-score',g.label),el('div','podium-step',String(i+1)));$('podium').append(col)});
@@ -130,25 +130,25 @@ window.addEventListener('resize',updateTypingViewport);window.visualViewport?.ad
 // PICKLE PANIC: one private fleet / public bombardment board.
 const pc=$('pickleCanvas'),px=pc.getContext('2d'),pickleImage=new Image();pickleImage.src='/pickle.webp';pickleImage.onload=()=>{if(state?.game==='pickle')drawPickles()};
 const pSize=25,pStep=29,pOffset=43,pLengths=[2,2,3,3,4];
-let pKey='',pLocal=[],pSelectedShip=null,pDrag=null,pPhase='',pVolley=-1,pChoice=null,pMoving=false,pQueued=null,pShotSeq=0,pShotFlight=false,pShotQueued=null;
+let pKey='',pLocal=[],pSelectedShip=null,pDrag=null,pPhase='',pChoice=null,pMoving=false,pQueued=null,pShotFlight=false;
 const pCells=s=>Array.from({length:pLengths[s.id]},(_,i)=>(s.y+(s.v?i:0))*25+s.x+(s.v?0:i));
 const pName=i=>String.fromCharCode(65+Math.floor(i/25))+(i%25+1);
 for(let i=0;i<25;i++){const row=el('option','',String.fromCharCode(65+i)),col=el('option','',String(i+1));row.value=col.value=i;$('pickleRow').append(row);$('pickleCol').append(col)}
 function renderPickle(s){
  const p=s.pickle,k=s.code+':'+s.round;
- if(k!==pKey){pKey=k;pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pVolley=-1;pPhase='';pShotFlight=false;pShotQueued=null;pShotSeq++}
+ if(k!==pKey){pKey=k;pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;resetTarget()}
  if(pPhase!==p.phase){if(p.phase!=='deploy'&&p.fleet)pLocal=p.fleet.map(x=>({...x}));pDrag=null;pPhase=p.phase}
- if(pVolley!==p.volley){pVolley=p.volley;pChoice=p.selected;pShotQueued=null;pShotSeq++}
- const me=s.players.find(x=>x.id===s.me),deploy=p.phase==='deploy'&&!!p.fleet,aim=p.phase==='aim'&&p.eligible;
- $('picklePhase').textContent=p.phase==='deploy'?'DEPLOY YOUR PICKLES':p.phase==='finished'?'BATTLE COMPLETE':p.phase==='reveal'?'BRINE BLAST!':p.bonus?'BONUS SHOT · VOLLEY '+p.volley:'AIM · VOLLEY '+p.volley;
+
+ const me=s.players.find(x=>x.id===s.me),deploy=p.phase==='deploy'&&!!p.fleet,aim=p.phase==='frenzy'&&p.eligible;
+ $('picklePhase').textContent=p.phase==='deploy'?'DEPLOY YOUR PICKLES':p.phase==='finished'?'BATTLE COMPLETE':'FRENZY MODE';
  $('pickleAlive').textContent=p.alive+' remaining';
- $('pickleInfo').textContent=session.host?'Live battlefield · private fleets hidden':!me?.participant?'Spectating · join the next battle':!me.health?'PICKLED! Watch the survivors.':deploy?'Drag to move · select and rotate':aim?'Tap a square to fire':p.phase==='aim'?'Waiting for bonus shots…':p.phase==='reveal'?'Shots incoming!':'';
+ $('pickleInfo').textContent=session.host?'Live battlefield · private fleets hidden':!me?.participant?'Spectating · join the next battle':!me.health?'PICKLED! Watch the survivors.':deploy?'Drag to move · select and rotate':aim?'Select row and column, then FIRE!':'';
  $('pickleActions').hidden=!deploy;$('pickleRotate').disabled=pSelectedShip===null;
  $('pickleCoord').textContent=pSelectedShip===null?'Select a pickle':pName(pLocal.find(x=>x.id===pSelectedShip).y*25+pLocal.find(x=>x.id===pSelectedShip).x);
- $('pickleTarget').hidden=!aim;const bonusNames=(p.eligibleIds||[]).map(id=>s.players.find(x=>x.id===id&&x.online)?.name).filter(Boolean);$('pickleBonus').hidden=!p.bonus||p.phase!=='aim';$('pickleBonus').textContent='Bonus shots: '+bonusNames.join(', ');
- $('pickleSelected').textContent=pChoice===null?'':pName(pChoice)+' locked';
- $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):p.phase==='reveal'?'No shot fired by you.':'';
- pc.classList.toggle('can-aim',aim);pc.classList.toggle('can-deploy',deploy);drawPickles();
+ $('pickleTarget').hidden=!aim;updateTarget();$('pickleBonus').hidden=true;
+
+ $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
+ pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);drawPickles();
 }
 function drawPickles(){
  if(state?.game!=='pickle'||!state.pickle)return;
@@ -165,8 +165,8 @@ function drawPickles(){
  }
  for(const c of hits){const x=o+(c%25)*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.fillStyle='#e55048';ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff4d2';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke()}
  for(const c of incoming)if(!hits.has(c)){const x=o+(c%25)*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.strokeStyle='#719cb6';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.stroke()}
- if(p.phase==='reveal'||p.phase==='finished')for(const c of p.lastShots){const x=o+c%25*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.strokeStyle='#ffdb80';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke()}
- if(pChoice!==null&&p.phase==='aim'){const x=o+pChoice%25*t,y=o+Math.floor(pChoice/25)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4);ctx.beginPath();ctx.arc(x+t/2,y+t/2,8,0,Math.PI*2);ctx.stroke()}
+ if(p.phase==='frenzy'||p.phase==='finished')for(const c of p.lastShots){const x=o+c%25*t+t/2,y=o+Math.floor(c/25)*t+t/2;ctx.strokeStyle='#ffdb80';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke()}
+ if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%25*t,y=o+Math.floor(pChoice/25)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4);ctx.beginPath();ctx.arc(x+t/2,y+t/2,8,0,Math.PI*2);ctx.stroke()}
 }
 function pPoint(e){const r=pc.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*780-pOffset)/pStep),y=Math.floor(((e.clientY-r.top)/r.height*780-pOffset)/pStep);return x>=0&&x<25&&y>=0&&y<25?{x,y,c:y*25+x}:null}
 function pCanPlace(ship){if(ship.x<0||ship.y<0||ship.x+(ship.v?1:pLengths[ship.id])>25||ship.y+(ship.v?pLengths[ship.id]:1)>25)return false;const used=new Set(pLocal.filter(x=>x.id!==ship.id).flatMap(pCells));return pCells(ship).every(c=>!used.has(c))}
@@ -180,14 +180,30 @@ function commitFleet(){pQueued=pLocal.map(x=>({...x}));savePickles()}
 pc.onpointerdown=e=>{
  if(state?.game!=='pickle')return;const p=state.pickle,point=pPoint(e);if(!point)return;
  if(p.phase==='deploy'&&p.fleet){const ship=pLocal.find(x=>pCells(x).includes(point.c));if(!ship)return;e.preventDefault();pc.setPointerCapture(e.pointerId);pSelectedShip=ship.id;pDrag={pointer:e.pointerId,id:ship.id,ox:point.x-ship.x,oy:point.y-ship.y,original:{...ship},moved:false};$('pickleRotate').disabled=false;$('pickleCoord').textContent=pName(ship.y*25+ship.x);drawPickles()}
- else if(p.phase==='aim'&&p.eligible){e.preventDefault();selectTarget(point.c)}
+
 };
 pc.onpointermove=e=>{if(!pDrag||e.pointerId!==pDrag.pointer||state?.pickle?.phase!=='deploy')return;const point=pPoint(e);if(!point)return;const s=pLocal.find(x=>x.id===pDrag.id);const next={...s,x:Math.min(25-(s.v?1:pLengths[s.id]),Math.max(0,point.x-pDrag.ox)),y:Math.min(25-(s.v?pLengths[s.id]:1),Math.max(0,point.y-pDrag.oy))};if(next.x!==s.x||next.y!==s.y)if(setShip(next)){pDrag.moved=true;$('pickleCoord').textContent=pName(next.y*25+next.x)}};
 pc.onpointerup=e=>{if(pDrag?.pointer!==e.pointerId)return;const d=pDrag;pDrag=null;if(d.moved)commitFleet()};
 pc.onpointercancel=e=>{if(pDrag?.pointer===e.pointerId){setShip(pDrag.original);pDrag=null}};
 $('pickleRotate').onclick=()=>{if(state?.pickle?.phase!=='deploy'||pSelectedShip===null)return;const s=pLocal.find(x=>x.id===pSelectedShip),v=!s.v,next={...s,v,x:Math.min(s.x,25-(v?1:pLengths[s.id])),y:Math.min(s.y,25-(v?pLengths[s.id]:1))};if(setShip(next))commitFleet();else notice('No room to rotate there',true)};
-async function flushTarget(){if(pShotFlight||!pShotQueued)return;const req=pShotQueued;pShotQueued=null;pShotFlight=true;const result=await action({action:'pickleShot',round:req.round,volley:req.volley,cell:req.cell});if(pKey!==req.key)return;pShotFlight=false;if(!result&&req.seq===pShotSeq){pChoice=state.pickle.selected;drawPickles();$('pickleSelected').textContent=pChoice===null?'':pName(pChoice)+' locked'}if(pShotQueued)flushTarget()}
-function selectTarget(c){const p=state?.pickle;if(!p?.eligible||p.phase!=='aim')return;const h=p.history.find(x=>x[0]===c);if(h&&!h[2]){notice('Already bombarded',true);return}pChoice=c;$('pickleRow').value=Math.floor(c/25);$('pickleCol').value=c%25;$('pickleSelected').textContent=pName(c)+' locked';drawPickles();pShotQueued={key:pKey,seq:++pShotSeq,round:state.round,volley:p.volley,cell:c};flushTarget()}
-$('pickleFire').onclick=()=>selectTarget(+$('pickleRow').value*25+ +$('pickleCol').value);
+// Only explicit row/column selections and the FIRE button submit a shot.
+function resetTarget(){ $('pickleRow').value='';$('pickleCol').value='';pChoice=null; }
+function updateTarget(){
+ const row=$('pickleRow').value,col=$('pickleCol').value,p=state?.pickle;
+ pChoice=row!==''&&col!==''?Number(row)*25+Number(col):null;
+ const h=pChoice===null?null:p?.history.find(x=>x[0]===pChoice);
+ const blocked=!!h&&!h[2];
+ $('pickleFire').disabled=pShotFlight||!p?.eligible||pChoice===null||blocked;
+ $('pickleSelected').textContent=pChoice===null?'Choose coordinates':pName(pChoice)+(blocked?' · already hit':'');
+}
+for(const id of ['pickleRow','pickleCol'])$(id).addEventListener('change',()=>{updateTarget();drawPickles()});
+$('pickleFire').onclick=async()=>{
+ const p=state?.pickle;if(p?.phase!=='frenzy'||!p.eligible||pShotFlight||pChoice===null||$('pickleFire').disabled)return;
+ const key=pKey,round=state.round,cell=pChoice;pShotFlight=true;updateTarget();
+ const res=await action({action:'pickleShot',round,cell});
+ if(pKey!==key)return;pShotFlight=false;
+ if(res){resetTarget();if(state?.round===round)notice(pName(cell)+(res.hits?' · '+res.hits+' hit!':' · Miss'))}
+ updateTarget();drawPickles();
+};
 
 try{const saved=JSON.parse(sessionStorage.getItem('arena-session'));if(saved)enter(saved)}catch{sessionStorage.removeItem('arena-session')}
