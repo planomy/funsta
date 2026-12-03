@@ -1,0 +1,516 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {randomBytes,createHash} from 'node:crypto';
+import {validateQuiz} from './kaboot.mjs';
+const seeds=[
+  {
+    "id": "kids-pop",
+    "quiz": {
+      "title": "The Ultimate Kids' Pop Culture Quiz",
+      "questions": [
+        {
+          "question": "What strange object features in Skibidi Toilet?",
+          "options": [
+            "A microwave",
+            "A toilet",
+            "A washing machine",
+            "A fridge"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Skibidi Toilet features bizarre toilets with human heads."
+        },
+        {
+          "question": "If someone has gained 1,000 aura points, what have they probably done?",
+          "options": [
+            "Lost a game",
+            "Finished their homework",
+            "Done something really cool",
+            "Fallen asleep"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Aura points are imaginary points for looking cool or impressive."
+        },
+        {
+          "question": "What is the name of the famous yellow Pokémon?",
+          "options": [
+            "Pikachu",
+            "Charmander",
+            "Squirtle",
+            "Bulbasaur"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Pikachu is an Electric-type Pokémon."
+        },
+        {
+          "question": "How many colours are on a standard Rubik's Cube?",
+          "options": [
+            "Four",
+            "Eight",
+            "Five",
+            "Six"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "A standard Rubik's Cube has six different colours."
+        },
+        {
+          "question": "What is the name of the currency used in Roblox?",
+          "options": [
+            "Minecoins",
+            "Robux",
+            "V-Bucks",
+            "Goldies"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Robux is the virtual currency used in Roblox."
+        },
+        {
+          "question": "What does KFC stand for?",
+          "options": [
+            "Kentucky Fried Chicken",
+            "King's Favourite Chicken",
+            "Krispy Fresh Chicken",
+            "Kentucky Food Company"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "KFC stands for Kentucky Fried Chicken."
+        },
+        {
+          "question": "In Frozen, what is the name of Elsa's sister?",
+          "options": [
+            "Ariel",
+            "Mirabel",
+            "Anna",
+            "Rapunzel"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Anna is Elsa's younger sister."
+        },
+        {
+          "question": "What is the name of the girl group in KPop Demon Hunters?",
+          "options": [
+            "BLACKPINK",
+            "TWICE",
+            "Demon Queens",
+            "HUNTR/X"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "HUNTR/X is the fictional K-pop girl group that battles demons."
+        },
+        {
+          "question": "Which of these is a famous McDonald's burger?",
+          "options": [
+            "Whopper",
+            "Big Mac",
+            "Zinger",
+            "Bacon Deluxe"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The Big Mac is one of McDonald's most famous burgers."
+        },
+        {
+          "question": "Which Minecraft creature sneaks up on players and explodes?",
+          "options": [
+            "Creeper",
+            "Enderman",
+            "Skeleton",
+            "Villager"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Creepers approach players before exploding."
+        },
+        {
+          "question": "In internet slang, a sigma is usually someone who is portrayed as what?",
+          "options": [
+            "Very clumsy",
+            "Always hungry",
+            "Cool and independent",
+            "Terrified of everything"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Sigma is a meme term often used to describe someone as cool and independent."
+        },
+        {
+          "question": "What colour is Sonic the Hedgehog?",
+          "options": [
+            "Red",
+            "Green",
+            "Purple",
+            "Blue"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Sonic is the famous blue video game hedgehog."
+        },
+        {
+          "question": "What is the name of the money used in Fortnite?",
+          "options": [
+            "Robux",
+            "V-Bucks",
+            "Battle Dollars",
+            "Fortcoins"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Players use V-Bucks to purchase items in Fortnite."
+        },
+        {
+          "question": "What is the name of the snowman in Frozen?",
+          "options": [
+            "Olaf",
+            "Sven",
+            "Kristoff",
+            "Frosty"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Olaf is the cheerful snowman brought to life by Elsa's magic."
+        },
+        {
+          "question": "Which Pokémon evolves into Charizard?",
+          "options": [
+            "Pikachu",
+            "Eevee",
+            "Charmeleon",
+            "Squirtle"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Charmander evolves into Charmeleon, which evolves into Charizard."
+        },
+        {
+          "question": "Which country does Bluey come from?",
+          "options": [
+            "England",
+            "Canada",
+            "New Zealand",
+            "Australia"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Bluey is an Australian television series set in Brisbane."
+        },
+        {
+          "question": "What does it mean if someone has rizz?",
+          "options": [
+            "They are really fast",
+            "They have charm and charisma",
+            "They are extremely rich",
+            "They are good at maths"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Rizz is internet slang derived from the word charisma."
+        },
+        {
+          "question": "What is the name of the rival boy band in KPop Demon Hunters?",
+          "options": [
+            "Saja Boys",
+            "Demon Dudes",
+            "Golden Boys",
+            "Seoul Stars"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "The Saja Boys are the supernatural rival boy band."
+        },
+        {
+          "question": "In Among Us, which player secretly tries to eliminate the crewmates?",
+          "options": [
+            "The Captain",
+            "The Engineer",
+            "The Impostor",
+            "The Detective"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The Impostor secretly sabotages the crew and eliminates crewmates."
+        },
+        {
+          "question": "How many small squares can you see on one face of a standard Rubik's Cube?",
+          "options": [
+            "Six",
+            "Twelve",
+            "Eight",
+            "Nine"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "A standard Rubik's Cube has three rows of three squares on each face."
+        }
+      ]
+    }
+  },
+  {
+    "id": "music-80s",
+    "quiz": {
+      "title": "Back to the 80s: Music Challenge",
+      "questions": [
+        {
+          "question": "Which band released the album Brothers in Arms in 1985?",
+          "options": [
+            "Fleetwood Mac",
+            "Dire Straits",
+            "Simple Minds",
+            "The Police"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Brothers in Arms was the fifth studio album by Dire Straits."
+        },
+        {
+          "question": "Who originally recorded the 1985 hit Take On Me?",
+          "options": [
+            "Duran Duran",
+            "Tears for Fears",
+            "Spandau Ballet",
+            "a-ha"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Norwegian band a-ha achieved international success with Take On Me and its groundbreaking animated music video."
+        },
+        {
+          "question": "Which Australian band released the album Kick in 1987?",
+          "options": [
+            "INXS",
+            "Midnight Oil",
+            "Cold Chisel",
+            "Icehouse"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Kick became an international success for INXS, featuring hits such as Need You Tonight and Never Tear Us Apart."
+        },
+        {
+          "question": "Which singer performed the theme song for the 1986 film Top Gun titled Take My Breath Away as the lead vocalist of Berlin?",
+          "options": [
+            "Belinda Carlisle",
+            "Pat Benatar",
+            "Terri Nunn",
+            "Kim Wilde"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "Terri Nunn was the lead vocalist of Berlin, whose recording won the Academy Award for Best Original Song."
+        },
+        {
+          "question": "Which 1980s band featured Boy George as its lead singer?",
+          "options": [
+            "Culture Club",
+            "The Human League",
+            "Pet Shop Boys",
+            "Soft Cell"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Boy George fronted Culture Club, whose hits included Karma Chameleon."
+        },
+        {
+          "question": "Which Michael Jackson album was released in 1987?",
+          "options": [
+            "Thriller",
+            "Dangerous",
+            "Off the Wall",
+            "Bad"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Bad was released in 1987 and produced five US Billboard Hot 100 number-one singles."
+        },
+        {
+          "question": "Which band recorded the 1985 hit Everybody Wants to Rule the World?",
+          "options": [
+            "Simple Minds",
+            "Tears for Fears",
+            "Depeche Mode",
+            "New Order"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Tears for Fears released the song on their album Songs from the Big Chair."
+        },
+        {
+          "question": "Which Australian singer released You're the Voice in 1986?",
+          "options": [
+            "Jimmy Barnes",
+            "Daryl Braithwaite",
+            "John Farnham",
+            "Rick Springfield"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "You're the Voice appeared on John Farnham's hugely successful album Whispering Jack."
+        },
+        {
+          "question": "Which musician portrayed the character known as The Kid in the 1984 film Purple Rain?",
+          "options": [
+            "Michael Jackson",
+            "Lionel Richie",
+            "Stevie Wonder",
+            "Prince"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Prince starred in Purple Rain and performed the music for its celebrated soundtrack."
+        },
+        {
+          "question": "Which band released Sweet Dreams (Are Made of This) in 1983?",
+          "options": [
+            "Eurythmics",
+            "Blondie",
+            "The Pretenders",
+            "Bananarama"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Eurythmics consisted of Annie Lennox and Dave Stewart."
+        },
+        {
+          "question": "Which two cities hosted the main Live Aid concerts in July 1985?",
+          "options": [
+            "London and New York",
+            "Paris and Los Angeles",
+            "London and Philadelphia",
+            "Manchester and Chicago"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "The main Live Aid concerts took place at Wembley Stadium in London and JFK Stadium in Philadelphia."
+        },
+        {
+          "question": "Which singer released the album Like a Prayer in 1989?",
+          "options": [
+            "Cyndi Lauper",
+            "Madonna",
+            "Whitney Houston",
+            "Janet Jackson"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Like a Prayer was Madonna's fourth studio album."
+        },
+        {
+          "question": "Which Australian band's 1987 album Diesel and Dust featured Beds Are Burning?",
+          "options": [
+            "Men at Work",
+            "Icehouse",
+            "Australian Crawl",
+            "Midnight Oil"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Midnight Oil used Beds Are Burning to draw attention to Indigenous Australian land rights."
+        },
+        {
+          "question": "Which band recorded The Final Countdown, released in 1986?",
+          "options": [
+            "Europe",
+            "Bon Jovi",
+            "Def Leppard",
+            "Survivor"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Swedish rock band Europe achieved worldwide success with The Final Countdown."
+        },
+        {
+          "question": "Who was the lead singer of The Police when they released Every Breath You Take?",
+          "options": [
+            "Phil Collins",
+            "Peter Gabriel",
+            "Sting",
+            "Bono"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "Sting wrote and sang Every Breath You Take, which appeared on the band's 1983 album Synchronicity."
+        },
+        {
+          "question": "Which artist released the 1987 hit Never Gonna Give You Up?",
+          "options": [
+            "George Michael",
+            "Rick Astley",
+            "Paul Young",
+            "Nik Kershaw"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Never Gonna Give You Up was Rick Astley's debut single and later became an internet phenomenon."
+        },
+        {
+          "question": "Which Australian band released Down Under in 1981?",
+          "options": [
+            "Men at Work",
+            "Hoodoo Gurus",
+            "Mental As Anything",
+            "Australian Crawl"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Down Under was an international hit for Men at Work, fronted by Colin Hay."
+        },
+        {
+          "question": "Which musician sang the 1984 hit Dancing in the Dark?",
+          "options": [
+            "Billy Joel",
+            "Bryan Adams",
+            "John Mellencamp",
+            "Bruce Springsteen"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Dancing in the Dark was the first single released from Bruce Springsteen's album Born in the U.S.A."
+        },
+        {
+          "question": "Which band's 1987 album The Joshua Tree featured With or Without You?",
+          "options": [
+            "R.E.M.",
+            "The Cure",
+            "U2",
+            "Simple Minds"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "The Joshua Tree established U2 as one of the world's biggest rock bands."
+        },
+        {
+          "question": "What was the first music video broadcast on MTV when the channel launched in 1981?",
+          "options": [
+            "Money for Nothing",
+            "Video Killed the Radio Star",
+            "Girls Just Want to Have Fun",
+            "Don't You Want Me"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "Video Killed the Radio Star by The Buggles was the first music video played on MTV on 1 August 1981."
+        }
+      ]
+    }
+  }
+];
+for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
+const volume=process.env.KABOOT_LIBRARY_DIR||process.env.RAILWAY_VOLUME_MOUNT_PATH;
+const dir=volume?path.join(volume,'kaboot-library'):null;
+function file(key){if(!/^[a-f0-9]{48}$/.test(key||''))throw Error('Invalid library key');return path.join(dir,createHash('sha256').update(key).digest('hex')+'.json')}
+function read(key){if(!dir)throw Error('Online saving needs persistent storage on the server');try{return JSON.parse(fs.readFileSync(file(key),'utf8'))}catch(e){if(e.code==='ENOENT')throw Error('Library not found. Check your key.');throw e}}
+function write(key,entries){fs.mkdirSync(dir,{recursive:true,mode:0o700});const f=file(key),tmp=f+'.'+randomBytes(8).toString('hex');try{fs.writeFileSync(tmp,JSON.stringify(entries),{mode:0o600,flag:'wx'});fs.renameSync(tmp,f)}finally{try{fs.unlinkSync(tmp)}catch{}}}
+const info=(entry,starter)=>({id:entry.id,title:entry.quiz.title,count:entry.quiz.questions.length,starter});
+export function libraryAction(b){
+ const key=String(b.libraryKey||'').trim().toLowerCase();
+ if(b.action==='kabootLibraryList'){const own=key?read(key):[];return {ok:true,storage:!!dir,quizzes:[...own.map(q=>info(q,false)),...seeds.map(q=>info(q,true))]}}
+ if(b.action==='kabootLibraryOpen'){const entry=seeds.find(q=>q.id===b.id)||(key?read(key).find(q=>q.id===b.id):null);if(!entry)throw Error('Quiz not found');return {ok:true,quiz:entry.quiz}}
+ if(b.action==='kabootLibrarySave'){if(!dir)throw Error('Online saving is not configured. Download a backup instead.');const quiz=validateQuiz(b.quiz),newKey=key||randomBytes(24).toString('hex'),own=key?read(key):[];const same=own.find(q=>JSON.stringify(q.quiz)===JSON.stringify(quiz));if(!same){if(own.length>=100)throw Error('Library is full (100 quizzes)');own.unshift({id:randomBytes(12).toString('hex'),quiz});write(newKey,own)}return {ok:true,libraryKey:newKey}}
+ throw Error('Unknown library action')
+}

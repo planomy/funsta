@@ -1,3 +1,4 @@
+import {libraryAction} from './quiz-library.mjs';
 import {validateQuiz,newKaboot,answerKaboot,revealKaboot,advanceKaboot,nextKaboot,removeKaboot,kabootView} from './kaboot.mjs';
 import {newPixel,savePixel,castPixelVote,finishPixel,advancePixel,removePixel,pixelView} from './pixel.mjs';
 import {newBattle,battleView,fleetStats,advanceBattle,moveFleet,fireShot,removeFleet,stopBattle} from './pickle.mjs';
@@ -59,6 +60,7 @@ if(b.action==='removePlayer'){
  for(const c of [...r.clients])if(c.auth.player?.id===p.id){r.clients.delete(c);if(!c.res.destroyed)c.res.end('event: removed\ndata: {}\n\n')}
  send(r);return{ok:true};
 }
+if(['kabootLibraryList','kabootLibraryOpen','kabootLibrarySave'].includes(b.action)){if(!a.host)throw Error('Host only');return libraryAction(b)}
 if(b.action==='kabootValidate'){if(!a.host)throw Error('Teacher only');return {ok:true,quiz:validateQuiz(b.quiz)}}
 if(b.action==='start'){if(!a.host)throw Error('Teacher only');if(r.phase==='playing')throw Error('Finish this round first');if(!['hunt','forge','sketch','pickle','pixel','kaboot'].includes(b.game))throw Error('Choose a game');if(b.game==='hunt'&&!Object.hasOwn(hunts,b.theme)||b.game==='forge'&&!Object.hasOwn(forges,b.theme)||b.game==='sketch'&&!Object.hasOwn(sketchTopics,b.theme))throw Error('Choose a topic');
 if(b.game==='kaboot'){
