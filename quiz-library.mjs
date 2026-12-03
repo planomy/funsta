@@ -2479,6 +2479,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "all-ages-classic-games",
+    "quiz": {
+      "title": "Game On! Classic Board & Card Games (All Ages)",
+      "questions": [
+        {
+          "question": "In standard Monopoly, how much money do you collect when you pass GO?",
+          "options": [
+            "$100",
+            "$200",
+            "$250",
+            "$500"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Players collect $200 when they pass or land on GO in classic Monopoly."
+        },
+        {
+          "question": "What are the hippos trying to gobble up in Hungry Hungry Hippos?",
+          "options": [
+            "Plastic fish",
+            "Coloured cubes",
+            "Small balls",
+            "Toy bananas"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Players operate their hippos to collect as many balls as possible."
+        },
+        {
+          "question": "In standard UNO, what should you call out when you play your second-last card?",
+          "options": [
+            "UNO",
+            "SNAP",
+            "LAST",
+            "BINGO"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Players must call UNO when they are down to one card."
+        },
+        {
+          "question": "How many counters in a straight line do you need to win a standard game of Connect 4?",
+          "options": [
+            "Three",
+            "Five",
+            "Six",
+            "Four"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Four matching counters horizontally, vertically or diagonally win the game."
+        },
+        {
+          "question": "How many dice are rolled in Yahtzee?",
+          "options": [
+            "Four",
+            "Five",
+            "Six",
+            "Three"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Yahtzee uses five dice to create different scoring combinations."
+        },
+        {
+          "question": "How many letter tiles does a player normally start with in English-language Scrabble?",
+          "options": [
+            "Seven",
+            "Five",
+            "Eight",
+            "Ten"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Players start with seven tiles and normally replenish their racks to seven."
+        },
+        {
+          "question": "In Jenga, what are players trying to avoid?",
+          "options": [
+            "Running out of blocks",
+            "Building an uneven staircase",
+            "Using the tallest block",
+            "Making the tower collapse"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Players remove and restack wooden blocks without toppling the tower."
+        },
+        {
+          "question": "Which game involves placing your hands and feet on coloured circles?",
+          "options": [
+            "Simon",
+            "Operation",
+            "Twister",
+            "Bop It"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Twister challenges players to place their limbs on the indicated coloured circles."
+        },
+        {
+          "question": "In Battleship, what do players try to locate and sink?",
+          "options": [
+            "Their opponent's ships",
+            "Submerged treasure chests",
+            "Floating mines",
+            "Enemy aircraft"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Players call grid coordinates to locate and sink their opponent's fleet."
+        },
+        {
+          "question": "In classic Guess Who?, what kind of questions do players ask to identify the mystery character?",
+          "options": [
+            "Multiple-choice questions",
+            "Yes-or-no questions",
+            "Maths questions",
+            "Spelling questions"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Yes-or-no questions help players eliminate characters who do not match."
+        },
+        {
+          "question": "Which game involves removing small objects from a patient without touching the metal edges?",
+          "options": [
+            "Mouse Trap",
+            "KerPlunk",
+            "Perfection",
+            "Operation"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Touching the metal edges in Operation triggers the buzzer."
+        },
+        {
+          "question": "In Snakes and Ladders, what normally happens when you land on the head of a snake?",
+          "options": [
+            "You miss a turn",
+            "You roll again",
+            "You slide down",
+            "You climb up"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Snakes send players down the board, while ladders take them upwards."
+        },
+        {
+          "question": "In chess, what is it called when a king is under attack and has no legal escape?",
+          "options": [
+            "Checkmate",
+            "Stalemate",
+            "Castling",
+            "Promotion"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Checkmate ends the game when the threatened king cannot be saved by any legal move."
+        },
+        {
+          "question": "In Cluedo, what three things are players trying to identify?",
+          "options": [
+            "The victim, detective and time",
+            "The suspect, weapon and room",
+            "The suspect, motive and time",
+            "The weapon, detective and escape route"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Classic Cluedo asks players to identify the culprit, weapon and room."
+        },
+        {
+          "question": "Which party game involves drawing pictures while teammates try to guess a word or phrase?",
+          "options": [
+            "Charades",
+            "Taboo",
+            "Scattergories",
+            "Pictionary"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Pictionary uses drawings as clues for teammates."
+        },
+        {
+          "question": "In standard UNO, what does a Reverse card do?",
+          "options": [
+            "Makes everyone swap hands",
+            "Changes the chosen colour",
+            "Reverses the direction of play",
+            "Makes the next player draw four"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "A Reverse card changes the direction of play."
+        },
+        {
+          "question": "CHALLENGE: In standard English-language Scrabble, how many points is a Q tile worth before bonuses?",
+          "options": [
+            "10",
+            "8",
+            "5",
+            "4"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "Q and Z are each worth 10 points in standard English-language Scrabble."
+        },
+        {
+          "question": "CHALLENGE: What is the normal score for a Yahtzee when five matching dice are entered in the Yahtzee category?",
+          "options": [
+            "25",
+            "50",
+            "75",
+            "100"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "The Yahtzee category scores 50 points for five dice showing the same number."
+        },
+        {
+          "question": "CHALLENGE: In classic Monopoly, what normally happens if a player lands on an unowned property and declines to buy it?",
+          "options": [
+            "It remains unavailable until the next round",
+            "The next player receives it for free",
+            "It is removed from the game",
+            "The banker auctions it"
+          ],
+          "correct": 3,
+          "seconds": 25,
+          "explanation": "Under the official classic rules, the banker auctions an unowned property when the player declines to purchase it."
+        },
+        {
+          "question": "CHALLENGE: How many columns are there on a standard classic Connect 4 grid?",
+          "options": [
+            "Five",
+            "Six",
+            "Seven",
+            "Eight"
+          ],
+          "correct": 2,
+          "seconds": 25,
+          "explanation": "A classic Connect 4 grid has seven columns and six rows."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
