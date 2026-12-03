@@ -71,3 +71,75 @@
 .game-preview{width:100%;padding:0}.game-preview canvas{width:100%;height:auto;display:block;border-radius:12px}.play-panel:has(.game-preview:not([hidden])){padding:10px}.play-panel:has(.game-preview:not([hidden])) .notice:empty{display:none}
 
 .room{position:relative}.copy-toast{position:absolute;top:calc(100% + 8px);left:0;z-index:100;background:#203e38;color:#b7f5de;border:1px solid #4e9b85;border-radius:8px;padding:9px 13px;white-space:nowrap;font-size:13px;font-weight:750;box-shadow:0 5px 18px #0005;pointer-events:none;animation:copyToastIn .15s ease-out}.copy-toast.failed{background:#422b38;border-color:#9e5365;color:#ffc5cd}@keyframes copyToastIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.copy-toast{animation:none}}
+
+/* Phone portrait only. Desktop and landscape tablet rules above are unchanged. */
+@media (max-width:600px) and (orientation:portrait){
+ body{min-width:0;-webkit-text-size-adjust:100%}
+ header{height:52px;padding-inline:12px}
+ .brand-logo{height:40px;max-width:48vw}
+ main{padding:8px 8px max(12px,env(safe-area-inset-bottom))}
+ .entrance{margin:12px auto;gap:12px}
+ .hero h1{font-size:clamp(34px,9vw,50px);letter-spacing:-1.8px;margin:5px 0 10px}
+ .entry-card{padding:16px;border-radius:14px}.entry-card h2{font-size:20px;margin-bottom:12px}
+ #joinForm{gap:10px}.or{margin:12px 0}.entry-card input{font-size:16px}
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 10px;margin-bottom:9px;align-items:center}
+ .room{grid-column:1;grid-row:1;max-width:none;gap:3px 6px;align-items:center}
+ .room small{font-size:9px;letter-spacing:.7px}.room strong{font-size:20px}
+ .room #copy{display:inline-flex;align-items:center;justify-content:center;min-height:32px;min-width:40px}
+ #roundTitle{grid-column:1/-1;grid-row:2;min-width:0}
+ #roundTitle .eyebrow{display:none}.topbar h2{font-size:15px;line-height:1.25;overflow-wrap:anywhere;margin:0}
+ .clock{grid-column:2;grid-row:1}.clock strong{font-size:26px}.clock small{font-size:9px}
+ #leave{grid-column:3;grid-row:1;min-height:34px;padding:6px 8px}
+ .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px;gap:8px;margin-bottom:8px}
+ .game-tabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}
+ .game-tabs button{flex:1 1 30%;font-size:10px;min-height:40px;padding:6px 4px}
+ .controls label{min-width:0}.controls select,.controls input{font-size:16px;width:100%;padding:8px;min-height:40px}
+ #pixelPromptLabel{grid-column:1/-1}#pixelPrompt{width:100%}
+ #start,#end,#finishSketch{min-height:42px;padding:9px 6px;font-size:12px}
+ .start-error{grid-column:1/-1}
+ .layout,.pickle-active .layout{grid-template-columns:minmax(0,1fr);gap:9px}
+ .panel{padding:8px;border-radius:12px;min-width:0}
+ .section-head{margin-bottom:7px}.section-head h2{font-size:15px;min-width:0;overflow-wrap:anywhere}
+ .pill{font-size:10px;padding:4px 7px}.notice:empty{display:none}.notice{min-height:0;margin-top:6px}
+ .side,.pickle-active .side{grid-template-columns:minmax(0,1fr);gap:8px}
+ .players{gap:4px}.player{min-height:36px}.remove-player{min-width:32px;min-height:32px}
+ .lobby{padding:26px 5px}.lobby h2{font-size:22px}
+ .board{width:100%;max-width:none;gap:1px}.cell{font-size:clamp(11px,3.4vw,17px);border-radius:3px}
+ .words{gap:4px;margin-top:9px}.word-chip{padding:4px 6px;font-size:11px}
+ .hint{font-size:11px;margin-top:7px}
+ .letters{gap:3px;margin:10px 0}.letter{min-width:0;flex:0 0 calc((100% - 30px)/11);font-size:clamp(14px,4vw,22px);border-radius:4px}
+ #wordForm,#guessForm{gap:5px}#wordForm input,#guessForm input{padding:9px 8px;font-size:16px}
+ #wordForm button,#guessForm button{padding-inline:10px;font-size:12px}
+ #sketchCanvas{width:100%;border-radius:7px}
+ .keyboard-open #sketchCanvas{width:min(100%,calc(var(--sketch-fit-height,180px) * 10 / 7))}
+ .ink-tools{gap:5px;margin-bottom:6px}.ink-palette{flex:1 1 100%;justify-content:space-between;gap:4px}.swatch{width:32px;height:32px}
+ .ink-tools select,.ink-tools button,.sketch-actions button{min-height:36px}
+ .pickle-battle-layout{grid-template-columns:minmax(0,1fr);gap:6px}
+ .pickle-battle-layout .pickle-board-wrap{max-width:100%;width:100%}
+ .pickle-console{grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:6px;border-radius:8px}
+ .pickle-local-clock{grid-column:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px}
+ .pickle-local-clock>span{font-size:9px}.pickle-local-clock strong{font-size:24px}.pickle-time-track{grid-column:1/-1}
+ .pickle-info{font-size:11px;grid-column:1/-1}.pickle-console #pickleActions{grid-column:1/-1;justify-content:flex-start}
+ .pickle-console .pickle-target{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(76px,1fr);gap:6px;align-items:end}
+ .pickle-console .pickle-selects{gap:5px}.pickle-selects select{min-height:40px;padding:5px;font-size:16px}
+ .pickle-console #pickleFire{min-height:40px;font-size:14px;padding:5px}
+ .pickle-console #pickleSelected{grid-column:1/-1;min-height:0}.pickle-console #pickleSelected:empty,.pickle-console .pickle-feedback:empty{display:none}
+ .pickle-console .pickle-feedback{grid-column:1/-1;min-height:0;font-size:12px}
+ #pickleRotate{min-height:36px}
+ .pixel-draw{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-width:none}
+ #pixelCanvas{width:100%;max-width:100%;border-radius:4px}
+ .pixel-tools{grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+ .pixel-palette{grid-column:1/-1;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+ .pixel-swatch{border-width:1px;border-radius:4px}
+ .pixel-tool-grid{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pixel-tools button:not(.pixel-swatch){min-height:34px;font-size:11px;padding:5px 2px}
+ #pixelSubmit,#pixelClear{min-height:40px}.pixel-tools #pixelSaveStatus{grid-column:1/-1}
+ #pixelSaveStatus:empty{display:none}
+ .pixel-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pixel-card{padding:5px;gap:4px;border-radius:7px}.pixel-card-label{font-size:10px}
+ .pixel-vote-bar{gap:6px;margin-bottom:7px;font-size:12px}.pixel-vote-bar button{font-size:11px;padding:9px 8px;min-height:40px}
+ .pixel-wait{padding:24px 8px}
+ .celebration{padding:8px}.celebration-card{padding:14px 8px}.podium{gap:4px;min-height:180px}
+ .podium-score{font-size:12px}.podium-name{font-size:12px}.podium-medal{font-size:30px}
+ .place-1 .podium-step{height:100px}.place-2 .podium-step{height:75px}.place-3 .podium-step{height:55px}
+}
