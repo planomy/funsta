@@ -464,13 +464,7 @@ $('pixelConfirm').onclick=async()=>{if(!state?.pixel?.participant||state.pixel.v
 
 
 // KABOOT! AI-agnostic quiz builder and live play.
-const kabootDemoQuiz={title:'Family warm-up',questions:[
- {question:'Which planet has the shortest year?',options:['Mars','Mercury','Venus','Jupiter'],correct:1,seconds:20,explanation:'Mercury is closest to the Sun.'},
- {question:'What is 7 × 8?',options:['54','48','56','64'],correct:2,seconds:15,explanation:'Seven groups of eight make 56.'},
- {question:'Which of these Australian animals is a monotreme?',options:['Platypus','Wombat','Koala','Kangaroo'],correct:0,seconds:20,explanation:'A platypus is an egg-laying mammal.'},
- {question:'Which word is an adjective?',options:['Quickly','Swim','Happiness','Brilliant'],correct:3,seconds:20,explanation:'Brilliant describes a noun.'},
- {question:'How many sides does a hexagon have?',options:['5','6','7','8'],correct:1,seconds:15,explanation:'A hexagon has six sides.'}
-]};
+
 const kabootAiPrompt='Create a Kaboot multiple-choice quiz for Funsta.\nTopic or source material: [insert topic or paste lesson material]\nAge/year level: [insert]\nNumber of questions: [insert 1–40]\nDifficulty: [insert]\nReturn ONLY valid JSON, with no markdown or commentary. Use exactly this format:\n'+JSON.stringify({title:'Quiz title',questions:[{question:'Question text',options:['First option','Second option','Third option','Fourth option'],correct:0,seconds:20,explanation:'One short explanation of the correct answer.'}]},null,2)+'\nRules: Each question must have exactly four distinct plausible options and exactly one unambiguously correct answer. correct is a ZERO-BASED integer (0 for first, 1 for second, 2 for third, 3 for fourth). Vary correct-answer positions. seconds must be an integer from 5 to 120; allow enough thinking time. Use Australian English and age-appropriate wording. Title max 100 characters, question max 300, each option max 160, explanation max 400. When given lesson material, use only facts supported by that material. Check every answer and calculation. No ambiguous wording.';
 let kabootValidated=null,kabootPreviewIndex=0,kabootImportGeneration=0,kabootKey='',kabootPhase='',kabootFlight=false;
 const kabootShapes=['▲','◆','●','■'];
@@ -507,7 +501,7 @@ $('kabootAiForm').onsubmit=async e=>{
 };
 $('kabootLoad').onclick=()=>$('kabootFile').click();
 $('kabootFile').onchange=async()=>{const f=$('kabootFile').files[0];if(!f)return;try{if(f.size>100000)throw Error('Quiz file is too large');$('kabootJson').value=await f.text();invalidateKaboot();await previewKaboot()}catch(e){kabootStatus(e.message,true)}finally{$('kabootFile').value=''}};
-$('kabootDemo').onclick=()=>{$('kabootJson').value=JSON.stringify(kabootDemoQuiz,null,2);invalidateKaboot();previewKaboot()};
+
 
 async function previewKaboot(){
  clearTimeout(kabootAutoLoadTimer);kabootAutoLoadTimer=null;
