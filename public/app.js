@@ -1,4 +1,17 @@
-import {moveBarn,cardinal as barnCardinal} from './barn-motion.mjs?v=32';
+// Shared movement source embedded to keep entrance independent of extra HTTP requests.
+const {moveBarn,cardinal:barnCardinal}=(()=>{
+const W=1200,H=800,R=18,SPEED=170;
+const obstacles=[[240,180,95,65],[865,180,95,65],[240,555,95,65],[865,555,95,65],[520,330,160,140],[510,100,180,48],[510,652,180,48]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clear=(x,y,r=R)=>x>=r&&x<=W-r&&y>=r&&y<=H-r&&!obstacles.some(([a,b,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,b,b+h))<r);
+function cardinal(x,y){if(Math.max(Math.abs(x),Math.abs(y))<.12)return [0,0];return Math.abs(x)>=Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)]}
+function freeDistance(p,dx,dy,n){if(!n)return 0;if(clear(p.x+dx*n,p.y+dy*n))return n;let lo=0,hi=n;for(let i=0;i<9;i++){const m=(lo+hi)/2;if(clear(p.x+dx*m,p.y+dy*m))lo=m;else hi=m}return lo}
+function moveBarn(p,dx,dy,dt){let budget=SPEED*Math.max(0,Math.min(.15,dt));const ox=p.x,oy=p.y;const [x,y]=cardinal(dx,dy);if(!x&&!y){p.vx=p.vy=0;return false}let vx=p.vx||0,vy=p.vy||0;while(budget>.0001){const n=Math.min(2,budget);let d=freeDistance(p,x,y,n);if(d>=n-.025){p.x+=x*d;p.y+=y*d;vx=x;vy=y;}else if(vx*x+vy*y===0&&(vx||vy)&&freeDistance(p,vx,vy,n)>=n-.025){ // permit a buffered turn only near a reachable corner
+ const probe={x:p.x,y:p.y};let found=false;for(let k=2;k<=18;k+=2){if(!clear(probe.x+vx*2,probe.y+vy*2))break;probe.x+=vx*2;probe.y+=vy*2;if(freeDistance(probe,x,y,2)>=1.975){found=true;break}}if(found){const step=freeDistance(p,vx,vy,n);p.x+=vx*step;p.y+=vy*step;}else{p.x+=x*d;p.y+=y*d;vx=x;vy=y;}
+ }else{p.x+=x*d;p.y+=y*d;vx=x;vy=y;}budget-=n;}p.vx=vx;p.vy=vy;if(vx||vy)p.angle=Math.atan2(vy,vx);return Math.hypot(p.x-ox,p.y-oy)>.001}
+
+return {moveBarn,cardinal};
+})();
 const $=id=>document.getElementById(id);let session=null,state=null,stream=null,game='hunt',renderedRound=-1,drag=null,tap=null,offset=0,noticeTimer;const topics={hunt:['Wildlife','Space','Ocean'],forge:['AUSTRALIANA','CELEBRATION','PLAYGROUND'],sketch:['Everyday','Animals','Adventure'],pickle:['Last Pickle Standing'],pixel:['Custom challenge'],kaboot:['Imported quiz'],barn:['Barnyard Bandits']};const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 async function api(endpoint,body){const r=await fetch('/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
 async function action(body){try{return await api('action',{...session,...body})}catch(e){notice(e.message,true);return null}}
