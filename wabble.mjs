@@ -74,7 +74,7 @@ export function playWabble(g,id,rev,tiles,now=Date.now()){
 }
 export function wabbleView(g,id,finished,names){
  if(!g)return null;const p=g.players.get(id),base={starter:g.puzzle.starter,rack:g.puzzle.rack,seed:g.puzzle.board,premiums:PREMIUM,values:VALUES,participant:!!p,board:p?.board||g.puzzle.board,used:p?.used||[],score:p?.score||0,rev:p?.rev||0,words:p?.words||[],last:p?.moves.at(-1)||null};
- if(finished){let previous=null,rank=0;const ranked=[...g.players].filter(([key])=>names.has(key)).sort((a,b)=>b[1].score-a[1].score);
- base.gallery=ranked.slice(0,3).map(([key,v],i)=>{if(previous!==v.score)rank=i+1;previous=v.score;return {id:key,name:names.get(key),rank,score:v.score,board:v.board,words:v.words,used:v.used.length}})}
+ if(finished){let previous=null,rank=0;const ranked=[...g.players].filter(([key,v])=>names.has(key)&&v.score>0).sort((a,b)=>b[1].score-a[1].score);
+ base.gallery=ranked.slice(0,3).map(([key,v],i)=>{if(previous!==v.score)rank++;previous=v.score;return {id:key,name:names.get(key),rank,score:v.score,board:v.board,words:v.words,used:v.used.length}})}
  return base;
 }
