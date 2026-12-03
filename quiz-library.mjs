@@ -746,6 +746,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "adult-drinks-trivia",
+    "quiz": {
+      "title": "What's in Your Glass? Drinks Trivia",
+      "questions": [
+        {
+          "question": "Which spirit is traditionally used in a margarita?",
+          "options": [
+            "Vodka",
+            "Tequila",
+            "Gin",
+            "Rum"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "A classic margarita combines tequila, lime juice and orange liqueur."
+        },
+        {
+          "question": "Which country is Guinness originally from?",
+          "options": [
+            "Scotland",
+            "Germany",
+            "Ireland",
+            "Belgium"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Guinness originated in Dublin, Ireland."
+        },
+        {
+          "question": "Which fruit gives a classic Bloody Mary its main juice ingredient?",
+          "options": [
+            "Tomato",
+            "Orange",
+            "Pineapple",
+            "Apple"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "A Bloody Mary traditionally combines tomato juice, vodka and seasonings."
+        },
+        {
+          "question": "Which Australian beer brand features a prominent XXXX on its label?",
+          "options": [
+            "Victoria Bitter",
+            "Tooheys",
+            "Carlton Draught",
+            "XXXX"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "XXXX is a Queensland beer brand associated with Brisbane's Castlemaine Perkins brewery."
+        },
+        {
+          "question": "What colour is a traditional Aperol Spritz?",
+          "options": [
+            "Purple",
+            "Bright orange",
+            "Dark green",
+            "Blue"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Aperol gives the spritz its distinctive orange colour."
+        },
+        {
+          "question": "Which country is the home of the Champagne wine region?",
+          "options": [
+            "France",
+            "Italy",
+            "Spain",
+            "Portugal"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Champagne takes its name from the wine region in northeastern France."
+        },
+        {
+          "question": "Which soft drink is traditionally mixed with rum in a Cuba Libre?",
+          "options": [
+            "Ginger ale",
+            "Lemonade",
+            "Tonic water",
+            "Cola"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "A Cuba Libre combines rum, cola and lime."
+        },
+        {
+          "question": "Which of these is an Australian wine-producing region in South Australia?",
+          "options": [
+            "Hunter Valley",
+            "Margaret River",
+            "Barossa Valley",
+            "Yarra Valley"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "The Barossa Valley is particularly well known for its Shiraz."
+        },
+        {
+          "question": "What is the main alcoholic ingredient in a classic mojito?",
+          "options": [
+            "White rum",
+            "Vodka",
+            "Bourbon",
+            "Brandy"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "A traditional mojito uses white rum, lime, mint, sugar and soda water."
+        },
+        {
+          "question": "Which brand is especially famous for its Irish cream liqueur?",
+          "options": [
+            "Kahlúa",
+            "Baileys",
+            "Cointreau",
+            "Campari"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Baileys Original Irish Cream combines Irish whiskey and cream."
+        },
+        {
+          "question": "Which spirit is the traditional base of a gin and tonic?",
+          "options": [
+            "Whisky",
+            "Tequila",
+            "Vodka",
+            "Gin"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "A gin and tonic combines gin with tonic water."
+        },
+        {
+          "question": "Which country is the beer brand Corona originally from?",
+          "options": [
+            "Brazil",
+            "Spain",
+            "Mexico",
+            "Italy"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Corona beer originated in Mexico."
+        },
+        {
+          "question": "What gives an espresso martini its distinctive coffee flavour?",
+          "options": [
+            "Espresso",
+            "Hot chocolate",
+            "Black tea",
+            "Caramel syrup"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "An espresso martini traditionally contains espresso, vodka and coffee liqueur."
+        },
+        {
+          "question": "What is Bundaberg Rum named after?",
+          "options": [
+            "A famous pirate",
+            "A Queensland city",
+            "A tropical island",
+            "A type of sugar cane"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "Bundaberg Rum is named after Bundaberg, Queensland."
+        },
+        {
+          "question": "Which of these is a white wine grape variety?",
+          "options": [
+            "Shiraz",
+            "Merlot",
+            "Cabernet Sauvignon",
+            "Chardonnay"
+          ],
+          "correct": 3,
+          "seconds": 20,
+          "explanation": "Chardonnay is a white wine grape variety used in still and sparkling wines."
+        },
+        {
+          "question": "Which popular cocktail traditionally contains pineapple juice and coconut cream?",
+          "options": [
+            "Cosmopolitan",
+            "Negroni",
+            "Piña Colada",
+            "Whiskey Sour"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "A Piña Colada is traditionally made with rum, pineapple juice and coconut cream."
+        },
+        {
+          "question": "HARD: Which three alcoholic ingredients make up a classic Negroni?",
+          "options": [
+            "Gin, Campari and sweet vermouth",
+            "Gin, Aperol and dry vermouth",
+            "Vodka, Campari and sweet vermouth",
+            "Rum, Campari and dry vermouth"
+          ],
+          "correct": 0,
+          "seconds": 25,
+          "explanation": "The classic Negroni combines gin, Campari and sweet vermouth, traditionally in equal parts."
+        },
+        {
+          "question": "HARD: Under US regulations, bourbon must be made from a grain mixture containing at least 51% of which grain?",
+          "options": [
+            "Barley",
+            "Corn",
+            "Rye",
+            "Wheat"
+          ],
+          "correct": 1,
+          "seconds": 25,
+          "explanation": "US bourbon standards require a mash containing at least 51% corn."
+        },
+        {
+          "question": "HARD: Which grape variety is the principal grape in the red wines of France's northern Rhône appellation Côte-Rôtie?",
+          "options": [
+            "Grenache",
+            "Pinot Noir",
+            "Cabernet Franc",
+            "Syrah"
+          ],
+          "correct": 3,
+          "seconds": 30,
+          "explanation": "Syrah, known as Shiraz in Australia, is the principal grape in Côte-Rôtie."
+        },
+        {
+          "question": "HARD: Which liqueur traditionally gives a classic Aviation cocktail its pale violet colour?",
+          "options": [
+            "Maraschino",
+            "Triple sec",
+            "Crème de violette",
+            "Crème de menthe"
+          ],
+          "correct": 2,
+          "seconds": 30,
+          "explanation": "Crème de violette gives the classic Aviation its distinctive violet tint."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
