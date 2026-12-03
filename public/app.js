@@ -9,14 +9,14 @@ function showCopyToast(message,failed=false){const toast=$('copyToast');clearTim
 $('copy').onclick=async()=>{if(!session)return;const code=session.code;try{await navigator.clipboard.writeText(code);showCopyToast('✓ Code copied')}catch{showCopyToast('Could not copy · '+code,true)}};
 let previewRequested=false,previewGame='';
 function setGame(g){game=g;document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('selected',b.dataset.game===g));$('theme').replaceChildren(...topics[g].map(t=>{const o=el('option','',t);o.value=t;return o}));$('modeLabel').hidden=g!=='forge';$('duration').closest('label').hidden=g==='pickle';$('theme').closest('label').hidden=g==='pickle'||g==='pixel';$('pixelPromptLabel').hidden=g!=='pixel';$('startError').textContent='';if(g==='sketch')$('duration').value='60';$('start').textContent=g==='sketch'&&state?.game==='sketch'&&state.phase==='finished'&&!state.sketchComplete?'NEXT ARTIST':'START ROUND';}$('controls').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{setGame(b.dataset.game);previewRequested=true;syncGamePreview()});$('start').onclick=async()=>{if(!session?.host)return;$('startError').textContent='';$('start').disabled=true;try{await api('action',{...session,action:'start',game,theme:$('theme').value,prompt:$('pixelPrompt').value,duration:+$('duration').value,mode:$('mode').value})}catch(e){$('startError').textContent=e.message;$('start').disabled=false}};$('end').onclick=()=>action({action:'end'});$('finishSketch').onclick=()=>{if(confirm('Finish the drawing game and celebrate the winners?'))action({action:'finishSketch'})};
-function render(){const s=state;if(!s)return;const playing=s.phase==='playing',finished=s.phase==='finished';$('title').textContent=s.phase==='lobby'?'Waiting for players':({hunt:'Word Hunt',forge:'Word Forge',sketch:'Sketch & Guess',pickle:'Pickle Panic',pixel:'Pixel Party'}[s.game])+' · '+s.theme;$('lobby').hidden=s.phase!=='lobby';$('lobbyText').textContent=session.host?'Share the room code, then start a round.':'Your teacher will start the game.';$('hunt').hidden=s.phase==='lobby'||s.game!=='hunt';$('forge').hidden=s.phase==='lobby'||s.game!=='forge';$('sketch').hidden=s.phase==='lobby'||s.game!=='sketch';$('pickle').hidden=s.phase==='lobby'||s.game!=='pickle';$('pixel').hidden=s.phase==='lobby'||s.game!=='pixel';$('arena').classList.toggle('pixel-active',s.game==='pixel'&&s.phase!=='lobby');$('arena').classList.toggle('pickle-active',s.game==='pickle'&&s.phase!=='lobby');$('start').textContent=game==='sketch'&&s.game==='sketch'&&finished&&!s.sketchComplete?'NEXT ARTIST':'START ROUND';$('end').hidden=!playing;$('end').textContent=s.game==='pixel'?(s.pixel?.phase==='draw'?'Reveal gallery':'Finish voting'):'End round';$('finishSketch').hidden=!session.host||s.game!=='sketch'||s.phase==='lobby'||s.sketchComplete;$('start').disabled=playing;$('wordForm').hidden=session.host||!playing;$('huntHint').textContent=session.host?'Live discoveries appear here.':'Drag across a word, or tap its first and last letters.';$('forgeHint').textContent=s.mode==='race'?'First to find claims the word for the whole class.':'Find as many words as you can. Your discoveries are private to you.';
+function render(){const s=state;if(!s)return;const wasPlaying=render.lastPhase==='playing';render.lastPhase=s.phase;const playing=s.phase==='playing',finished=s.phase==='finished';$('title').textContent=s.phase==='lobby'?'Waiting for players':({hunt:'Word Hunt',forge:'Word Forge',sketch:'Sketch & Guess',pickle:'Pickle Panic',pixel:'Pixel Party'}[s.game])+' · '+s.theme;$('lobby').hidden=s.phase!=='lobby';$('lobbyText').textContent=session.host?'Share the room code, then start a round.':'Your teacher will start the game.';$('hunt').hidden=s.phase==='lobby'||s.game!=='hunt';$('forge').hidden=s.phase==='lobby'||s.game!=='forge';$('sketch').hidden=s.phase==='lobby'||s.game!=='sketch';$('pickle').hidden=s.phase==='lobby'||s.game!=='pickle';$('pixel').hidden=s.phase==='lobby'||s.game!=='pixel';$('arena').classList.toggle('pixel-active',s.game==='pixel'&&s.phase!=='lobby');$('arena').classList.toggle('pickle-active',s.game==='pickle'&&s.phase!=='lobby');$('start').textContent=game==='sketch'&&s.game==='sketch'&&finished&&!s.sketchComplete?'NEXT ARTIST':'START ROUND';$('end').hidden=!playing;$('end').textContent=s.game==='pixel'?(s.pixel?.phase==='draw'?'Reveal gallery':'Finish voting'):'End round';$('finishSketch').hidden=!session.host||s.game!=='sketch'||s.phase==='lobby'||s.sketchComplete;$('controls').hidden=!session.host;$('start').disabled=playing;for(const b of $('controls').querySelectorAll('[data-game]'))b.disabled=playing;$('wordForm').hidden=session.host||!playing;$('huntHint').textContent=session.host?'Live discoveries appear here.':'Drag across a word, or tap its first and last letters.';$('forgeHint').textContent=s.mode==='race'?'First to find claims the word for the whole class.':'Find as many words as you can. Your discoveries are private to you.';
 if(renderedRound!==s.round){renderedRound=s.round;drag=tap=null;$('notice').textContent='';$('word').value='';if(s.game==='hunt'&&s.grid){$('board').replaceChildren(...s.grid.flatMap((row,y)=>row.map((letter,x)=>{const b=el('button','cell',letter);b.type='button';b.dataset.x=x;b.dataset.y=y;b.setAttribute('aria-label',letter+' row '+(y+1)+' column '+(x+1));return b})));}if(s.game==='forge')$('letters').replaceChildren(...s.letters.split('').map(l=>el('span','letter',l)));}
 if(s.game==='hunt'&&s.grid){const claimed=new Map();for(const c of Object.values(s.claims))for(const xy of c.cells||[])claimed.set(xy.join(','),c.color);for(const b of $('board').children){const color=claimed.get(b.dataset.x+','+b.dataset.y);b.classList.toggle('claimed',!!color);if(color)b.style.setProperty('--claim',color);b.disabled=session.host||!playing}const words=s.words||[];$('remaining').textContent=(words.length-Object.keys(s.claims).length)+' remaining';$('words').replaceChildren(...words.map(w=>{const c=s.claims[w],b=el('span','word-chip'+(c?' found':''),c?w+' · '+c.name:w);if(c)b.style.setProperty('--claim',c.color);return b}));}
 if(s.game==='sketch'&&s.sketch)renderSketch(s);if(s.game==='pickle'&&s.pickle)renderPickle(s);if(s.game==='pixel'&&s.pixel)renderPixel(s);
 const me=s.players.find(p=>p.id===s.me);if(s.game==='forge'){const discoveries=s.mode==='race'?Object.values(s.claims).map(c=>({word:c.word,name:c.name,color:c.color})):(me?.found||[]).map(word=>({word}));$('discoveries').replaceChildren(...discoveries.map(c=>{const b=el('span','word-chip',c.name?c.word+' · '+c.name:c.word);if(c.color)b.style.color=c.color;return b}));}
-$('count').textContent=s.players.filter(p=>p.online).length+' online';const ranked=[...s.players].sort((a,b)=>rankValue(s,b)-rankValue(s,a));if(s.game!=='pixel')renderLeaderboard(s,ranked);else $('players').replaceChildren();
-$('feed').replaceChildren(...s.events.map(e=>{const item=el('div','feed-item');const name=el('span','',e.name);name.style.color=e.color;item.append(name,el('span','',e.word||'found a word'),el('strong','','+'+e.points));return item}));if(s.game==='pickle'&&s.pickle){$('feed').replaceChildren(...(s.pickle.lastResults||[]).map(r=>{const name=s.players.find(p=>p.id===r.id)?.name||'Former player',item=el('div','feed-item');item.append(el('span','',name),el('span','',pName(r.cell)),el('strong','',r.hits?r.hits+' hit'+(r.hits===1?'':'s'):'Miss'));return item}));if(!$('feed').children.length)$('feed').append(el('p','feed-empty','Shots appear here as students fire.'))}else if(!s.events.length)$('feed').append(el('p','feed-empty','Discoveries will appear here.'));$('result').hidden=!finished||s.game==='sketch'||s.game==='pickle'||s.game==='pixel';if(finished&&s.game!=='sketch'&&s.game!=='pickle'&&s.game!=='pixel'){const winners=ranked.filter(p=>p.score===ranked[0]?.score&&p.score>0);$('result').textContent=winners.length?'Round complete · '+winners.map(p=>p.name).join(' & ')+' · '+winners[0].score+' points':'Round complete';}updateClock();renderCelebration(s,ranked);if(playing)previewRequested=false;syncGamePreview()}
-function rankValue(s,p){return s.game==='pickle'?(p.participant?(p.winner?1000000:0)+(p.health>0?10000+p.health:p.eliminatedAt||0):-1):p.score}
+$('count').textContent=s.players.filter(p=>p.online).length+' online';const ranked=[...s.players].sort((a,b)=>rankValue(s,b)-rankValue(s,a));if(s.game!=='pixel'||finished)renderLeaderboard(s,ranked);else $('players').replaceChildren();$('arena').classList.toggle('pixel-results-active',s.game==='pixel'&&finished);
+$('feed').replaceChildren(...s.events.map(e=>{const item=el('div','feed-item');const name=el('span','',e.name);name.style.color=e.color;item.append(name,el('span','',e.word||'found a word'),el('strong','','+'+e.points));return item}));if(s.game==='pickle'&&s.pickle){$('feed').replaceChildren(...(s.pickle.lastResults||[]).map(r=>{const name=s.players.find(p=>p.id===r.id)?.name||'Former player',item=el('div','feed-item');item.append(el('span','',name),el('span','',pName(r.cell)),el('strong','',r.hits?r.hits+' hit'+(r.hits===1?'':'s'):'Miss'));return item}));if(!$('feed').children.length)$('feed').append(el('p','feed-empty','Shots appear here as students fire.'))}else if(!s.events.length)$('feed').append(el('p','feed-empty','Discoveries will appear here.'));$('result').hidden=!finished||s.game==='sketch'||s.game==='pickle'||s.game==='pixel';if(finished&&s.game!=='sketch'&&s.game!=='pickle'&&s.game!=='pixel'){const winners=ranked.filter(p=>p.score===ranked[0]?.score&&p.score>0);$('result').textContent=winners.length?'Round complete · '+winners.map(p=>p.name).join(' & ')+' · '+winners[0].score+' points':'Round complete';}updateClock();renderCelebration(s,ranked);if(playing)previewRequested=false;syncGamePreview();if(session.host&&wasPlaying&&finished&&s.game==='sketch')requestAnimationFrame(()=>$('controls').scrollIntoView({block:'nearest'}))}
+function rankValue(s,p){if(s.game==='pixel')return p.total||0;return s.game==='pickle'?(p.participant?(p.winner?1000000:0)+(p.health>0?10000+p.health:p.eliminatedAt||0):-1):p.score}
 function renderLeaderboard(s,ranked){
  const list=$('players'),existing=new Map([...list.children].filter(e=>e.dataset.playerId).map(e=>[e.dataset.playerId,e]));
  const old=new Map([...existing].map(([id,e])=>[id,e.getBoundingClientRect().top]));
@@ -29,7 +29,7 @@ function renderLeaderboard(s,ranked){
   let row=existing.get(p.id);const newRow=!row;
   if(!row){row=el('div','player');row.dataset.playerId=p.id;
    const label=el('div','player-name');label.append(el('span','dot'),el('span','player-label'));
-   row.append(el('span','rank'),label,el('small','player-detail'),el('span','score'),el('span','score-track'));
+   row.append(el('span','rank'),label,el('small','player-detail'),el('span','score'),el('span','session-total'),el('span','score-track'));
    if(session.host){const remove=el('button','remove-player','×');remove.type='button';remove.onclick=async()=>{const player=state?.players.find(x=>x.id===row.dataset.playerId);if(player&&confirm('Remove '+player.name+' from this room?')){const r=await action({action:'removePlayer',playerId:player.id});if(r)notice(player.name+' removed')}};row.append(remove)}
   }
   row.classList.toggle('me',p.id===s.me);row.classList.toggle('leader',rank===1&&value>0);row.classList.toggle('pickled',s.game==='pickle'&&p.participant&&!p.health);row.classList.toggle('offline',!p.online);
@@ -37,10 +37,10 @@ function renderLeaderboard(s,ranked){
   row.querySelector('.rank').textContent=rank;
   row.querySelector('.dot').classList.toggle('online',p.online);row.querySelector('.player-label').textContent=p.name+(p.id===s.me?' (you)':'');
   const drawing=s.game==='sketch'&&p.id===s.sketch?.drawerId&&s.phase==='playing';
-  row.querySelector('.player-detail').textContent=s.game==='sketch'?(drawing?'Drawing':served.has(p.id)?'✓ Drawn':'To draw'):s.game==='pickle'?(p.participant?(p.health?p.fleetCount+' pickles':'PICKLED!'):'Spectator'):p.foundCount+' words';
+  row.querySelector('.player-detail').textContent=s.game==='sketch'?(drawing?'Drawing':served.has(p.id)?'✓ Drawn':'To draw'):s.game==='pickle'?(p.participant?(p.health?p.fleetCount+' pickles':'PICKLED!'):'Spectator'):s.game==='pixel'?'':p.foundCount+' words';
   row.classList.toggle('is-drawing',drawing);
-  const score=row.querySelector('.score'),displayScore=s.game==='pickle'?(p.participant?p.health:'–'):p.score;if(score.textContent!==String(displayScore)){score.textContent=displayScore;if(!newRow&&!matchMedia('(prefers-reduced-motion: reduce)').matches)score.animate?.([{transform:'scale(1.2)',color:'#fff'},{transform:'scale(1)'}],{duration:300})}
-  const remove=row.querySelector('.remove-player');if(remove){remove.title='Remove '+p.name;remove.setAttribute('aria-label','Remove '+p.name)}
+  const score=row.querySelector('.score'),displayScore=s.game==='pickle'?(p.participant?p.health:'–'):s.game==='pixel'?'–':p.score;if(score.textContent!==String(displayScore)){score.textContent=displayScore;if(!newRow&&!matchMedia('(prefers-reduced-motion: reduce)').matches)score.animate?.([{transform:'scale(1.2)',color:'#fff'},{transform:'scale(1)'}],{duration:300})}
+  const total=row.querySelector('.session-total');total.textContent=p.total||0;total.title='Session total';const remove=row.querySelector('.remove-player');if(remove){remove.title='Remove '+p.name;remove.setAttribute('aria-label','Remove '+p.name)}
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
  });
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const row of list.children){
@@ -138,7 +138,7 @@ function renderCelebration(s,ranked){
  if(!complete){$('celebration').hidden=true;return}
  const key=s.code+':'+s.round+':'+s.game;
  if(celebratedRound===key)return;celebratedRound=key;
- const positive=ranked.filter(p=>s.game==='pickle'?p.participant:p.score>0),groups=[];
+ const positive=s.game==='pixel'?[]:ranked.filter(p=>s.game==='pickle'?p.participant:p.score>0),groups=[];
  if(s.game==='pixel')for(const w of s.pixel.winners){const g=groups.find(x=>x.rank===w.rank);if(g){g.names.push(w.name);g.art.push(w.art)}else groups.push({rank:w.rank,value:w.votes,label:w.votes+' votes',names:[w.name],art:[w.art]})}
  for(const p of positive){const value=s.game==='pickle'?(p.winner?1000000:rankValue(s,p)):p.score,label=s.game==='pickle'?(p.winner?'LAST PICKLE':p.health?p.health+' health':'Shot '+p.eliminatedAt):p.score+' pts',last=groups.at(-1);if(last&&last.value===value)last.names.push(p.name);else groups.push({value,label,names:[p.name]})}
  const top=groups.slice(0,3);$('podium').replaceChildren();
@@ -154,7 +154,7 @@ $('board').onpointerdown=e=>{if(session.host||state?.phase!=='playing')return;co
 $('wordForm').onsubmit=async e=>{e.preventDefault();if(state?.phase!=='playing')return;const input=$('word'),word=input.value.trim();if(!word)return;input.focus({preventScroll:true});const round=state.round;const r=await action({action:'claim',round,word});if(r&&state?.round===round){if(input.value.trim()===word)input.value='';notice(r.word+'  +'+r.points+' points')}};
 // Sketch & Guess. Coordinates are normalised to a fixed drawing surface; batches keep network traffic low.
 const canvas=$('sketchCanvas'),ctx=canvas.getContext('2d',{alpha:false}),colors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
-let inkColor=colors[0],inkRound=-1,inkRev=-1,inkDown=null,inkPending=[],inkFlight=false,inkGeneration=0;
+let inkColor=colors[0],inkRound=-1,inkRev=-1,inkDown=null,inkPending=[],inkFlight=false,inkGeneration=0,inkStrokeSeq=0,inkEditing=false;
 function canDraw(){return state?.game==='sketch'&&state.phase==='playing'&&state.me&&state.me===state.sketch?.drawerId}
 function paint(seg){const [x,y,ex,ey,color,size]=seg;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x,y*.7);ctx.lineTo(ex,ey*.7);ctx.stroke();if(x===ex&&y===ey){ctx.beginPath();ctx.arc(x,y*.7,size/2,0,Math.PI*2);ctx.fill()}}
 function wipe(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height)}
@@ -163,27 +163,32 @@ function renderSketch(s){const d=s.sketch,playing=s.phase==='playing',artist=!!c
  if(inkRev!==d.rev){wipe();d.ink.forEach(paint);inkRev=d.rev;inkPending.forEach(paint)}
  $('sketchTitle').textContent=artist?'Your turn to draw':d.drawerName+' is drawing';
  $('sketchPrompt').textContent=artist?'DRAW: '+d.answer.toUpperCase():d.letters.map(n=>'_'.repeat(n)).join(' ');
- $('inkTools').hidden=!artist;$('clearInk').hidden=!playing||(!artist&&!session.host);
+ $('inkTools').hidden=!artist;$('clearInk').hidden=!playing||!session.host;$('undoInk').disabled=inkEditing;$('artistClearInk').disabled=inkEditing;
  $('guessForm').hidden=!playing||artist||session.host;canvas.classList.toggle('drawing',artist);updateTypingViewport();
  $('sketchHint').textContent=artist?'Draw the word. No letters or numbers.':playing?'First correct guess wins 10 points.':'';
  $('sketchResult').hidden=playing||s.phase!=='finished';if(s.phase==='finished')$('sketchResult').textContent=(d.cancelled?'Artist removed. ':d.winner?d.winner+' got it! ':'Time’s up. ')+'The word was '+d.answer.toUpperCase()+'.';
 }
 function receiveInk(d){if(state?.game!=='sketch'||d.round!==state.round||d.rev<=inkRev)return;
  if(d.rev!==inkRev+1){stream.close();enter(session);return}
- if(d.clear){wipe();state.sketch.ink=[];inkPending=[];inkDown=null;inkGeneration++}else{state.sketch.ink.push(...d.segments);d.segments.forEach(paint)}
+ if(d.clear){wipe();state.sketch.ink=[];inkPending=[];inkDown=null;inkGeneration++}else if(Array.isArray(d.replace)){wipe();state.sketch.ink=d.replace;d.replace.forEach(paint)}else{state.sketch.ink.push(...d.segments);d.segments.forEach(paint)}
  state.sketch.rev=inkRev=d.rev;
 }
 function selectInk(color){inkColor=color;for(const b of $('inkPalette').children)b.classList.toggle('selected',b.dataset.color===color);$('eraseInk').classList.toggle('selected',color==='#ffffff')}
 for(const color of colors.slice(0,-1)){const b=el('button','swatch');b.type='button';b.dataset.color=color;b.style.background=color;b.setAttribute('aria-label','Ink '+color);b.onclick=()=>selectInk(color);$('inkPalette').append(b)}
 selectInk(inkColor);$('eraseInk').onclick=()=>{selectInk('#ffffff');$('inkSize').value='28'};
 function point(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1000,Math.round((e.clientX-r.left)/r.width*1000))),Math.max(0,Math.min(1000,Math.round((e.clientY-r.top)/r.height*1000)))]}
-function addInk(a,b){if(inkPending.length>=600)return;const seg=[...a,...b,inkColor,+$('inkSize').value];inkPending.push(seg);paint(seg)}
-canvas.onpointerdown=e=>{if(!canDraw()||inkDown)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);inkDown={id:e.pointerId,last:point(e)};addInk(inkDown.last,inkDown.last)};
+function addInk(a,b){if(inkPending.length>=600)return;const seg=[...a,...b,inkColor,+$('inkSize').value,inkDown.stroke];inkPending.push(seg);paint(seg)}
+canvas.onpointerdown=e=>{if(!canDraw()||inkDown||inkEditing)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);inkDown={id:e.pointerId,last:point(e),stroke:Date.now().toString(36)+'-'+(++inkStrokeSeq)};addInk(inkDown.last,inkDown.last)};
 canvas.onpointermove=e=>{if(!canDraw()||inkDown?.id!==e.pointerId)return;const p=point(e);if(!same(p,inkDown.last)){addInk(inkDown.last,p);inkDown.last=p}};
 canvas.onpointerup=canvas.onpointercancel=e=>{if(inkDown?.id===e.pointerId)inkDown=null};
-async function flushInk(){if(inkFlight||!canDraw()||!inkPending.length)return;inkFlight=true;const batch=inkPending.splice(0,60),round=state.round,generation=inkGeneration;const result=await action({action:'ink',round,segments:batch});inkFlight=false;if(!result&&round===state?.round&&generation===inkGeneration){inkPending=[];inkDown=null;wipe();state.sketch.ink.forEach(paint)}}
+async function flushInk(){if(inkFlight||!canDraw()||!inkPending.length)return;inkFlight=true;const batch=inkPending.splice(0,60),round=state.round,generation=inkGeneration;const result=await action({action:'ink',round,segments:batch.map(s=>s.slice(0,6)),strokeIds:batch.map(s=>s[6])});inkFlight=false;if(!result&&round===state?.round&&generation===inkGeneration){inkPending=[];inkDown=null;wipe();state.sketch.ink.forEach(paint)}}
 setInterval(flushInk,100);
-$('clearInk').onclick=async()=>{inkPending=[];inkDown=null;while(inkFlight)await new Promise(r=>setTimeout(r,20));if(state?.game==='sketch'&&state.phase==='playing')await action({action:'clearInk',round:state.round})};
+async function editSketch(kind){
+ if(inkEditing||(!canDraw()&&!session?.host))return;const round=state.round;inkEditing=true;inkDown=null;$('undoInk').disabled=$('artistClearInk').disabled=true;
+ try{if(kind==='clearInk')inkPending=[];while(inkFlight||kind==='undoInk'&&inkPending.length){if(state?.round!==round||state.phase!=='playing')return;if(!inkFlight)await flushInk();else await new Promise(r=>setTimeout(r,20))}if(state?.game==='sketch'&&state.phase==='playing'&&state.round===round)await action({action:kind,round})}
+ finally{inkEditing=false;$('undoInk').disabled=$('artistClearInk').disabled=false}
+}
+$('clearInk').onclick=$('artistClearInk').onclick=()=>editSketch('clearInk');$('undoInk').onclick=()=>editSketch('undoInk');
 $('guessForm').onsubmit=async e=>{e.preventDefault();if(state?.phase!=='playing'||$('guessForm').hidden)return;const input=$('guessWord'),word=input.value.trim();if(!word)return;input.value='';input.focus({preventScroll:true});const round=state.round;const r=await action({action:'guess',round,word});if(r&&state?.round===round)notice(r.correct?'Correct! +10 points':'Not quite. Keep guessing!',!r.correct);};
 function updateTypingViewport(){
  const focused=document.activeElement,typing=focused===$('guessWord')||focused===$('word'),vv=window.visualViewport;
@@ -219,24 +224,30 @@ function tintPickle(){
  grey.putImageData(charcoal,0,0);
 }
 pickleImage.onload=()=>{tintPickle();if(state?.game==='pickle')drawPickles()};if(pickleImage.complete&&pickleImage.naturalWidth)tintPickle();
-const pSize=25,pStep=29,pOffset=43,pLengths=[2,2,3,3,4];
+let pSize=25,pStep=29;const pOffset=43,pLengths=[2,2,3,3,4];
 let pFx=[],pFxFrame=0,pFxSeq=-1;
 let pKey='',pLocal=[],pSelectedShip=null,pDrag=null,pPhase='',pChoice=null,pMoving=false,pQueued=null,pShotFlight=false;
-const pCells=s=>Array.from({length:pLengths[s.id]},(_,i)=>(s.y+(s.v?i:0))*25+s.x+(s.v?0:i));
-const pName=i=>String.fromCharCode(65+Math.floor(i/25))+(i%25+1);
-for(let i=0;i<25;i++){const row=el('option','',String.fromCharCode(65+i)),col=el('option','',String(i+1));row.value=col.value=i;$('pickleRow').append(row);$('pickleCol').append(col)}
+const pCells=s=>Array.from({length:pLengths[s.id]},(_,i)=>(s.y+(s.v?i:0))*pSize+s.x+(s.v?0:i));
+const pName=i=>String.fromCharCode(65+Math.floor(i/pSize))+(i%pSize+1);
+function setPickleSize(size){
+ pSize=size;pStep=725/pSize;
+ for(const id of ['pickleRow','pickleCol']){const o=el('option','','—');o.value='';o.disabled=true;o.selected=true;$(id).replaceChildren(o)}
+ for(let i=0;i<pSize;i++){const row=el('option','',String.fromCharCode(65+i)),col=el('option','',String(i+1));row.value=col.value=i;$('pickleRow').append(row);$('pickleCol').append(col)}
+ $('pickleTyped').placeholder='A1 – '+String.fromCharCode(64+pSize)+pSize;
+}
+setPickleSize(25);
 function renderPickle(s){
  const p=s.pickle,k=s.code+':'+s.round;
- if(k!==pKey){pKey=k;pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;pFx=[];pFxSeq=p.volley;resetTarget()}
+ if(k!==pKey){pKey=k;setPickleSize(p.size||25);pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;pFx=[];pFxSeq=p.volley;resetTarget()}
  if(pPhase!==p.phase){if(p.phase!=='deploy'&&p.fleet)pLocal=p.fleet.map(x=>({...x}));pDrag=null;pPhase=p.phase}
 
  const me=s.players.find(x=>x.id===s.me),deploy=p.phase==='deploy'&&!!p.fleet,aim=p.phase==='frenzy'&&p.eligible;
  $('picklePhase').textContent=p.phase==='deploy'?'DEPLOY YOUR PICKLES':p.phase==='finished'?'BATTLE COMPLETE':'FRENZY MODE';
- $('pickleAlive').textContent=p.alive+' remaining';
- $('pickleInfo').textContent=session.host?'Live battlefield · private fleets hidden':!me?.participant?'Spectating · join the next battle':!me.health?'PICKLED! Watch the survivors.':deploy?'Drag to move · select and rotate':aim?'Select row and column, then FIRE!':'';
+ $('pickleAlive').textContent=p.alive+' remaining · '+pSize+'×'+pSize;
+ $('pickleInfo').textContent=session.host?'Live battlefield · private fleets hidden':!me?.participant?'Spectating · join the next battle':!me.health?'PICKLED! Watch the survivors.':deploy?'Drag to move · select and rotate':aim?'Enter coordinates, then FIRE!':'';
  $('pickleActions').hidden=!deploy;$('pickleRotate').disabled=pSelectedShip===null;
- $('pickleCoord').textContent=pSelectedShip===null?'Select a pickle':pName(pLocal.find(x=>x.id===pSelectedShip).y*25+pLocal.find(x=>x.id===pSelectedShip).x);
- $('pickleTarget').hidden=false;$('pickleRow').disabled=!aim;$('pickleCol').disabled=!aim;updateTarget();$('pickleBonus').hidden=true;
+ $('pickleCoord').textContent=pSelectedShip===null?'Select a pickle':pName(pLocal.find(x=>x.id===pSelectedShip).y*pSize+pLocal.find(x=>x.id===pSelectedShip).x);
+ $('pickleTarget').hidden=false;$('pickleRow').disabled=!aim;$('pickleCol').disabled=!aim;$('pickleTyped').disabled=!aim;updateTarget();$('pickleBonus').hidden=true;
 
  $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
  pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);updatePickleFx(p);drawPickles();
@@ -270,8 +281,8 @@ function drawPickles(){
  const keyFor=s=>pCells(s).join(',');
  const scaleFor=s=>{const f=pFx.find(f=>keyFor(f.ship)===keyFor(s));return f?1-.24*Math.sin(Math.PI*Math.min(1,(now-f.start)/230)):1};
  ctx.clearRect(0,0,780,780);ctx.fillStyle='#0a2038';ctx.fillRect(0,0,780,780);ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#9ebcdb';
- for(let i=0;i<25;i++){ctx.fillText(String(i+1),o+i*t+t/2,o-16);ctx.fillText(String.fromCharCode(65+i),o-18,o+i*t+t/2)}
- for(let y=0;y<25;y++)for(let x=0;x<25;x++){const c=y*25+x,h=history.get(c),xx=o+x*t,yy=o+y*t;
+ for(let i=0;i<pSize;i++){ctx.fillText(String(i+1),o+i*t+t/2,o-16);ctx.fillText(String.fromCharCode(65+i),o-18,o+i*t+t/2)}
+ for(let y=0;y<pSize;y++)for(let x=0;x<pSize;x++){const c=y*pSize+x,h=history.get(c),xx=o+x*t,yy=o+y*t;
  ctx.fillStyle=hits.has(c)?'#44343e':misses.has(c)?((x+y)%2?'#0b1e30':'#0d2336'):((x+y)%2?'#193e59':'#1c435f');ctx.fillRect(xx+1,yy+1,t-2,t-2)}
  const seen=new Set();for(const ship of revealed){const key=keyFor(ship);if(seen.has(key))continue;seen.add(key);drawPickleSprite(ctx,ship,true,scaleFor(ship))}
  for(const ship of pLocal){
@@ -281,7 +292,7 @@ function drawPickles(){
  const ownCells=new Set(pLocal.flatMap(pCells));
  for(const [c,h] of history){if(!h[1]||misses.has(c)||sunkCells.has(c)||ownCells.has(c))continue;drawPickleHit(ctx,c,false)}
  for(const c of hits)if(!ownSunkCells.has(c))drawPickleHit(ctx,c,true);
- if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%25*t,y=o+Math.floor(pChoice/25)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4)}
+ if(pChoice!==null&&p.phase==='frenzy'){const x=o+pChoice%pSize*t,y=o+Math.floor(pChoice/pSize)*t;ctx.strokeStyle='#ffe16c';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,t-4,t-4)}
  for(const f of pFx){
   const q=Math.max(0,Math.min(1,(now-f.start)/950)),s=f.ship,x=o+(s.x+(s.v?1:pLengths[s.id])/2)*t,y=o+(s.y+(s.v?pLengths[s.id]:1)/2)*t;
   ctx.save();ctx.globalAlpha=1-q;
@@ -290,13 +301,13 @@ function drawPickles(){
  }
 }
 function drawPickleHit(ctx,c,own){
- const x=pOffset+(c%25)*pStep+pStep/2,y=pOffset+Math.floor(c/25)*pStep+pStep/2;
+ const x=pOffset+(c%pSize)*pStep+pStep/2,y=pOffset+Math.floor(c/pSize)*pStep+pStep/2;
  ctx.strokeStyle=own?'#fff4d2':'#ff7777';ctx.lineWidth=2.5;ctx.lineCap='round';
  if(own){ctx.fillStyle='#d94242';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill()}
  ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke();ctx.lineCap='butt';
 }
-function pPoint(e){const r=pc.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*780-pOffset)/pStep),y=Math.floor(((e.clientY-r.top)/r.height*780-pOffset)/pStep);return x>=0&&x<25&&y>=0&&y<25?{x,y,c:y*25+x}:null}
-function pCanPlace(ship){if(ship.x<0||ship.y<0||ship.x+(ship.v?1:pLengths[ship.id])>25||ship.y+(ship.v?pLengths[ship.id]:1)>25)return false;const used=new Set(pLocal.filter(x=>x.id!==ship.id).flatMap(pCells));return pCells(ship).every(c=>!used.has(c))}
+function pPoint(e){const r=pc.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*780-pOffset)/pStep),y=Math.floor(((e.clientY-r.top)/r.height*780-pOffset)/pStep);return x>=0&&x<pSize&&y>=0&&y<pSize?{x,y,c:y*pSize+x}:null}
+function pCanPlace(ship){if(ship.x<0||ship.y<0||ship.x+(ship.v?1:pLengths[ship.id])>pSize||ship.y+(ship.v?pLengths[ship.id]:1)>pSize)return false;const used=new Set(pLocal.filter(x=>x.id!==ship.id).flatMap(pCells));return pCells(ship).every(c=>!used.has(c))}
 async function savePickles(){
  if(pMoving||!pQueued)return;pMoving=true;const key=pKey,fleet=pQueued;pQueued=null;
  const res=await action({action:'pickleMove',round:state.round,fleet});
@@ -306,30 +317,38 @@ function setShip(ship){if(!pCanPlace(ship))return false;pLocal=pLocal.map(x=>x.i
 function commitFleet(){pQueued=pLocal.map(x=>({...x}));savePickles()}
 pc.onpointerdown=e=>{
  if(state?.game!=='pickle')return;const p=state.pickle,point=pPoint(e);if(!point)return;
- if(p.phase==='deploy'&&p.fleet){const ship=pLocal.find(x=>pCells(x).includes(point.c));if(!ship)return;e.preventDefault();pc.setPointerCapture(e.pointerId);pSelectedShip=ship.id;pDrag={pointer:e.pointerId,id:ship.id,ox:point.x-ship.x,oy:point.y-ship.y,original:{...ship},moved:false};$('pickleRotate').disabled=false;$('pickleCoord').textContent=pName(ship.y*25+ship.x);drawPickles()}
+ if(p.phase==='deploy'&&p.fleet){const ship=pLocal.find(x=>pCells(x).includes(point.c));if(!ship)return;e.preventDefault();pc.setPointerCapture(e.pointerId);pSelectedShip=ship.id;pDrag={pointer:e.pointerId,id:ship.id,ox:point.x-ship.x,oy:point.y-ship.y,original:{...ship},moved:false};$('pickleRotate').disabled=false;$('pickleCoord').textContent=pName(ship.y*pSize+ship.x);drawPickles()}
 
 };
-pc.onpointermove=e=>{if(!pDrag||e.pointerId!==pDrag.pointer||state?.pickle?.phase!=='deploy')return;const point=pPoint(e);if(!point)return;const s=pLocal.find(x=>x.id===pDrag.id);const next={...s,x:Math.min(25-(s.v?1:pLengths[s.id]),Math.max(0,point.x-pDrag.ox)),y:Math.min(25-(s.v?pLengths[s.id]:1),Math.max(0,point.y-pDrag.oy))};if(next.x!==s.x||next.y!==s.y)if(setShip(next)){pDrag.moved=true;$('pickleCoord').textContent=pName(next.y*25+next.x)}};
+pc.onpointermove=e=>{if(!pDrag||e.pointerId!==pDrag.pointer||state?.pickle?.phase!=='deploy')return;const point=pPoint(e);if(!point)return;const s=pLocal.find(x=>x.id===pDrag.id);const next={...s,x:Math.min(pSize-(s.v?1:pLengths[s.id]),Math.max(0,point.x-pDrag.ox)),y:Math.min(pSize-(s.v?pLengths[s.id]:1),Math.max(0,point.y-pDrag.oy))};if(next.x!==s.x||next.y!==s.y)if(setShip(next)){pDrag.moved=true;$('pickleCoord').textContent=pName(next.y*pSize+next.x)}};
 pc.onpointerup=e=>{if(pDrag?.pointer!==e.pointerId)return;const d=pDrag;pDrag=null;if(d.moved)commitFleet()};
 pc.onpointercancel=e=>{if(pDrag?.pointer===e.pointerId){setShip(pDrag.original);pDrag=null}};
-$('pickleRotate').onclick=()=>{if(state?.pickle?.phase!=='deploy'||pSelectedShip===null)return;const s=pLocal.find(x=>x.id===pSelectedShip),v=!s.v,next={...s,v,x:Math.min(s.x,25-(v?1:pLengths[s.id])),y:Math.min(s.y,25-(v?pLengths[s.id]:1))};if(setShip(next))commitFleet();else notice('No room to rotate there',true)};
+$('pickleRotate').onclick=()=>{if(state?.pickle?.phase!=='deploy'||pSelectedShip===null)return;const s=pLocal.find(x=>x.id===pSelectedShip),v=!s.v,next={...s,v,x:Math.min(s.x,pSize-(v?1:pLengths[s.id])),y:Math.min(s.y,pSize-(v?pLengths[s.id]:1))};if(setShip(next))commitFleet();else notice('No room to rotate there',true)};
 // Only explicit row/column selections and the FIRE button submit a shot.
-function resetTarget(){ $('pickleRow').value='';$('pickleCol').value='';pChoice=null; }
+let pInputMode='select';
+function resetTarget(){ $('pickleRow').value='';$('pickleCol').value='';$('pickleTyped').value='';$('pickleTyped').classList.remove('invalid');$('pickleTyped').removeAttribute('aria-invalid');pChoice=null; }
+function parsePickleCoord(value,size){const m=value.trim().match(/^([a-z])\s*(\d{1,2})$/i);if(!m)return null;const row=m[1].toUpperCase().charCodeAt(0)-65,col=Number(m[2])-1;return row>=0&&row<size&&col>=0&&col<size?row*size+col:null}
+function setPickleInputMode(mode){pInputMode=mode;resetTarget();$('pickleSelects').hidden=mode==='type';$('pickleTyped').hidden=mode!=='type';$('pickleInputMode').textContent=mode==='type'?'Use dropdowns':'Type coordinates';updateTarget();drawPickles()}
+$('pickleInputMode').onclick=()=>setPickleInputMode(pInputMode==='type'?'select':'type');
 function updateTarget(){
  const row=$('pickleRow').value,col=$('pickleCol').value,p=state?.pickle;
- pChoice=row!==''&&col!==''?Number(row)*25+Number(col):null;
+ const typed=$('pickleTyped'),raw=typed.value.trim();
+ pChoice=pInputMode==='type'?parsePickleCoord(raw,pSize):row!==''&&col!==''?Number(row)*pSize+Number(col):null;
+ const invalid=pInputMode==='type'&&raw!==''&&pChoice===null&&(!/^[a-z]$/i.test(raw)||raw.toUpperCase().charCodeAt(0)-65>=pSize);
+ typed.classList.toggle('invalid',invalid);typed.setAttribute('aria-invalid',String(invalid));
  const h=pChoice===null?null:p?.history.find(x=>x[0]===pChoice);
  const blocked=!!h&&!h[2];
  $('pickleFire').disabled=pShotFlight||p?.phase!=='frenzy'||!p?.eligible||pChoice===null||blocked;
- $('pickleSelected').textContent=p?.phase==='deploy'?'Firing opens after deployment':p?.phase==='finished'?'Battle complete':!p?.eligible?'Spectating':pChoice===null?'Choose coordinates':pName(pChoice)+(blocked?' · already bombarded':'');
+ $('pickleSelected').textContent=p?.phase==='deploy'?'Firing opens after deployment':p?.phase==='finished'?'Battle complete':!p?.eligible?'Spectating':invalid?'Out of range or invalid coordinate':pChoice===null?'Choose coordinates':pName(pChoice)+(blocked?' · already bombarded':'');
 }
 for(const id of ['pickleRow','pickleCol'])$(id).addEventListener('change',()=>{updateTarget();drawPickles()});
+$('pickleTyped').addEventListener('input',()=>{updateTarget();drawPickles()});$('pickleTyped').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pickleFire').click()}});
 $('pickleFire').onclick=async()=>{
  const p=state?.pickle;if(p?.phase!=='frenzy'||!p.eligible||pShotFlight||pChoice===null||$('pickleFire').disabled)return;
  const key=pKey,round=state.round,cell=pChoice;pShotFlight=true;updateTarget();
  const res=await action({action:'pickleShot',round,cell});
  if(pKey!==key)return;pShotFlight=false;
- if(res){resetTarget();if(state?.round===round)notice(pName(cell)+(res.hits?' · '+res.hits+' hit!':' · Miss'))}
+ if(res){resetTarget();if(pInputMode==='type'&&state?.pickle?.eligible)$('pickleTyped').focus({preventScroll:true});if(state?.round===round)notice(pName(cell)+(res.hits?' · '+res.hits+' hit!':' · Miss'))}
  updateTarget();drawPickles();
 };
 

@@ -37,3 +37,5 @@ The server uses `dictionary-en-au` and `dictionary-en-gb` (Hunspell dictionaries
 
 ## Pixel Party
 Private 32×32 art studio with a custom teacher prompt, standard drawing duration, pen, fill, erase, undo and independent horizontal/vertical symmetry. Art is automatically saved to the room and revealed only after drawing ends; blank entries excluded. Anonymous shuffled gallery, up to three distinct votes per student, no self voting, 60-second voting or teacher close. Only positive-vote podium tiers reveal names/counts; tied entries share a place. Other artwork remains anonymous. Late arrivals spectate.
+
+Session totals persist across rounds and games in the current room, separately from game-specific scores. Pixel Party podium awards 30/20/10 session points. Pickle Panic uses a square board sized by min(25, max(10, ceil(sqrt(30 × connected players)))) at start, with typed coordinates or row/column selectors. Sketch artists can clear the canvas or undo an entire stroke; undo is broadcast to all guessers.

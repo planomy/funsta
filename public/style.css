@@ -147,3 +147,9 @@
 /* Drawing surfaces preserve paper and ink colours, independently of OS theme. */
 #sketchCanvas,#pixelCanvas,.pixel-thumb{color-scheme:only light;background-color:#fff;forced-color-adjust:none}
 .ink-palette,.pixel-palette,.swatch,.pixel-swatch{color-scheme:only light;forced-color-adjust:none}
+
+/* Session totals, compact coordinates and sketch controls. */
+.session-total{flex:none;min-width:36px;text-align:right;font-size:13px;font-weight:800;color:var(--mint);padding-left:6px;border-left:1px solid #46516a;font-variant-numeric:tabular-nums}.total-heading{font-size:11px;font-weight:600;color:var(--muted)}.pixel-active.pixel-results-active .side{display:grid}
+#pickleInputMode{font-size:11px;padding:6px;min-height:30px}#pickleTyped{width:100%;font-size:16px;min-width:0;padding:9px;text-transform:uppercase}#pickleTyped.invalid{border-color:#ff6677;background:#44232e;color:#ffb5bf}#pickleTyped.invalid:focus{outline-color:#ff6677}
+#sketchHint{display:block;margin-top:7px}#clearInk{margin-bottom:7px}.ink-tools #undoInk,.ink-tools #artistClearInk{min-height:32px}.controls select option{color:#f7f8fc;background:#101626}
+@media(max-width:600px) and (orientation:portrait){.pickle-console .pickle-target{grid-template-columns:minmax(0,2fr) minmax(76px,1fr)}#pickleInputMode{grid-column:1/-1}#pickleTyped{grid-column:1} .session-total{min-width:30px;font-size:12px}}
