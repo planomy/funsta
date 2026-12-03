@@ -14,3 +14,13 @@
 @keyframes celebrateIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}@keyframes podiumRise{from{opacity:0;transform:translateY(100px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes confettiFall{0%{opacity:0;transform:translateY(0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--drift),550px) rotate(var(--spin))}}
 @media(prefers-reduced-motion:reduce){.count-pulse,.celebration-card,.podium-column,.confetti-piece{animation:none!important}}
 @media(max-width:430px){.brand-logo{height:44px}.celebration-card{padding:18px 12px}.podium-medal{font-size:32px}.podium-step{font-size:38px}}
+
+/* Keep the answer input before the picture; Safari's keyboard changes the visual viewport. */
+#guessForm{margin:0 0 10px;align-items:stretch;min-width:0}
+#guessForm input,#wordForm input{font-size:16px;min-width:0;flex:1 1 0}
+#guessForm button,#wordForm button{flex:none;min-height:44px}
+#sketchCanvas{width:min(100%,calc(65vh * 10 / 7));width:min(100%,calc(65dvh * 10 / 7));height:auto;margin-inline:auto}
+.keyboard-open #sketchCanvas{width:min(100%,calc(var(--sketch-fit-height,180px) * 10 / 7))}
+#guessForm,#wordForm{scroll-margin-block:12px}
+@media(max-height:650px){main{padding-top:10px}.topbar{margin-bottom:10px}header{height:60px}.panel{padding:12px}}
+@media(max-width:500px){#guessForm button,#wordForm button{padding-inline:12px}}

@@ -28,3 +28,6 @@ Prototype: no permanent student accounts, analytics or assessment record; room d
 
 ## Tests
 `npm test` runs puzzle-generation, dictionary and multiplayer integration tests. The integration test connects 30 simulated players plus a host, checks simultaneous claims, scoring, live state propagation and private individual-race words. Visual/touch testing on real devices and Railway deployment remain to be done.
+
+## Word Forge dictionaries
+The server uses `dictionary-en-au` and `dictionary-en-gb` (Hunspell dictionaries derived from SCOWL) with `nspell`, plus exact-word high-confidence classroom filtering using `cuss` and a small additional blocklist. No external dictionary service is contacted during play. Third-party dictionary licences are included in their installed packages. This is a spelling dictionary, not a guarantee of exhaustive or age-appropriate vocabulary. Run `npm install` before `npm test` locally.

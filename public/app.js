@@ -74,7 +74,7 @@ function renderCelebration(s,ranked){
 function coord(target){const b=target?.closest('.cell');return b?[+b.dataset.x,+b.dataset.y]:null}function same(a,b){return a&&b&&a[0]===b[0]&&a[1]===b[1]}function preview(a,b){for(const e of $('board').children)e.classList.remove('preview');if(!a||!b)return;const dx=b[0]-a[0],dy=b[1]-a[1];if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return;for(let i=0;i<=Math.max(Math.abs(dx),Math.abs(dy));i++)$('board').children[(a[1]+Math.sign(dy)*i)*12+a[0]+Math.sign(dx)*i]?.classList.add('preview')}
 async function claim(a,b){preview(null,null);tap=null;const r=await action({action:'claim',round:state.round,start:a,end:b});if(r)notice(r.word+'  +'+r.points+' points')}
 $('board').onpointerdown=e=>{if(session.host||state?.phase!=='playing')return;const p=coord(e.target);if(!p)return;e.preventDefault();drag={start:p,end:p};$('board').setPointerCapture(e.pointerId);preview(tap||p,p)};$('board').onpointermove=e=>{if(!drag)return;const p=coord(document.elementFromPoint(e.clientX,e.clientY));if(p){drag.end=p;preview(drag.start,p)}};$('board').onpointerup=e=>{if(!drag)return;const p=coord(document.elementFromPoint(e.clientX,e.clientY))||drag.end;const a=drag.start;drag=null;if(!same(a,p)){claim(a,p)}else if(tap&&!same(tap,p)){claim(tap,p)}else{tap=p;preview(p,p)}};$('board').onpointercancel=()=>{drag=tap=null;preview(null,null)};$('board').onkeydown=e=>{if(!['Enter',' '].includes(e.key)||session.host||state?.phase!=='playing')return;const p=coord(e.target);if(!p)return;e.preventDefault();if(tap&&!same(tap,p))claim(tap,p);else{tap=p;preview(p,p)}};
-$('wordForm').onsubmit=async e=>{e.preventDefault();const word=$('word').value.trim();if(!word)return;const r=await action({action:'claim',round:state.round,word});if(r){$('word').value='';notice(r.word+'  +'+r.points+' points')}$('word').focus()};
+$('wordForm').onsubmit=async e=>{e.preventDefault();if(state?.phase!=='playing')return;const input=$('word'),word=input.value.trim();if(!word)return;input.focus({preventScroll:true});const round=state.round;const r=await action({action:'claim',round,word});if(r&&state?.round===round){if(input.value.trim()===word)input.value='';notice(r.word+'  +'+r.points+' points')}};
 // Sketch & Guess. Coordinates are normalised to a fixed drawing surface; batches keep network traffic low.
 const canvas=$('sketchCanvas'),ctx=canvas.getContext('2d'),colors=['#182234','#e54b4b','#f2a900','#2b9e61','#2782d6','#854ed1','#ffffff'];
 let inkColor=colors[0],inkRound=-1,inkRev=-1,inkDown=null,inkPending=[],inkFlight=false,inkGeneration=0;
@@ -86,7 +86,7 @@ function renderSketch(s){const d=s.sketch,playing=s.phase==='playing',artist=!!c
  $('sketchTitle').textContent=artist?'Your turn to draw':d.drawerName+' is drawing';
  $('sketchPrompt').textContent=artist?'DRAW: '+d.answer.toUpperCase():d.letters.map(n=>'_'.repeat(n)).join(' ');
  $('inkTools').hidden=!artist;$('clearInk').hidden=!playing||(!artist&&!session.host);
- $('guessForm').hidden=!playing||artist||session.host;canvas.classList.toggle('drawing',artist);
+ $('guessForm').hidden=!playing||artist||session.host;canvas.classList.toggle('drawing',artist);updateTypingViewport();
  $('sketchHint').textContent=artist?'Draw the word. No letters or numbers.':playing?'First correct guess wins 10 points.':'';
  $('sketchResult').hidden=playing||s.phase!=='finished';if(s.phase==='finished')$('sketchResult').textContent=(d.cancelled?'Artist removed. ':d.winner?d.winner+' got it! ':'Time’s up. ')+'The word was '+d.answer.toUpperCase()+'.';
 }
@@ -106,5 +106,22 @@ canvas.onpointerup=canvas.onpointercancel=e=>{if(inkDown?.id===e.pointerId)inkDo
 async function flushInk(){if(inkFlight||!canDraw()||!inkPending.length)return;inkFlight=true;const batch=inkPending.splice(0,60),round=state.round,generation=inkGeneration;const result=await action({action:'ink',round,segments:batch});inkFlight=false;if(!result&&round===state?.round&&generation===inkGeneration){inkPending=[];inkDown=null;wipe();state.sketch.ink.forEach(paint)}}
 setInterval(flushInk,100);
 $('clearInk').onclick=async()=>{inkPending=[];inkDown=null;while(inkFlight)await new Promise(r=>setTimeout(r,20));if(state?.game==='sketch'&&state.phase==='playing')await action({action:'clearInk',round:state.round})};
-$('guessForm').onsubmit=async e=>{e.preventDefault();const word=$('guessWord').value.trim();if(!word)return;$('guessWord').value='';const r=await action({action:'guess',round:state.round,word});if(r)notice(r.correct?'Correct! +10 points':'Not quite. Keep guessing!',!r.correct);$('guessWord').focus()};
+$('guessForm').onsubmit=async e=>{e.preventDefault();if(state?.phase!=='playing'||$('guessForm').hidden)return;const input=$('guessWord'),word=input.value.trim();if(!word)return;input.value='';input.focus({preventScroll:true});const round=state.round;const r=await action({action:'guess',round,word});if(r&&state?.round===round)notice(r.correct?'Correct! +10 points':'Not quite. Keep guessing!',!r.correct);};
+function updateTypingViewport(){
+ const focused=document.activeElement,typing=focused===$('guessWord')||focused===$('word'),vv=window.visualViewport;
+ const height=vv?.height||window.innerHeight,top=vv?.offsetTop||0;
+ const keyboard=typing&&window.innerHeight-height>100;
+ document.body.classList.toggle('keyboard-open',keyboard);
+ document.documentElement.style.setProperty('--visual-height',Math.round(height)+'px');
+ if(typing&&keyboard){
+  const form=focused.closest('form'),rect=form.getBoundingClientRect(),bottom=top+height;
+  if(rect.bottom>bottom-12||rect.top<top+8)form.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(focused===$('guessWord')){
+   const canvasTop=canvas.getBoundingClientRect().top;
+   document.documentElement.style.setProperty('--sketch-fit-height',Math.round(Math.max(100,bottom-Math.max(canvasTop,top+48)-18))+'px');
+  }
+ }
+}
+for(const id of ['guessWord','word']){const input=$(id);input.addEventListener('focus',()=>{updateTypingViewport();setTimeout(updateTypingViewport,250)});input.addEventListener('blur',()=>setTimeout(updateTypingViewport,100));}
+window.addEventListener('resize',updateTypingViewport);window.visualViewport?.addEventListener('resize',updateTypingViewport);window.visualViewport?.addEventListener('scroll',updateTypingViewport);
 try{const saved=JSON.parse(sessionStorage.getItem('arena-session'));if(saved)enter(saved)}catch{sessionStorage.removeItem('arena-session')}
