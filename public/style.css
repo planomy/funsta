@@ -69,3 +69,5 @@
 .start-error{color:#ff9f9f;font-size:12px;font-weight:700}.start-error:empty{display:none}
 
 .game-preview{width:100%;padding:0}.game-preview canvas{width:100%;height:auto;display:block;border-radius:12px}.play-panel:has(.game-preview:not([hidden])){padding:10px}.play-panel:has(.game-preview:not([hidden])) .notice:empty{display:none}
+
+.room{position:relative}.copy-toast{position:absolute;top:calc(100% + 8px);left:0;z-index:100;background:#203e38;color:#b7f5de;border:1px solid #4e9b85;border-radius:8px;padding:9px 13px;white-space:nowrap;font-size:13px;font-weight:750;box-shadow:0 5px 18px #0005;pointer-events:none;animation:copyToastIn .15s ease-out}.copy-toast.failed{background:#422b38;border-color:#9e5365;color:#ffc5cd}@keyframes copyToastIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.copy-toast{animation:none}}
