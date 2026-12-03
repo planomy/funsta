@@ -16,6 +16,14 @@ export function validForgeWord(word,letters){
  if(!/^[a-z]{3,16}$/.test(w)||w===source||!fits(w,source)||blocked.has(w)||(Object.hasOwn(cuss,w)&&cuss[w]===2))return false;
  return spellAU.correct(w)||spellGB.correct(w);
 }
+// Wabble uses the same classroom dictionary and profanity filtering.
+const wabbleTwo=new Set('am an as at be by do go he hi if in is it me my no of oh on or ox so to up us we'.split(' '));
+export function validWabbleWord(word){
+ if(typeof word!=='string')return false;
+ const w=word.toLowerCase();
+ if(!/^[a-z]{2,10}$/.test(w)||blocked.has(w)||(Object.hasOwn(cuss,w)&&cuss[w]===2))return false;
+ return w.length===2?wabbleTwo.has(w):spellAU.correct(w)||spellGB.correct(w);
+}
 export function makeHunt(theme, random=Math.random){const bank=[...(hunts[theme]||hunts.Wildlife)];for(let i=bank.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]]}const words=bank.slice(0,12), n=12;const dirs=[[1,0],[0,1],[1,1],[-1,1],[-1,0],[0,-1],[-1,-1],[1,-1]];for(let attempt=0;attempt<50;attempt++){const grid=Array.from({length:n},()=>Array(n).fill(''));const positions={};let success=true;for(const word of [...words].sort((a,b)=>b.length-a.length)){let placed=false;for(let tries=0;tries<400;tries++){const x=Math.floor(random()*n),y=Math.floor(random()*n),[dx,dy]=dirs[Math.floor(random()*8)];const cells=[...word].map((_,i)=>[x+i*dx,y+i*dy]);if(cells.every(([cx,cy],i)=>cx>=0&&cx<n&&cy>=0&&cy<n&&(!grid[cy][cx]||grid[cy][cx]===word[i]))){cells.forEach(([cx,cy],i)=>grid[cy][cx]=word[i]);positions[word]=cells;placed=true;break;}}if(!placed){success=false;break}}if(success){for(const row of grid)for(let i=0;i<n;i++)if(!row[i])row[i]=String.fromCharCode(65+Math.floor(random()*26));return{grid,words,positions}}}throw Error('Could not generate puzzle');}
 export function selectedWord(grid, start, end){if(!Array.isArray(start)||!Array.isArray(end)||start.length!==2||end.length!==2)return null;const [x,y]=start,[ex,ey]=end,n=grid.length;if(![x,y,ex,ey].every(v=>Number.isInteger(v)&&v>=0&&v<n))return null;const dx=ex-x,dy=ey-y;if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return null;const count=Math.max(Math.abs(dx),Math.abs(dy))+1;const cells=Array.from({length:count},(_,i)=>[x+i*Math.sign(dx),y+i*Math.sign(dy)]);return {word:cells.map(([cx,cy])=>grid[cy][cx]).join(''),cells};}
 
