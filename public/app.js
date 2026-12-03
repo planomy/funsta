@@ -202,6 +202,8 @@ function renderSketch(s){const d=s.sketch,playing=s.phase==='playing',artist=!!c
  $('guessForm').hidden=!playing||artist||session.host;canvas.classList.toggle('drawing',artist);updateTypingViewport();
  $('sketchHint').textContent=artist?'Draw the word. No letters or numbers.':playing?'First correct guess wins 10 points.':'';
  $('sketchResult').hidden=playing||s.phase!=='finished';if(s.phase==='finished')$('sketchResult').textContent=(d.cancelled?'Artist removed. ':d.winner?d.winner+' got it! ':'Time’s up. ')+'The word was '+d.answer.toUpperCase()+'.';
+ const quick=$('sketchQuickBonus');quick.hidden=playing||!d.quick||(!session.host&&s.me!==d.drawerId&&s.me!==d.guesserId);
+ if(!quick.hidden)quick.textContent=session.host?'⚡ QUICK GUESS +5 · CLEAR COMMUNICATOR +3':s.me===d.drawerId?'🎨 CLEAR COMMUNICATOR! +3 bonus points':'⚡ QUICK GUESS! +5 bonus points';
 }
 function receiveInk(d){if(state?.game!=='sketch'||d.round!==state.round||d.rev<=inkRev)return;
  if(d.rev!==inkRev+1){stream.close();enter(session);return}
@@ -545,12 +547,13 @@ function rollKabootPoints(key,points){
  const reel=$('kabootNumberReel'),earned=$('kabootEarned');
  kabootPointsAnimation?.cancel();kabootPointsAnimation=null;
  earned.setAttribute('aria-label',points+' points earned');
- const final=Math.max(0,Math.min(20,points));
+ const final=Math.max(0,Math.floor(points));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(reduced||final===0||!reel.animate){reel.replaceChildren(el('span','',String(final)));reel.style.transform='none';return}
- reel.replaceChildren(...Array.from({length:final+1},(_,i)=>el('span','',String(i))));
- reel.style.transform='translateY(-'+final+'em)';
- kabootPointsAnimation=reel.animate([{transform:'translateY(0)'},{transform:'translateY(-'+final+'em)'}],{duration:950,easing:'cubic-bezier(.12,.65,.18,1)'});
+ const steps=Math.min(final,24);
+ reel.replaceChildren(...Array.from({length:steps+1},(_,i)=>el('span','',String(Math.round(i*final/steps)))));
+ reel.style.transform='translateY(-'+steps+'em)';
+ kabootPointsAnimation=reel.animate([{transform:'translateY(0)'},{transform:'translateY(-'+steps+'em)'}],{duration:950,easing:'cubic-bezier(.12,.65,.18,1)'});
 }
 function renderKaboot(s){
  const q=s.kaboot,key=s.code+':'+s.round+':'+q.index,isNew=key!==kabootKey,changed=isNew||q.phase!==kabootPhase;
@@ -566,6 +569,9 @@ function renderKaboot(s){
  }
  $('kabootResult').hidden=!revealed||session.host||!me;$('kabootHostResult').hidden=!revealed||!session.host;
  if(revealed&&me&&!session.host){const result=$('kabootResult');result.classList.toggle('is-correct',me.correct);result.classList.toggle('is-incorrect',!me.correct);rollKabootPoints(key,me.points)}
+ const awards=$('kabootAwards'),showAwards=revealed&&!session.host&&!!me?.awards?.length;
+ awards.hidden=!showAwards;
+ if(showAwards&&awards.dataset.key!==key){awards.dataset.key=key;const symbols={lightning:'⚡',fire:'🔥',genius:'🧠',comeback:'🚀',perfect:'👑'};awards.replaceChildren(...me.awards.map(a=>{const item=el('div','kaboot-award');item.append(el('span','',symbols[a.kind]||'★'),el('strong','',a.label),el('b','','+'+a.points));return item}))}
  if(revealed&&session.host)$('kabootHostResult').textContent=(q.distribution?.[q.correct]||0)+' / '+q.playerCount+' correct';
  $('kabootExplanation').hidden=!session.host||!revealed||!q.explanation;$('kabootExplanation').textContent=q.explanation||'';
  $('kabootHostActions').hidden=!session.host||s.phase!=='playing';$('kabootReveal').hidden=!active;$('kabootNext').hidden=active;$('kabootNext').textContent=q.index+1===q.count?'FINISH QUIZ':'NEXT QUESTION →';
