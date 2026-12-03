@@ -46,7 +46,7 @@ test('board uses private misses and dark blue fills, not incoming miss markers',
  const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('./public/app.js',import.meta.url),'utf8');
  const draw=app.slice(app.indexOf('function drawPickles(){'),app.indexOf('function pPoint('));
  assert.ok(draw.includes("misses=new Set(p.misses||[])"));
- assert.ok(draw.includes("misses.has(c)?((x+y)%2?'#102b40':'#123047')"));
+ assert.ok(draw.includes("misses.has(c)?((x+y)%2?'#0b1e30':'#0d2336')"));
  assert.ok(!draw.includes('incoming.has(c)'));
  assert.ok(!draw.includes('#34383f'));
 });
