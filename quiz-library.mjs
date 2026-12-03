@@ -498,6 +498,254 @@ const seeds=[
         }
       ]
     }
+  },
+  {
+    "id": "aussie-general",
+    "quiz": {
+      "title": "How Aussie Are You? Ultimate Australia Quiz",
+      "questions": [
+        {
+          "question": "What do Australians usually mean when they say 'Maccas'?",
+          "options": [
+            "McDonald's",
+            "Macaroni",
+            "Macadamia nuts",
+            "Macquarie Bank"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Maccas is the Australian nickname for McDonald's."
+        },
+        {
+          "question": "Which famous Australian beach is featured in the television show Bondi Rescue?",
+          "options": [
+            "Surfers Paradise",
+            "Bondi Beach",
+            "Noosa Main Beach",
+            "Manly Beach"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "Bondi Rescue follows lifeguards working at Sydney's famous Bondi Beach."
+        },
+        {
+          "question": "What is the name of Bluey's little sister?",
+          "options": [
+            "Muffin",
+            "Chilli",
+            "Bingo",
+            "Coco"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Bingo is Bluey's younger sister."
+        },
+        {
+          "question": "Which Australian food is a sponge cake covered in chocolate and coconut?",
+          "options": [
+            "Pavlova",
+            "Anzac biscuit",
+            "Vanilla slice",
+            "Lamington"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Lamingtons are sponge cakes coated in chocolate and coconut."
+        },
+        {
+          "question": "Which two states compete in rugby league's State of Origin?",
+          "options": [
+            "Victoria and Tasmania",
+            "Queensland and New South Wales",
+            "Western Australia and Queensland",
+            "South Australia and Victoria"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "The Queensland Maroons compete against the New South Wales Blues."
+        },
+        {
+          "question": "If an Australian says they are going to the servo, where are they going?",
+          "options": [
+            "A service station",
+            "A supermarket",
+            "A swimming pool",
+            "A restaurant"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Servo is Australian slang for a service station."
+        },
+        {
+          "question": "In which Australian city would you find the famous Opera House?",
+          "options": [
+            "Brisbane",
+            "Melbourne",
+            "Perth",
+            "Sydney"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "The Sydney Opera House is one of Australia's most famous landmarks."
+        },
+        {
+          "question": "What type of animal is the Australian television character Bluey?",
+          "options": [
+            "A dingo",
+            "A border collie",
+            "A blue heeler",
+            "A dalmatian"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Bluey is an Australian cattle dog, also known as a blue heeler."
+        },
+        {
+          "question": "What is the name of Australia's national women's soccer team?",
+          "options": [
+            "The Diamonds",
+            "The Matildas",
+            "The Opals",
+            "The Wallaroos"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "The Matildas represent Australia in international women's football."
+        },
+        {
+          "question": "What would you traditionally find inside a Caramello Koala?",
+          "options": [
+            "Caramel",
+            "Strawberry jam",
+            "Peanut butter",
+            "Marshmallow"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Caramello Koalas contain smooth caramel surrounded by milk chocolate."
+        },
+        {
+          "question": "What is the capital city of Australia?",
+          "options": [
+            "Sydney",
+            "Melbourne",
+            "Canberra",
+            "Brisbane"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "Canberra is Australia's capital city."
+        },
+        {
+          "question": "What is the Australian nickname for the afternoon?",
+          "options": [
+            "Brekkie",
+            "Smoko",
+            "Sunnies",
+            "Arvo"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Arvo is a common Australian abbreviation for afternoon."
+        },
+        {
+          "question": "Which famous Australian tourist attraction is a massive natural sandstone rock in the Northern Territory?",
+          "options": [
+            "Uluru",
+            "The Twelve Apostles",
+            "Wave Rock",
+            "Mount Kosciuszko"
+          ],
+          "correct": 0,
+          "seconds": 20,
+          "explanation": "Uluru is a giant sandstone formation and a sacred place for the Anangu people."
+        },
+        {
+          "question": "In Australian rules football, how many points is a goal worth?",
+          "options": [
+            "Three",
+            "Six",
+            "Four",
+            "Five"
+          ],
+          "correct": 1,
+          "seconds": 20,
+          "explanation": "A goal in AFL is worth six points, while a behind is worth one."
+        },
+        {
+          "question": "Which Australian children's entertainment group is famous for wearing colourful skivvies?",
+          "options": [
+            "Hi-5",
+            "The Kid LAROI",
+            "The Wiggles",
+            "The Veronicas"
+          ],
+          "correct": 2,
+          "seconds": 15,
+          "explanation": "The Wiggles are famous for their colourful outfits and children's songs."
+        },
+        {
+          "question": "What is traditionally sprinkled over fairy bread?",
+          "options": [
+            "Chocolate chips",
+            "Coconut",
+            "Icing sugar",
+            "Hundreds and thousands"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Fairy bread is made with bread, butter or margarine, and colourful hundreds and thousands."
+        },
+        {
+          "question": "Which Australian state is home to the Great Barrier Reef?",
+          "options": [
+            "Western Australia",
+            "Queensland",
+            "Tasmania",
+            "New South Wales"
+          ],
+          "correct": 1,
+          "seconds": 15,
+          "explanation": "The Great Barrier Reef stretches along the Queensland coast."
+        },
+        {
+          "question": "If someone tells you to bring your togs, what should you bring?",
+          "options": [
+            "Your swimwear",
+            "Your sunglasses",
+            "Your shoes",
+            "Your football"
+          ],
+          "correct": 0,
+          "seconds": 15,
+          "explanation": "Togs is a common Queensland term for swimming costumes."
+        },
+        {
+          "question": "What is the nickname of Australia's national men's rugby union team?",
+          "options": [
+            "The Socceroos",
+            "The Kangaroos",
+            "The Wallabies",
+            "The Boomers"
+          ],
+          "correct": 2,
+          "seconds": 20,
+          "explanation": "The Wallabies represent Australia in international men's rugby union."
+        },
+        {
+          "question": "Which Australian theme park is famous for its Batman, Superman and other movie-themed attractions?",
+          "options": [
+            "Dreamworld",
+            "Sea World",
+            "Wet'n'Wild",
+            "Warner Bros. Movie World"
+          ],
+          "correct": 3,
+          "seconds": 15,
+          "explanation": "Warner Bros. Movie World on the Gold Coast features rides and attractions based on famous movie characters."
+        }
+      ]
+    }
   }
 ];
 for(const entry of seeds)entry.quiz=validateQuiz(entry.quiz);
