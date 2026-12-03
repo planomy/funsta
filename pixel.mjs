@@ -1,11 +1,12 @@
-import {randomBytes,createHash} from 'node:crypto';
+import {randomBytes,createHash,randomInt} from 'node:crypto';
 export const PIXEL_SIZE=24,PIXEL_PALETTE=['#ffffff','#121827','#475569','#94a3b8','#d9dce4','#f5deb3','#8b552f','#e63946','#f68b43','#ffd166','#a6d64b','#38a169','#0e7490','#38bdf8','#3659cf','#854ed1','#e879c6','#f6a9a9','#713c2b','#164e38'];
 const blank='0'.repeat(PIXEL_SIZE**2),valid=/^[0-9a-j]{576}$/;
+const challenges=['A pineapple','A robot wearing sunglasses','A koala','A rocket','A dragon','A pirate ship','A tropical fish','A monster','A castle','A sunset','A cactus','A penguin','A volcano','A butterfly','A space alien','A treasure chest'];
+const entry=()=>({key:randomBytes(12).toString('hex'),art:blank,rev:0,submitted:false});
+export function joinPixel(g,id,now=Date.now()){if(g.phase==='draw'&&now<g.deadline&&!g.entries.has(id))g.entries.set(id,entry())}
 export function newPixel(ids,prompt,duration,now=Date.now()){
- const title=String(prompt||'').trim().slice(0,100);
- if(!title)throw Error('Enter a drawing challenge');
- if(ids.length<2)throw Error('At least two connected students are needed');
- return {phase:'draw',prompt:title,deadline:now+Math.min(600,Math.max(30,Number(duration)||180))*1000,entries:new Map(ids.map(id=>[id,{key:randomBytes(12).toString('hex'),art:blank,rev:0,submitted:false}])),votes:new Map(),gallery:[],winners:[]}
+ const title=String(prompt||'').trim().slice(0,100)||challenges[randomInt(challenges.length)];
+ return {phase:'draw',prompt:title,deadline:now+Math.min(600,Math.max(30,Number(duration)||180))*1000,entries:new Map(ids.map(id=>[id,entry()])),votes:new Map(),gallery:[],winners:[]}
 }
 export function savePixel(g,id,art,rev,submit=false,now=Date.now()){
  const e=g.entries.get(id);
