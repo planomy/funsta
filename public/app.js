@@ -632,12 +632,48 @@ function barnRect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);
 function barnOval(c,x,y,rx,ry,fill,stroke){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
 function barnShade(c,x,y,h,top,bottom){const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
 const barnLawnArt=new Image();
+function drawBarnTerrain(c,arena){
+ if(arena==='orchard'){
+  c.fillStyle=barnShade(c,0,0,800,'#a7c987','#6caa69');c.fillRect(0,0,1200,800);
+  // Mown orchard lanes, with soft green rows running across the entire field.
+  for(let y=55;y<800;y+=125){
+   c.fillStyle='#c7d99a55';c.fillRect(16,y,1168,35);
+   c.fillStyle='#477a4640';c.fillRect(16,y+35,1168,7);
+   for(let x=24;x<1180;x+=34){barnOval(c,x,y+15+(x%7),5,2,'#e6e5ad40')}
+  }
+  for(let i=0;i<1800;i++){const x=18+(i*137.317)%1164,y=18+(i*93.731)%764;barnOval(c,x,y,1+i%3,1,i%3?'#427a4630':'#f2efbd55')}
+  for(let i=0;i<38;i++){const x=25+(i*173.23)%1150,y=25+(i*99.67)%750;barnOval(c,x,y,3,2,'#f5dbab80')}
+ }else{
+  c.fillStyle=barnShade(c,0,0,800,'#e0c389','#b58c54');c.fillRect(0,0,1200,800);
+  // Broad, low-contrast harvested wheat rows. These are passable scenery.
+  for(let x=20;x<1180;x+=38){
+   c.fillStyle='#8d633733';c.fillRect(x,16,9,768);
+   c.fillStyle='#f9db9e65';c.fillRect(x+10,16,4,768);
+   for(let y=24;y<780;y+=24){const yy=y+(x%13);c.strokeStyle='#9b6f3b88';c.lineWidth=1.3;c.beginPath();c.moveTo(x+18,yy+5);c.lineTo(x+20,yy-2);c.lineTo(x+24,yy-5);c.moveTo(x+20,yy-2);c.lineTo(x+16,yy-6);c.stroke()}
+  }
+  for(let i=0;i<2200;i++){const x=18+(i*127.131)%1164,y=18+(i*89.317)%764;c.fillStyle=i%3?'#865f3220':'#fff0b65a';c.fillRect(x,y,2+i%4,1)}
+ }
+}
+function drawOrchardTrees(c,x,y,w,h){
+ // Each canopy stays inside its rectangular collision footprint.
+ barnRect(c,x,y,w,h,12,'#6b8a4d','#53733e');
+ const count=w>120?4:2,span=w/count;
+ for(let n=0;n<count;n++){
+  const cx=x+span*(n+.5),cy=y+h*.48,rx=Math.min(span*.48,h*.42),ry=Math.min(h*.43,span*.49);
+  barnOval(c,cx+2,cy+4,rx,ry,'#244d2d66');
+  barnOval(c,cx,cy,rx,ry,'#315f39','#315a32');
+  barnOval(c,cx-rx*.22,cy-ry*.15,rx*.73,ry*.77,'#568c48');
+  barnOval(c,cx+rx*.22,cy-ry*.1,rx*.62,ry*.67,'#6ca84e');
+  barnOval(c,cx-rx*.25,cy-ry*.38,rx*.42,ry*.35,'#87bb60');
+  for(let j=0;j<6;j++){const a=j*2.4+n*.7,xx=cx+Math.cos(a)*rx*.62,yy=cy+Math.sin(a)*ry*.61;barnOval(c,xx,yy,3.6,3.6,'#b92d30');barnOval(c,xx-1,yy-1,1.6,1.4,'#f48c71')}
+ }
+}
 function drawBarnField(c,arena='farm'){
  const colors=arena==='orchard'?['#8ebf68','#9bc978','#90bd6a']:arena==='harvest'?['#c0c77a','#cbd286','#bcc476']:['#9cc66b','#a5cd75','#98c26a'];c.fillStyle=colors[0];c.fillRect(0,0,1200,800);
- if(barnLawnArt.complete&&barnLawnArt.naturalWidth){const iw=barnLawnArt.naturalWidth,ih=barnLawnArt.naturalHeight;c.drawImage(barnLawnArt,iw*.21,ih*.25,iw*.49,ih*.46,0,0,1200,800);c.fillStyle=arena==='harvest'?'#c6b45630':'#70a04420';c.fillRect(0,0,1200,800)}else{for(let y=0;y<800;y+=80){c.fillStyle=(y/80)%2?colors[2]:colors[1];c.fillRect(0,y,1200,80)}}
+ if(arena!=='farm'){drawBarnTerrain(c,arena)}else if(barnLawnArt.complete&&barnLawnArt.naturalWidth){const iw=barnLawnArt.naturalWidth,ih=barnLawnArt.naturalHeight;c.drawImage(barnLawnArt,iw*.21,ih*.25,iw*.49,ih*.46,0,0,1200,800);c.fillStyle=arena==='harvest'?'#c6b45630':'#70a04420';c.fillRect(0,0,1200,800)}else{for(let y=0;y<800;y+=80){c.fillStyle=(y/80)%2?colors[2]:colors[1];c.fillRect(0,y,1200,80)}}
  const edge=c.createRadialGradient(600,400,200,600,400,710);edge.addColorStop(0,'#b7d87000');edge.addColorStop(1,'#294d234d');c.fillStyle=edge;c.fillRect(0,0,1200,800);
- for(let i=0;i<280;i++){const x=24+(i*137.31)%1152,y=24+(i*83.71)%752;c.strokeStyle='#659c4540';c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(x-4,y-4);c.lineTo(x,y);c.lineTo(x+4,y-7);c.moveTo(x,y);c.lineTo(x,y-8);c.stroke()}
- for(let i=0;i<20;i++){const x=35+(i*151.7)%1130,y=35+(i*123.1)%730;for(let k=0;k<5;k++){const a=k*Math.PI*2/5;barnOval(c,x+Math.cos(a)*3,y+Math.sin(a)*3,2.5,2.5,'#fff7c9')}barnOval(c,x,y,2,2,'#e5a83b')}
+ if(arena!=='harvest')for(let i=0;i<280;i++){const x=24+(i*137.31)%1152,y=24+(i*83.71)%752;c.strokeStyle='#659c4540';c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(x-4,y-4);c.lineTo(x,y);c.lineTo(x+4,y-7);c.moveTo(x,y);c.lineTo(x,y-8);c.stroke()}
+ if(arena!=='harvest')for(let i=0;i<20;i++){const x=35+(i*151.7)%1130,y=35+(i*123.1)%730;for(let k=0;k<5;k++){const a=k*Math.PI*2/5;barnOval(c,x+Math.cos(a)*3,y+Math.sin(a)*3,2.5,2.5,'#fff7c9')}barnOval(c,x,y,2,2,'#e5a83b')}
  // Static scenery only, baked into the existing field canvas.
  for(let i=0;i<4200;i++){const x=19+(i*173.312)%1162,y=19+(i*91.711)%762;c.fillStyle=i%3?'#416e2910':'#fffac51c';c.fillRect(x,y,2+i%3,1+i%2)}
  for(let i=0;i<10;i++){const y=40+i*80; c.fillStyle='#e0ef9d12';c.fillRect(18,y,1164,2)}
@@ -660,6 +696,8 @@ function drawBarnField(c,arena='farm'){
    for(const [xx,yy] of [[x+27,y+h-32],[x+44,y+h-23],[x+w-35,y+28]]){barnOval(c,xx,yy,11,8,'#497d35','#2d6332');barnOval(c,xx-1,yy-1,9,6,'#80ad47');c.fillStyle='#286d79';c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+10,yy-4);c.lineTo(xx+11,yy+2);c.closePath();c.fill()}
    for(let i=0;i<7;i++){const a=i*Math.PI*2/7;barnOval(c,x+27+Math.cos(a)*5,y+h-34+Math.sin(a)*4,3,4,'#f4c5d4')}barnOval(c,x+27,y+h-34,3,3,'#ffdf7c');c.restore();
    for(let i=0;i<7;i++){const xx=x+w-12-i*3,yy=y+h-10;c.strokeStyle=i%2?'#597b36':'#89a34b';c.lineWidth=3;c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(xx+3,yy-17,xx-5+i,yy-25-i%3*4);c.stroke();if(i%3===0)barnOval(c,xx-5+i,yy-27-i%3*4,3,6,'#8c5734')}
+  }else if(arena==='orchard'){
+   drawOrchardTrees(c,x,y,w,h);
   }else{
    // Render straw bundles rather than flat blocks. All detail is baked once.
    barnRect(c,x,y,w,h,9,barnShade(c,x,y,h,'#edc56b','#986326'),'#805021');
@@ -717,7 +755,7 @@ let barnPickerKey='',barnAudio=null,barnSoundOn=false,barnRushSound=false,barnLa
 function renderBarnPicker(s){const open=!session.host&&s.barnSetup&&s.phase!=='playing';$('barnPicker').hidden=!open;if(!open)return;const me=s.players.find(p=>p.id===s.me),kind=me?.barnKind??null,key=s.code+':'+kind;if(key===barnPickerKey&&$('barnChoices').children.length)return;barnPickerKey=key;$('barnChoices').replaceChildren();barnAnimalNames.forEach((name,i)=>{const b=el('button','barn-choice'+(kind===i?' selected':''));b.type='button';b.setAttribute('aria-pressed',String(kind===i));b.append(barnAnimalThumb(i),el('span','',name));b.onclick=async()=>{const r=await action({action:'barnChoose',kind:i});if(r)$('barnChoiceStatus').textContent=name+' selected'};$('barnChoices').append(b)});$('barnChoiceStatus').textContent=kind===null?'Random animal if you don’t choose.':barnAnimalNames[kind]+' selected'}
 function barnTone(notes,volume=.035){if(!barnSoundOn||!barnAudio||barnAudio.state!=='running')return;let at=barnAudio.currentTime;for(const [freq,d] of notes){const osc=barnAudio.createOscillator(),gain=barnAudio.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(volume,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+d);osc.connect(gain);gain.connect(barnAudio.destination);osc.start(at);osc.stop(at+d+.01);at+=d}}
 $('barnSound').onclick=async()=>{try{if(!barnAudio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;barnAudio=new AC()}barnSoundOn=!barnSoundOn;if(barnSoundOn)await barnAudio.resume();else await barnAudio.suspend();$('barnSound').textContent=barnSoundOn?'🔊':'🔇';$('barnSound').setAttribute('aria-pressed',String(barnSoundOn))}catch{barnSoundOn=false}};
-$('barnArena').onchange=()=>{if(session?.host&&game==='barn')drawGamePreview('barn')};
+$('barnArena').onchange=()=>{if(session?.host&&game==='barn')refreshLobbyArt('barn')};
 function barnLabel(name){let img=barnLabelCache.get(name);if(img)return img;const cv=document.createElement('canvas'),ctx=cv.getContext('2d');ctx.font='700 12px system-ui';const w=Math.ceil(Math.min(130,ctx.measureText(name).width))+12;cv.width=w*2;cv.height=36;ctx.scale(2,2);barnRect(ctx,0,0,w,18,6,'#263a27de');ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(name,w/2,9,w-10);if(barnLabelCache.size>=100)barnLabelCache.clear();barnLabelCache.set(name,cv);return cv}
 function barnPop(id,label,color,duration=900,tag=false){const p=barnVisual.get(id);if(!p)return;barnEffects.push({id,x:p.x,y:p.y,label,color,at:performance.now(),duration,tag});if(barnEffects.length>64)barnEffects.splice(0,barnEffects.length-64)}
 const barnSpark=barnSprite(24,c=>{c.fillStyle='#fff9b5';c.beginPath();c.moveTo(0,-10);c.quadraticCurveTo(1,-1,10,0);c.quadraticCurveTo(1,1,0,10);c.quadraticCurveTo(-1,1,-10,0);c.quadraticCurveTo(-1,-1,0,-10);c.fill()});
