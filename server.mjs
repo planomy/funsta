@@ -48,13 +48,36 @@ function sketchMove(a,b){const r=a.r,d=r.sketch,p=a.player,drawer=p?.id===d.draw
  if(artist)r.events.unshift({id:token(),name:artist.name,word:quick?'CLEAR COMMUNICATOR':'artist bonus',points:artistPoints,color:artist.color});
  r.phase='finished';send(r);return{ok:true,correct:true,points:guessPoints}
 }
-function snapshot(r,auth){return{wabble:r.game==='wabble'?wabbleView(r.wabble,auth.player?.id,r.phase==='finished',new Map([...r.players.values()].map(p=>[p.id,p.name])),auth.host):null,selectedGame:r.selectedGame||r.game,selecting:r.phase==='lobby'||!!r.selecting,barnSetup:!!r.barnSetup,barn:r.game==='barn'&&r.barn?viewBarn(r.barn):null,kaboot:r.game==='kaboot'?kabootView(r.kaboot,auth.player?.id,auth.host):null,pixel:r.game==='pixel'?pixelView(r.pixel,auth.player?.id,new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
+function snapshot(r,auth){return{championship:r.championship?{id:r.championship.id,startsAt:r.championship.startsAt,top:r.championship.top,ranking:auth.host?r.championship.ranking:undefined,personal:auth.host?null:r.championship.ranking.find(p=>p.id===auth.player.id)||null}:null,wabble:r.game==='wabble'?wabbleView(r.wabble,auth.player?.id,r.phase==='finished',new Map([...r.players.values()].map(p=>[p.id,p.name])),auth.host):null,selectedGame:r.selectedGame||r.game,selecting:r.phase==='lobby'||!!r.selecting,barnSetup:!!r.barnSetup,barn:r.game==='barn'&&r.barn?viewBarn(r.barn):null,kaboot:r.game==='kaboot'?kabootView(r.kaboot,auth.player?.id,auth.host):null,pixel:r.game==='pixel'?pixelView(r.pixel,auth.player?.id,new Map([...r.players.values()].map(p=>[p.id,p.name]))):null,pickle:r.game==='pickle'?battleView(r.pickle,auth.player?.id):null,topics:gameTopics,sketchComplete:!!r.sketchComplete,sketch:sketchView(r,auth),code:r.code,phase:r.phase,game:r.game,theme:r.theme,mode:r.mode,endsAt:r.endsAt,round:r.round,grid:r.puzzle?.grid,words:r.puzzle?.words,letters:r.game==='forge'?r.theme:null,claims:r.claims,players:[...r.players.values()].map(p=>({...publicPlayer(p),...(r.game==='pickle'?fleetStats(r.pickle,p.id):{}),...(auth.player?.id===p.id?{found:p.found}:{})})),events:r.events.slice(0,6),me:auth.host?null:auth.player.id,host:auth.host,serverNow:Date.now()};}
 function send(r){if(r.phase==='playing'){r.selectedGame=r.game;r.selecting=false}if(r.game==='kaboot')creditKaboot(r);if(r.game==='pixel')awardPixel(r);r.last=Date.now();for(const c of r.clients){if(!c.res.destroyed){if(c.res.writableLength>256000){c.res.destroy();continue}c.res.write('data: '+JSON.stringify(snapshot(r,c.auth))+'\n\n')}}}
 function finish(r){if(r.game==='barn'&&r.phase==='playing')return false;if(r.game==='kaboot'&&r.phase==='playing'){if(!advanceKaboot(r.kaboot))return false;r.endsAt=r.kaboot.deadline;return true}if(r.game==='pixel'&&r.phase==='playing'){if(!advancePixel(r.pixel))return false;r.endsAt=r.pixel.deadline;if(r.pixel.phase==='finished')r.phase='finished';return true}if(r.game==='pickle'&&r.phase==='playing'){if(!advanceBattle(r.pickle,Date.now()))return false;r.endsAt=r.pickle.deadline;if(r.pickle.phase==='finished')r.phase='finished';return true}if(r.phase==='playing'&&Date.now()>=r.endsAt){r.phase='finished';return true}return false;}
 function authRoom(body){const r=rooms.get(String(body.code));if(!r)throw Error('Room not found. Ask your teacher for the code.');if(body.token===r.host)return{r,host:true};const player=r.players.get(body.token);if(!player)throw Error('Join the room again.');return{r,host:false,player};}
 function reply(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
 async function body(req){let s='';for await(const c of req){s+=c;if(s.length>100000)throw Error('Request too large')}return JSON.parse(s||'{}')}
 function handleAction(b){const a=authRoom(b),r=a.r;if(finish(r))send(r);
+if(b.action==='crownChampions'){
+ if(!a.host)throw Error('Teacher only');
+ if(r.championship)return {ok:true};
+ if(!r.players.size)throw Error('No players to crown yet');
+ if(r.game==='kaboot')creditKaboot(r);
+ if(r.game==='pixel')awardPixel(r);
+ const ranking=[...r.players.values()].map(p=>({id:p.id,name:p.name,total:p.total||0})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+ const top=[];let place=0,previous=null;
+ for(const p of ranking){if(p.total!==previous){place++;previous=p.total}p.place=place;if(p.total>0&&place<=3){if(!top[place-1])top[place-1]={place,total:p.total,names:[]};top[place-1].names.push(p.name)}}
+ r.championship={id:token(),startsAt:Date.now()+700,top,ranking};
+ r.phase='championship';r.endsAt=null;send(r);return{ok:true};
+}
+if(b.action==='replayChampions'){
+ if(!a.host||!r.championship)throw Error('Teacher only');
+ r.championship.id=token();r.championship.startsAt=Date.now()+700;send(r);return{ok:true};
+}
+if(b.action==='newTournament'){
+ if(!a.host||!r.championship)throw Error('Teacher only');
+ r.championship=null;r.phase='lobby';r.game=r.selectedGame='hunt';r.theme='Wildlife';r.mode='race';r.selecting=true;r.barnSetup=false;r.sketchComplete=false;r.barn=r.wabble=r.sketch=r.pickle=r.pixel=r.kaboot=r.puzzle=null;r.claims={};r.events=[];r.round++;r.endsAt=null;
+ for(const p of r.players.values()){p.score=0;p.total=0;p.found=[];p.lastMove=0;p.barnBase=0}
+ send(r);return{ok:true};
+}
+if(r.championship)throw Error('The tournament has ended');
 if(b.action==='removePlayer'){
  if(!a.host)throw Error('Teacher only');
  const entry=[...r.players.entries()].find(([,p])=>p.id===b.playerId);
