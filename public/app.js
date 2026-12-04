@@ -18,7 +18,7 @@ const apiBase=location.origin==='https://planomy.github.io'?'https://funsta-prod
 async function api(endpoint,body){const r=await fetch(apiBase+'/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
 async function action(body){try{return await api('action',{...session,...body})}catch(e){notice(e.message,true);return null}}
 function notice(text,bad=false){$('notice').textContent=text;$('notice').classList.toggle('bad',bad);clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{$('notice').textContent=''},3200)}
-function exitRoom(message){clearTimeout(copyToastTimer);$('copyToast').hidden=true;$('copyToast').textContent='';if(stream)stream.close();sessionStorage.removeItem('arena-session');session=null;state=null;inkPending=[];inkDown=null;renderedRound=-1;$('players').replaceChildren();$('celebration').hidden=true;$('finalCountdown').hidden=true;celebratedRound=null;lastCountdown=0;$('arena').hidden=true;$('entrance').hidden=false;$('connection').textContent='READY TO PLAY';$('entryError').textContent=message;}
+function exitRoom(message){resetChampionshipView();clearTimeout(copyToastTimer);$('copyToast').hidden=true;$('copyToast').textContent='';if(stream)stream.close();sessionStorage.removeItem('arena-session');session=null;state=null;inkPending=[];inkDown=null;renderedRound=-1;$('players').replaceChildren();$('celebration').hidden=true;$('finalCountdown').hidden=true;celebratedRound=null;lastCountdown=0;$('arena').hidden=true;$('entrance').hidden=false;$('connection').textContent='READY TO PLAY';$('entryError').textContent=message;}
 function resumeKey(code,name){return 'funsta-resume:'+code+':'+String(name).trim().slice(0,24).toLowerCase()}
 function rememberedToken(code,name){try{return localStorage.getItem(resumeKey(code,name))||undefined}catch{return undefined}}
 function rememberPlayer(s,name){if(s.host||!name)return;try{localStorage.setItem(resumeKey(s.code,name),s.token)}catch{}}
@@ -45,7 +45,7 @@ let selectionSeq=0;function nextGameSelectionSeq(){selectionSeq=Math.max(selecti
 function setGame(g){game=g;highlightGameCards($('hostGames'),g,true);$('theme').replaceChildren(...topics[g].map(t=>{const o=el('option','',t);o.value=t;return o}));$('modeLabel').hidden=g!=='forge';$('duration').closest('label').hidden=g==='pickle'||g==='kaboot'||g==='barn';$('theme').closest('label').hidden=g==='pickle'||g==='pixel'||g==='kaboot'||g==='barn'||g==='wabble';$('pixelPromptLabel').hidden=g!=='pixel';$('barnArenaLabel').hidden=g!=='barn';$('startError').textContent='';if(g==='sketch')$('duration').value='60';if(g==='wabble')$('duration').value='180';$('start').textContent=g==='kaboot'?'START QUIZ':g==='sketch'&&state?.game==='sketch'&&state.phase==='finished'&&!state.sketchComplete?'NEXT ARTIST':'START ROUND';syncKabootSetupActions();}function chooseHostGame(g){if(!session?.host||!state||state.phase==='playing')return;setGame(g);previewRequested=true;syncGamePreview();action({action:'selectGame',game:g,seq:nextGameSelectionSeq()})}
 $('chooseGame').onclick=()=>{if(!session?.host||!state||state.phase==='playing')return;hostGalleryOpen=!hostGalleryOpen;renderHostGallery(state)};
 $('start').onclick=async()=>{if(!session?.host||(game==='kaboot'&&!kabootValidated))return;$('startError').textContent='';$('start').disabled=true;try{await api('action',{...session,action:'start',game,theme:$('theme').value,prompt:$('pixelPrompt').value,duration:+$('duration').value,arena:$('barnArena').value,mode:$('mode').value,...(game==='kaboot'?{quiz:kabootValidated}: {})})}catch(e){$('startError').textContent=e.message;syncKabootSetupActions()}};$('end').onclick=()=>action({action:'end'});$('finishSketch').onclick=()=>{if(confirm('Finish the drawing game and celebrate the winners?'))action({action:'finishSketch'})};
-function render(){const s=state;if(!s)return;const wasPlaying=render.lastPhase==='playing';render.lastPhase=s.phase;const playing=s.phase==='playing',finished=s.phase==='finished';$('title').textContent=s.phase==='lobby'?'Waiting for players':({hunt:'Word Hunt',forge:'Word Forge',sketch:'Sketch & Guess',pickle:'Pickle Panic',pixel:'Pixel Party',kaboot:'Kaboot!',barn:'Barnyard Bandits',wabble:'Wabble!'}[s.game])+' · '+s.theme;$('lobby').hidden=s.phase!=='lobby';$('barn').hidden=s.phase==='lobby'||s.game!=='barn';$('wabble').hidden=s.phase==='lobby'||s.game!=='wabble';$('arena').classList.toggle('barn-active',s.game==='barn'&&s.phase!=='lobby');$('hunt').hidden=s.phase==='lobby'||s.game!=='hunt';$('forge').hidden=s.phase==='lobby'||s.game!=='forge';$('sketch').hidden=s.phase==='lobby'||s.game!=='sketch';$('pickle').hidden=s.phase==='lobby'||s.game!=='pickle';$('pixel').hidden=s.phase==='lobby'||s.game!=='pixel';$('kaboot').hidden=s.phase==='lobby'||s.game!=='kaboot';$('arena').classList.toggle('kaboot-active',s.game==='kaboot'&&s.phase!=='lobby');$('arena').classList.toggle('pixel-active',s.game==='pixel'&&s.phase!=='lobby');$('arena').classList.toggle('pickle-active',s.game==='pickle'&&s.phase!=='lobby');$('start').textContent=game==='kaboot'?'START QUIZ':game==='sketch'&&s.game==='sketch'&&finished&&!s.sketchComplete?'NEXT ARTIST':'START ROUND';$('end').hidden=!playing;$('end').textContent=s.game==='pixel'?(s.pixel?.phase==='draw'?'Reveal gallery':'Finish voting'):'End round';$('finishSketch').hidden=!session.host||s.game!=='sketch'||s.phase==='lobby'||s.sketchComplete;$('controls').hidden=!session.host;syncKabootSetupActions();$('barnArena').disabled=playing;renderBarnPicker(s);$('wordForm').hidden=session.host||!playing;$('huntHint').textContent=session.host?'Live discoveries appear here.':'Drag across a word, or tap its first and last letters.';$('forgeHint').textContent=s.mode==='race'?'First to find claims the word for the whole class.':'Find as many words as you can. Your discoveries are private to you.';
+function render(){const s=state;if(!s)return;if(renderChampionship(s))return;const wasPlaying=render.lastPhase==='playing';render.lastPhase=s.phase;const playing=s.phase==='playing',finished=s.phase==='finished';$('title').textContent=s.phase==='lobby'?'Waiting for players':({hunt:'Word Hunt',forge:'Word Forge',sketch:'Sketch & Guess',pickle:'Pickle Panic',pixel:'Pixel Party',kaboot:'Kaboot!',barn:'Barnyard Bandits',wabble:'Wabble!'}[s.game])+' · '+s.theme;$('lobby').hidden=s.phase!=='lobby';$('barn').hidden=s.phase==='lobby'||s.game!=='barn';$('wabble').hidden=s.phase==='lobby'||s.game!=='wabble';$('arena').classList.toggle('barn-active',s.game==='barn'&&s.phase!=='lobby');$('hunt').hidden=s.phase==='lobby'||s.game!=='hunt';$('forge').hidden=s.phase==='lobby'||s.game!=='forge';$('sketch').hidden=s.phase==='lobby'||s.game!=='sketch';$('pickle').hidden=s.phase==='lobby'||s.game!=='pickle';$('pixel').hidden=s.phase==='lobby'||s.game!=='pixel';$('kaboot').hidden=s.phase==='lobby'||s.game!=='kaboot';$('arena').classList.toggle('kaboot-active',s.game==='kaboot'&&s.phase!=='lobby');$('arena').classList.toggle('pixel-active',s.game==='pixel'&&s.phase!=='lobby');$('arena').classList.toggle('pickle-active',s.game==='pickle'&&s.phase!=='lobby');$('start').textContent=game==='kaboot'?'START QUIZ':game==='sketch'&&s.game==='sketch'&&finished&&!s.sketchComplete?'NEXT ARTIST':'START ROUND';$('end').hidden=!playing;$('end').textContent=s.game==='pixel'?(s.pixel?.phase==='draw'?'Reveal gallery':'Finish voting'):'End round';$('finishSketch').hidden=!session.host||s.game!=='sketch'||s.phase==='lobby'||s.sketchComplete;$('controls').hidden=!session.host;syncKabootSetupActions();$('barnArena').disabled=playing;renderBarnPicker(s);$('wordForm').hidden=session.host||!playing;$('huntHint').textContent=session.host?'Live discoveries appear here.':'Drag across a word, or tap its first and last letters.';$('forgeHint').textContent=s.mode==='race'?'First to find claims the word for the whole class.':'Find as many words as you can. Your discoveries are private to you.';
 if(renderedRound!==s.round){renderedRound=s.round;drag=tap=null;$('notice').textContent='';$('word').value='';if(s.game==='hunt'&&s.grid){$('board').replaceChildren(...s.grid.flatMap((row,y)=>row.map((letter,x)=>{const b=el('button','cell',letter);b.type='button';b.dataset.x=x;b.dataset.y=y;b.setAttribute('aria-label',letter+' row '+(y+1)+' column '+(x+1));return b})));}if(s.game==='forge')$('letters').replaceChildren(...s.letters.split('').map(l=>el('span','letter',l)));}
 if(s.game==='hunt'&&s.grid){const claimed=new Map();for(const c of Object.values(s.claims))for(const xy of c.cells||[])claimed.set(xy.join(','),c.color);for(const b of $('board').children){const color=claimed.get(b.dataset.x+','+b.dataset.y);b.classList.toggle('claimed',!!color);if(color)b.style.setProperty('--claim',color);b.disabled=session.host||!playing}const words=s.words||[];$('remaining').textContent=(words.length-Object.keys(s.claims).length)+' remaining';$('words').replaceChildren(...words.map(w=>{const c=s.claims[w],b=el('span','word-chip'+(c?' found':''),c?w+' · '+c.name:w);if(c)b.style.setProperty('--claim',c.color);return b}));}
 if(s.game==='barn'&&s.barn){if(barnRound!==s.round||s.phase==='finished')receiveBarn({...s.barn,round:s.round,now:s.serverNow});$('barnControls').hidden=session.host||!playing||!s.barn.players.some(p=>p[0]===s.me)}if(s.game==='sketch'&&s.sketch)renderSketch(s);if(s.game==='pickle'&&s.pickle)renderPickle(s);if(s.game==='pixel'&&s.pixel)renderPixel(s);if(s.game==='kaboot'&&s.kaboot)renderKaboot(s);if(s.game==='wabble'&&s.wabble)renderWabble(s);
@@ -88,7 +88,7 @@ function renderLeaderboard(s,ranked){
 }
 let lastCountdown=0,celebratedRound=null;
 function updateClock(){
- if(!state)return;
+ if(!state||state.championship)return;
  const ms=state.phase==='playing'?Math.max(0,state.endsAt-Date.now()-offset):0,sec=Math.ceil(ms/1000);
  $('timer').textContent=state.phase==='lobby'?'--:--':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
  if(state.game==='pickle'&&state.pickle&&state.phase!=='lobby'){const p=state.pickle,deploy=state.phase==='playing'&&p.phase==='deploy',live=state.phase==='playing'&&p.phase==='frenzy';$('timer').textContent=live?'LIVE':deploy?String(sec):'—';$('pickleClock').textContent=deploy?String(sec):live?(p.eligible?'READY':'LIVE'):'—';$('pickleClockLabel').textContent='DEPLOYMENT';$('pickleClock').closest('.pickle-local-clock').hidden=!deploy;$('pickleClock').classList.toggle('urgent',deploy&&sec<=3);$('pickleClock').classList.toggle('ready',live);$('pickleTimeBar').parentElement.hidden=!deploy;$('pickleTimeBar').style.width=(deploy?Math.min(100,ms/100):0)+'%'}
@@ -848,3 +848,70 @@ function renderLobbyGames(s){
 function refreshLobbyArt(key){for(const id of ['lobbyGames','hostGames']){const canvas=$(id).querySelector('[data-preview="'+key+'"] canvas');if(canvas)drawGamePreview(key,canvas)}}
 pickleImage.addEventListener('load',()=>refreshLobbyArt('pickle'));
 barnLawnArt.addEventListener('load',()=>refreshLobbyArt('barn'));
+
+
+// Session championship: independent of the individual round celebrations.
+const crownButton=el('button','crown-trigger','🏆 Crown the Champions');
+crownButton.type='button';crownButton.hidden=true;document.body.append(crownButton);
+const crownScreen=el('section','crown-screen');crownScreen.hidden=true;crownScreen.setAttribute('role','dialog');crownScreen.setAttribute('aria-modal','true');crownScreen.setAttribute('aria-label','Funsta tournament champions');document.body.append(crownScreen);
+let crownKey=null,crownTick=null,crownAudio=null,crownNodes=[];
+function crownUnlock(){try{if(!crownAudio)crownAudio=new (window.AudioContext||window.webkitAudioContext)();if(crownAudio.state==='suspended')crownAudio.resume().catch(()=>{})}catch{}}
+document.addEventListener('pointerdown',crownUnlock,{once:true,capture:true});
+document.addEventListener('keydown',crownUnlock,{once:true,capture:true});
+function stopCrownAudio(){for(const n of crownNodes)try{n.stop()}catch{}crownNodes=[]}
+function crownFanfare(elapsed){
+ if(!crownAudio||crownAudio.state!=='running')return;
+ stopCrownAudio();
+ const notes=[[0,220,.18],[1,261,.18],[2,330,.2],[3,392,.25],[3.25,494,.25],[3.5,587,.4],[6,440,.25],[6.25,554,.25],[6.5,659,.5],[9,196,.15],[9.2,196,.15],[9.4,196,.15],[9.6,196,.15],[9.8,392,.15],[10,392,.15],[10.2,392,.15],[10.4,392,.15],[10.6,523,.2],[11,523,.2],[11.3,659,.2],[11.6,784,.3],[12,523,.9],[12,659,.9],[12,784,1.4],[12,1047,1.6],[13.5,784,.3],[13.8,1047,.8]];
+ for(const [at,hz,dur] of notes){if(at<elapsed)continue;const t=crownAudio.currentTime+at-elapsed,o=crownAudio.createOscillator(),g=crownAudio.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(crownAudio.destination);o.start(t);o.stop(t+dur+.02);crownNodes.push(o)}
+}
+function resetChampionshipView(){clearInterval(crownTick);crownTick=null;crownKey=null;crownScreen.hidden=true;crownButton.hidden=true;stopCrownAudio()}
+crownButton.onclick=async()=>{if(!session?.host||state?.championship)return;crownUnlock();if(!confirm('Crown the champions now? This ends the tournament and freezes the scores.'))return;crownButton.disabled=true;await action({action:'crownChampions'});crownButton.disabled=false};
+function renderChampionship(s){
+ crownButton.hidden=!session?.host||!!s.championship;
+ if(!s.championship){
+  if(crownKey){resetChampionshipView();crownButton.hidden=!session?.host;renderedRound=-1;celebratedRound=null;previewRequested=true;hostGalleryOpen=true;if(session.host)setGame(s.selectedGame||'hunt')}
+  return false;
+ }
+ $('celebration').hidden=true;$('finalCountdown').hidden=true;
+ const c=s.championship,key=s.code+':'+c.id;if(crownKey===key)return true;
+ clearInterval(crownTick);stopCrownAudio();crownKey=key;crownScreen.replaceChildren();crownScreen.hidden=false;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stage=el('div','crown-stage'),fx=el('div','crown-fx'),count=el('div','crown-count'),kicker=el('div','crown-kicker','FUNSTA • GRAND FINALE'),title=el('h1','crown-title','TOURNAMENT CHAMPIONS'),trophy=el('div','crown-trophy','🏆'),podium=el('div','crown-podium'),footer=el('div','crown-footer');
+ stage.append(kicker,title,trophy,podium,footer);crownScreen.append(fx,stage,count);
+ const slots=[];
+ for(const i of [1,0,2]){
+  const group=c.top[i],col=el('div','crown-col crown-place-'+(i+1));
+  if(group){const name=el('div','crown-name',group.names.join(' · ')),score=el('div','crown-score',group.total.toLocaleString()+' points'),step=el('div','crown-step',String(i+1));col.append(el('div','crown-medal',['🥇','🥈','🥉'][i]),name,score,step);slots.push([col,[12,6,3][i]])}
+  else col.classList.add('crown-empty');
+  podium.append(col)
+ }
+ if(!c.top.length)podium.replaceChildren(el('p','crown-no-points','No points scored this session. Thanks for playing!'));
+ if(c.personal)footer.append(el('p','crown-personal','Your overall place: #'+c.personal.place+'  •  '+c.personal.total.toLocaleString()+' points'));
+ else if(!session.host)footer.append(el('p','crown-personal','Thanks for playing!'));
+ if(session.host){
+  const buttons=el('div','crown-actions'),replay=el('button','secondary','Replay ceremony'),fresh=el('button','primary','New tournament');
+  replay.onclick=()=>{crownUnlock();action({action:'replayChampions'})};fresh.onclick=()=>{if(confirm('Start a fresh tournament with the same players? All session scores will reset.'))action({action:'newTournament'})};buttons.append(replay,fresh);footer.append(buttons);
+  const details=el('details','crown-rankings'),summary=el('summary','','Full session standings'),list=el('div','crown-rank-list');details.append(summary,list);
+  for(const p of c.ranking||[]){const row=el('div','crown-rank-row');row.append(el('span','','#'+p.place+'  '+p.name),el('strong','',p.total.toLocaleString()));list.append(row)}footer.append(details)
+ }
+ const elapsed=()=>Math.max(0,(Date.now()+offset-c.startsAt)/1000);
+ let fired=false;
+ function fireworks(){
+  if(fired||reduced)return;fired=true;
+  const colours=['#ffd55b','#ffffff','#ff75ac','#8be9fd','#b9a1ff','#75f3b4'];
+  for(let i=0;i<150;i++){const p=el('i','crown-spark');p.style.setProperty('--x',Math.random()*100+'%');p.style.setProperty('--dx',(Math.random()*280-140)+'px');p.style.setProperty('--spin',(Math.random()*1200-600)+'deg');p.style.setProperty('--delay',Math.random()*1.9+'s');p.style.setProperty('--colour',colours[i%colours.length]);fx.append(p)}
+  for(let i=0;i<7;i++){const b=el('div','crown-burst');b.style.left=(10+Math.random()*80)+'%';b.style.top=(6+Math.random()*49)+'%';b.style.setProperty('--delay',i*.24+'s');for(let j=0;j<16;j++){const ray=el('i','');ray.style.setProperty('--angle',j*22.5+'deg');ray.style.setProperty('--colour',colours[(i+j)%colours.length]);b.append(ray)}fx.append(b)}
+ }
+ function tick(){
+  const t=elapsed(),ready=reduced||t>=15;
+  count.hidden=reduced||t>=3;count.textContent=String(Math.max(1,3-Math.floor(t)));stage.classList.toggle('crown-started',reduced||t>=3);
+  for(const [col,at] of slots)if(reduced||t>=at)col.classList.add('crown-revealed');
+  trophy.classList.toggle('crown-trophy-on',reduced||t>=12);
+  footer.hidden=!ready;
+  if(t>=12&&t<16)fireworks();
+  if(ready){clearInterval(crownTick);crownTick=null}
+ }
+ crownFanfare((Date.now()+offset-c.startsAt)/1000);
+ crownTick=setInterval(tick,60);tick();return true;
+}
