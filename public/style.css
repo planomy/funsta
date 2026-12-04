@@ -303,3 +303,13 @@ body:has(#entrance:not([hidden])){display:flex;flex-direction:column;min-height:
 @keyframes crown-fade{from{opacity:0}to{opacity:1}}
 @media(max-width:520px){.crown-trigger{font-size:12px;padding:10px 12px;right:9px;bottom:9px}.crown-screen{padding:10px}.crown-podium{min-height:200px}.crown-name{font-size:clamp(12px,4vw,20px)}.crown-rank-list{max-height:120px}}
 @media(prefers-reduced-motion:reduce){.crown-stage,.crown-col,.crown-trophy,.crown-footer,.crown-stage:before{animation:none!important;transition:none!important}.crown-revealed,.crown-trophy-on{opacity:1;transform:none}.crown-fx{display:none}}
+
+/* Touch players steer directly on the field, without sacrificing screen height. */
+.barn-floating-stick[hidden]{display:none!important}
+.barn-floating-stick{position:fixed;z-index:110;width:112px;height:112px;box-sizing:border-box;transform:translate(-50%,-50%);border:2px solid #fff9;border-radius:50%;background:radial-gradient(circle,#1b30213b 35%,#17291d80);box-shadow:0 3px 14px #10251955;display:grid;place-items:center;pointer-events:none;touch-action:none}
+.barn-floating-stick:before{content:'';position:absolute;inset:14px;border:1px dashed #ffffff50;border-radius:50%}
+.barn-floating-knob{width:44px;height:44px;border:2px solid #fffd;border-radius:50%;background:#f0f8e9b8;box-shadow:0 2px 6px #0005;box-sizing:border-box}
+@media (any-pointer:coarse){
+ .barn-active .barn-controls{display:none!important}
+ .barn-active #barnCanvas{max-height:calc(100dvh - 145px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
