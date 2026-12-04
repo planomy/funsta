@@ -763,7 +763,7 @@ document.addEventListener('keydown',e=>{if(!barnActive())return;const k=e.key.to
 
 try{const saved=JSON.parse(sessionStorage.getItem('arena-session'));if(saved)enter(saved)}catch{sessionStorage.removeItem('arena-session')}
 
-// Wabble: tentative placements are local; only the server locks and scores a word.
+// Wabble: all placed tiles stay editable until the server closes the round.
 let wbKey='',wbRev=-1,wbPending=new Map(),wbSelected=null,wbFlight=false,wbSignature='';
 const wbBonusLabel={DL:'2L',TL:'3L',DW:'2W',TW:'3W',STAR:'★'};
 function wbTile(letter,value){const tile=el('span','wb-tile');tile.append(el('b','',letter),el('small','',value));return tile}
@@ -772,7 +772,7 @@ function wbBoardNode(w,board,interactive=false,draftCells=new Set()){
  for(let c=0;c<100;c++){
   const bonus=w.premiums[c],fixed=!!w.seed[c],letter=board[c],pending=interactive?wbPending.has(c):draftCells.has(c);
   const cell=el(interactive?'button':'div','wb-cell'+(bonus?' wb-'+bonus.toLowerCase():'')+(letter?' wb-occupied':'')+(fixed?' wb-seed':'')+(pending?' wb-pending':''));
-  if(interactive){cell.type='button';cell.dataset.cell=c;cell.disabled=!!letter&&!pending||wbFlight;cell.setAttribute('aria-label','Row '+(Math.floor(c/10)+1)+' column '+(c%10+1)+(letter?' '+letter:bonus?' '+bonus:''));cell.onclick=()=>wbPlace(c);cell.ondragover=e=>{if(!letter&&!wbFlight)e.preventDefault()};cell.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(/^wabble:[0-7]$/.test(raw)){wbSelected=Number(raw.at(-1));wbPlace(c)}}}
+  if(interactive){cell.type='button';cell.dataset.cell=c;cell.disabled=!!letter&&!pending||wbFlight;cell.setAttribute('aria-label','Row '+(Math.floor(c/10)+1)+' column '+(c%10+1)+(letter?' '+letter:bonus?' '+bonus:''));cell.onclick=()=>wbPlace(c);cell.draggable=pending&&!wbFlight;cell.ondragstart=e=>{if(pending){e.dataTransfer.setData('text/plain','wabble:'+wbPending.get(c));e.dataTransfer.effectAllowed='move'}};cell.ondragover=e=>{if(!w.seed[c]&&!wbFlight)e.preventDefault()};cell.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(/^wabble:[0-7]$/.test(raw)){wbSelected=Number(raw.at(-1));wbPlace(c)}}}
   if(letter)cell.append(wbTile(letter,w.values[letter]||1));else if(bonus)cell.append(el('span','wb-bonus-label',wbBonusLabel[bonus]));
   node.append(cell);
  }
@@ -794,8 +794,8 @@ function wbPlace(cell){
 }
 function renderWabble(s,force=false){
  const w=s.wabble,key=s.code+':'+s.round,active=s.phase==='playing'&&!session.host&&w.participant;
- if(key!==wbKey||w.rev!==wbRev){wbKey=key;wbRev=w.rev;wbPending.clear();wbSelected=null;wbFlight=false;wbSignature='';$('wabbleFeedback').textContent=w.last?(w.last.wabble?'WABBLE! +25 BONUS · ':'')+'+'+w.last.points+' POINTS · '+w.last.words.map(x=>x.word).join(' · '):''}
- if(!active){wbPending.clear();wbSelected=null}
+ if(key!==wbKey||w.rev!==wbRev){wbKey=key;wbRev=w.rev;wbPending=new Map((active?w.draft||[]:[]).map(t=>[t.cell,t.tile]));wbSelected=null;wbFlight=false;wbSignature='';wbDraftSeq=Math.max(wbDraftSeq,w.draftSeq||0);$('wabbleFeedback').textContent=w.last?(w.last.wabble?'WABBLE! +25 BONUS · ':'')+'+'+w.last.points+' POINTS · '+w.last.words.map(x=>x.word).join(' · '):''}
+ if(!active){wbPending.clear();wbSelected=null}else if(!wbPending.size&&!w.draft?.length&&!wbSelected){$('wabbleFeedback').textContent='Arrange your tiles. Your board locks when time is up.'}
  const wall=session.host&&s.phase==='playing';$('wabbleLiveWall').hidden=!wall;$('wabbleBoard').hidden=wall;$('wabble').classList.toggle('wb-host',wall);if(wall)renderWabbleWall(w);else{wbWallKey='';$('wabbleLiveWall').replaceChildren();if($('wabbleFocus').open)$('wabbleFocus').close()}
  const lead=session.host?Math.max(0,...s.players.map(p=>p.score)):w.score;
  const sig=key+':'+w.rev+':'+s.phase+':'+active+':'+wbFlight+':'+wbSelected+':'+lead+':'+JSON.stringify([...wbPending])+':'+JSON.stringify(w.gallery||[]);
@@ -805,7 +805,7 @@ function renderWabble(s,force=false){
  $('wabbleBoard').replaceChildren(wbBoardNode(w,board,active));
  $('wabbleControls').hidden=!active;$('wabbleRack').replaceChildren();
  if(active){const pending=new Set(wbPending.values());w.rack.forEach((letter,i)=>{const unavailable=w.used.includes(i)||pending.has(i),b=el('button','wb-rack-tile'+(i===wbSelected?' wb-selected':'')+(unavailable?' wb-used':''));b.type='button';b.disabled=unavailable||wbFlight;b.draggable=!b.disabled;b.setAttribute('aria-label',letter+' '+w.values[letter]+' points');b.setAttribute('aria-pressed',String(i===wbSelected));b.append(wbTile(letter,w.values[letter]));b.onclick=()=>{if(wbInteractive()){wbSelected=wbSelected===i?null:i;renderWabble(state,true)}};b.ondragstart=e=>{e.dataTransfer.setData('text/plain','wabble:'+i);e.dataTransfer.effectAllowed='move'};$('wabbleRack').append(b)})}
- $('wabbleUndo').disabled=!wbPending.size||wbFlight;$('wabbleClear').disabled=!wbPending.size||wbFlight;$('wabblePlay').disabled=!wbPending.size||wbFlight;
+ $('wabbleUndo').disabled=!wbPending.size||wbFlight;$('wabbleClear').disabled=!wbPending.size||wbFlight;$('wabblePlay').hidden=true;
  $('wabbleWords').replaceChildren(...w.words.map(x=>el('span','wb-word',x.word+' +'+x.points)));
  if(session.host&&s.phase==='playing')$('wabbleFeedback').textContent='Shared letters: '+w.rack.join('  ·  ')+'  |  Live student boards';
  else if(!w.participant&&!session.host)$('wabbleFeedback').textContent='Spectating this round';
@@ -813,21 +813,16 @@ function renderWabble(s,force=false){
 }
 $('wabbleUndo').onclick=()=>{if(!wbInteractive())return;const cell=[...wbPending.keys()].at(-1);if(cell!==undefined)wbPending.delete(cell);wbSelected=null;renderWabble(state,true);queueWabbleDraft()};
 $('wabbleClear').onclick=()=>{if(!wbInteractive())return;wbPending.clear();wbSelected=null;renderWabble(state,true);queueWabbleDraft()};
-$('wabblePlay').onclick=async()=>{
- if(!wbInteractive()||!wbPending.size)return;
- const key=wbKey,rev=wbRev;wbFlight=true;renderWabble(state,true);
- try{const r=await api('action',{...session,action:'wabblePlay',round:state.round,rev,tiles:[...wbPending].map(([cell,tile])=>({cell,tile}))});if(wbKey===key){if(wbRev===rev){wbPending.clear();wbSelected=null;wbFlight=false;renderWabble(state,true)}$('wabbleFeedback').textContent=(r.wabble?'WABBLE! +25 BONUS · ':'')+'+'+r.points+' POINTS · '+r.words.map(x=>x.word).join(' · ')}}
- catch(e){if(wbKey===key&&wbRev===rev){$('wabbleFeedback').textContent=e.message;wbFlight=false;renderWabble(state,true)}}
-};
-
-let wbDraftTimer=0,wbDraftSeq=0,wbWallKey='',wbFocusId=null;
+let wbDraftSeq=0,wbWallKey='',wbFocusId=null;
 function queueWabbleDraft(){
- clearTimeout(wbDraftTimer);if(!wbInteractive())return;
- const key=wbKey,rev=wbRev,round=state.round;
- wbDraftTimer=setTimeout(()=>{if(!wbInteractive()||key!==wbKey||rev!==wbRev)return;
-  const tiles=[...wbPending].map(([cell,tile])=>({cell,tile}));wbDraftSeq=Math.max(wbDraftSeq+1,Date.now()*1000);
-  api('action',{...session,action:'wabbleDraft',round,rev,seq:wbDraftSeq,tiles}).catch(()=>{});
- },130);
+ if(!wbInteractive())return;
+ const key=wbKey,rev=wbRev,round=state.round,tiles=[...wbPending].map(([cell,tile])=>({cell,tile}));
+ const seq=wbDraftSeq=Math.max(wbDraftSeq+1,Date.now()*1000);
+ // Save every edit immediately; sequence numbers prevent late requests overwriting newer edits.
+ api('action',{...session,action:'wabbleDraft',round,rev,seq,tiles}).then(r=>{
+  if(!wbInteractive()||key!==wbKey||rev!==wbRev||seq!==wbDraftSeq||!r.ok)return;
+  $('wabbleFeedback').textContent=(r.words?.length?r.words.map(w=>w.word+' +'+w.points).join(' · ')+'  |  '+r.points+' provisional points':'Arrange your tiles. Your board locks when time is up.');
+ }).catch(()=>{if(wbInteractive()&&key===wbKey&&seq===wbDraftSeq)$('wabbleFeedback').textContent='Connection interrupted. Move a tile to save again.'});
 }
 function wbLiveNode(w,entry){
  const board=[...entry.board],draft=new Set();
