@@ -289,6 +289,33 @@ function setPickleSize(size){
 }
 setPickleSize(25);
 const pickleRewardIcons={repair:'🔧',heist:'💰',shield:'🛡️',double:'🚀',radar:'📡',trap:'💣',gold:'👑'},pickleRewardNames={repair:'REPAIR KIT',heist:'POINT HEIST',shield:'PROTECTIVE SHIELD',double:'DOUBLE SHOT',radar:'RADAR SWEEP',trap:'BOOBY TRAP',gold:'GOLDEN PICKLE'};const pickleRewardArt=new Image(),pickleRewardOrder=['repair','heist','shield','double','radar','trap','gold'];pickleRewardArt.onload=()=>{if(state?.game==='pickle')drawPickles()};pickleRewardArt.src='./pickle-rewards.png';let pickleRewardTimer;function showPickleReward(r){const toast=$('pickleRewardToast');toast.dataset.kind=r.kind;const icon=$('pickleRewardIcon');icon.textContent=pickleRewardIcons[r.kind];const idx=pickleRewardOrder.indexOf(r.kind);icon.style.backgroundPosition=(idx%4*100/3)+'% '+(idx<4?'0%':'100%');icon.classList.toggle('illustrated',pickleRewardArt.complete&&!!pickleRewardArt.naturalWidth);$('pickleRewardTitle').textContent=pickleRewardNames[r.kind]+'!';$('pickleRewardText').textContent=r.message;toast.hidden=false;clearTimeout(pickleRewardTimer);pickleRewardTimer=setTimeout(()=>toast.hidden=true,2300)}
+let pickleCommentaryKey='',pickleCommentarySeen=new Set();
+function renderPickleCommentary(s){
+ const p=s.pickle,key=s.code+':'+s.round,list=$('pickleBattleFeed'),panel=$('pickleBattlePanel');
+ panel.hidden=p.phase==='deploy';if(pickleCommentaryKey!==key){pickleCommentaryKey=key;pickleCommentarySeen.clear();list.replaceChildren()}
+ $('pickleBattleRemaining').textContent=p.alive+' PLAYER'+(p.alive===1?'':'S')+' REMAIN';
+ const events=p.commentary||[],recent=events.slice(0,10);
+ // Reserve room for major events during a barrage, but keep chronological order.
+ const chosen=[...recent.filter(e=>e.kind!=='hit'),...recent.filter(e=>e.kind==='hit')].slice(0,4).sort((a,b)=>b.seq-a.seq);
+ const name=id=>s.players.find(x=>x.id===id)?.name||'Former player';
+ const existing=new Map([...list.children].map(n=>[n.dataset.seq,n]));
+ if(!chosen.length){if(!list.children.length)list.append(el('div','pickle-battle-empty','Awaiting the first hit…'));return}
+ const ids=new Set(chosen.map(e=>String(e.seq)));
+ for(const child of [...list.children])if(!ids.has(child.dataset.seq))child.remove();
+ for(const e of chosen){
+  let row=existing.get(String(e.seq));if(!row){
+   const actor=name(e.actor),target=name(e.target);let icon='💥',message='';
+   if(e.kind==='hit')message=actor+' hit '+target+'!';
+   else if(e.kind==='sunk'){icon='☠️';message=target+' lost a pickle! ('+e.remaining+' left)'}
+   else if(e.kind==='eliminated'){icon='🚨';message=target+' has been PICKLED!'}
+   else if(e.kind==='final-three'){icon='⚔️';message='FINAL THREE!'}
+   else if(e.kind==='reward'){icon=pickleRewardIcons[e.reward]||'🎁';message=actor+(e.reward==='trap'?' triggered a ':' found a ')+(pickleRewardNames[e.reward]||'bonus').toLowerCase()+'!'+(e.points?' +'+e.points+' pts':'')}
+   row=el('div','pickle-battle-event event-'+e.kind);row.dataset.seq=String(e.seq);row.classList.toggle('personal',!!s.me&&(e.actor===s.me||e.target===s.me));row.append(el('span','pickle-battle-icon',icon),el('span','pickle-battle-message',message));if(!pickleCommentarySeen.has(e.seq))row.classList.add('new-event');
+  }
+  list.append(row);
+ }
+ pickleCommentarySeen=new Set(events.map(e=>e.seq));
+}
 function renderPickle(s){
  const p=s.pickle,k=s.code+':'+s.round;
  if(k!==pKey){pKey=k;setPickleSize(p.size||25);pLocal=p.fleet?.map(x=>({...x}))||[];pSelectedShip=null;pDrag=null;pMoving=false;pQueued=null;pChoice=null;pPhase='';pShotFlight=false;pFx=[];pFxSeq=p.volley;resetTarget()}
@@ -303,7 +330,7 @@ function renderPickle(s){
  $('pickleTarget').hidden=false;$('pickleRow').disabled=!aim;$('pickleCol').disabled=!aim;$('pickleTyped').disabled=!aim;updateTarget();$('pickleBonus').hidden=!(p.shield||p.double);$('pickleBonus').textContent=[p.shield?'SHIELD READY':'',p.double?'DOUBLE SHOT READY':''].filter(Boolean).join(' · ');
 
  $('pickleFeedback').textContent=p.phase==='finished'?(p.winners.includes(s.me)?'🏆 YOU SURVIVED!':p.winners.map(id=>s.players.find(x=>x.id===id)?.name).filter(Boolean).join(' & ')+' wins!'):p.last?(p.last.reward?p.last.reward.message:p.last.hits?'DIRECT HIT! '+p.last.hits+' segment'+(p.last.hits===1?'':'s')+(p.last.sunk?' · '+p.last.sunk+' sunk!':''):'SPLASH! Missed.'):'';
- pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);updatePickleFx(p);drawPickles();
+ renderPickleCommentary(s);pc.classList.remove('can-aim');pc.classList.toggle('can-deploy',deploy);updatePickleFx(p);drawPickles();
 }
 function drawPickleSprite(ctx,ship,dead,scale=1,own=false){
  const o=pOffset,t=pStep,x=o+ship.x*t,y=o+ship.y*t,w=(ship.v?1:pLengths[ship.id])*t,h=(ship.v?pLengths[ship.id]:1)*t,sw=pLengths[ship.id]*t-4,sh=t-4;
