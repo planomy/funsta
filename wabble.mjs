@@ -73,18 +73,64 @@ export function playWabble(g,id,rev,tiles,now=Date.now()){
  p.board=result.board;p.used=result.used;p.score+=result.points;p.rev++;p.draft=[];p.draftSeq=-1;p.words.push(...result.words);p.moves.push({words:result.words,points:result.points,wabble:result.wabble});
  return {points:result.points,words:result.words,wabble:result.wabble,rev:p.rev};
 }
-// A draft is a spectator-only preview. It never modifies the score or locked board.
+// Drafts remain editable until finalisation. Only the final board earns points.
 export function previewWabble(g,id,rev,seq,tiles,now=Date.now()){
- const p=g.players.get(id);if(!p||now>=g.deadline||rev!==p.rev||!Number.isSafeInteger(seq)||seq<=p.draftSeq)return false;
+ const p=g.players.get(id);if(g.finalised||!p||now>=g.deadline||rev!==p.rev||!Number.isSafeInteger(seq)||seq<=p.draftSeq)return false;
  if(!Array.isArray(tiles)||tiles.length>8)return false;
  const seen=new Set(p.used),cells=new Set();
  for(const t of tiles){if(!t||!Number.isInteger(t.cell)||t.cell<0||t.cell>=100||p.board[t.cell]||cells.has(t.cell)||!Number.isInteger(t.tile)||t.tile<0||t.tile>=8||seen.has(t.tile))return false;seen.add(t.tile);cells.add(t.cell)}
  p.draft=tiles.map(({cell,tile})=>({cell,tile}));p.draftSeq=seq;return true;
 }
 export function wabbleView(g,id,finished,names,host=false){
- if(!g)return null;const p=g.players.get(id),base={starter:g.puzzle.starter,rack:g.puzzle.rack,seed:g.puzzle.board,premiums:PREMIUM,values:VALUES,participant:!!p,board:p?.board||g.puzzle.board,used:p?.used||[],score:p?.score||0,rev:p?.rev||0,words:p?.words||[],last:p?.moves.at(-1)||null};
- if(host&&!finished)base.liveBoards=[...g.players].filter(([key])=>names.has(key)).map(([key,v])=>({id:key,name:names.get(key),board:v.board,score:v.score,used:v.used.length,draft:v.draft,rev:v.rev,draftSeq:v.draftSeq}));
+ if(!g)return null;const p=g.players.get(id),base={starter:g.puzzle.starter,rack:g.puzzle.rack,seed:g.puzzle.board,premiums:PREMIUM,values:VALUES,participant:!!p,draft:p?.draft||[],draftSeq:p?.draftSeq??-1,board:p?.board||g.puzzle.board,used:p?.used||[],score:p?.score||0,rev:p?.rev||0,words:p?.words||[],last:p?.moves.at(-1)||null};
+ if(host&&!finished)base.liveBoards=[...g.players].filter(([key])=>names.has(key)).map(([key,v])=>({id:key,name:names.get(key),board:v.board,score:v.score,used:v.draft.length+v.used.length,draft:v.draft,rev:v.rev,draftSeq:v.draftSeq}));
  if(finished){let previous=null,rank=0;const ranked=[...g.players].filter(([key,v])=>names.has(key)&&v.score>0).sort((a,b)=>b[1].score-a[1].score);
  base.gallery=ranked.slice(0,3).map(([key,v],i)=>{if(previous!==v.score)rank++;previous=v.score;return {id:key,name:names.get(key),rank,score:v.score,board:v.board,words:v.words,used:v.used.length}})}
  return base;
+}
+
+// Score all valid new words connected to the original starter, directly or via
+// other valid words. Invalid or disconnected strings earn nothing.
+export function scoreWabbleBoard(puzzle,tiles,validate=validWabbleWord){
+ const board=[...puzzle.board],fresh=new Set(),used=new Set();
+ for(const {cell,tile} of tiles){
+  if(!Number.isInteger(cell)||cell<0||cell>=100||board[cell]||!Number.isInteger(tile)||tile<0||tile>=puzzle.rack.length||used.has(tile))throw Error('Invalid tile placement');
+  board[cell]=puzzle.rack[tile];fresh.add(cell);used.add(tile);
+ }
+ const lines=new Map();
+ for(const c of fresh)for(const [dx,dy] of [[1,0],[0,1]]){
+  const w=readLine(board,c,dx,dy);
+  if(w.cells.length>=2)lines.set(w.cells.join(','),w);
+ }
+ const connected=new Set(puzzle.board.flatMap((l,c)=>l?[c]:[])),eligible=[...lines.values()].filter(w=>validate(w.word)),scored=[],scoredTiles=new Set();
+ let points=0,progress=true;
+ while(progress){
+  progress=false;
+  for(let i=eligible.length-1;i>=0;i--){
+   const w=eligible[i];if(!w.cells.some(c=>connected.has(c)))continue;
+   eligible.splice(i,1);progress=true;let sum=0,mult=1;
+   for(const c of w.cells){
+    connected.add(c);
+    const bonus=fresh.has(c)?PREMIUM[c]:null;
+    if(fresh.has(c))scoredTiles.add(c);
+    sum+=(VALUES[board[c]]||1)*(bonus==='DL'?2:bonus==='TL'?3:1);
+    if(bonus==='DW')mult*=2;else if(bonus==='TW')mult*=3;
+   }
+   const value=sum*mult;points+=value;scored.push({word:w.word,points:value});
+  }
+ }
+ points+=[...scoredTiles].filter(c=>PREMIUM[c]==='STAR').length*5;
+ const wabble=scoredTiles.size===8;if(wabble)points+=25;
+ return {board,used:[...used],points,words:scored,wabble};
+}
+export function finaliseWabble(g){
+ if(!g||g.finalised)return [];
+ g.finalised=true;
+ const results=[];
+ for(const [id,p] of g.players){
+  const result=scoreWabbleBoard(g.puzzle,p.draft);
+  p.board=result.board;p.used=result.used;p.score=result.points;p.words=result.words;p.moves=[{words:result.words,points:result.points,wabble:result.wabble}];p.draft=[];p.rev++;
+  results.push({id,...result});
+ }
+ return results;
 }
