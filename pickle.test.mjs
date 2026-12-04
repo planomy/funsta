@@ -46,7 +46,15 @@ test('board uses private misses and dark blue fills, not incoming miss markers',
  const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('./public/app.js',import.meta.url),'utf8');
  const draw=app.slice(app.indexOf('function drawPickles(){'),app.indexOf('function pPoint('));
  assert.ok(draw.includes("misses=new Set(p.misses||[])"));
- assert.ok(draw.includes("misses.has(c)?((x+y)%2?'#0b1e30':'#0d2336')"));
+ // Test the actual cell-colour expression, including the charcoal wreck exception.
+ const colourExpr=draw.match(/ctx\.fillStyle=(hits\.has\(c\)[^;]+);ctx\.fillRect/)[1];
+ const colour=Function('hits','misses','ownSunkCells','c','x','y','return '+colourExpr);
+ const empty=new Set(),marked=new Set([0]);
+ assert.equal(colour(empty,marked,empty,0,0,0),'#0d2336');
+ assert.equal(colour(empty,marked,empty,0,1,0),'#0b1e30');
+ assert.equal(colour(marked,empty,empty,0,0,0),'#44343e');
+ assert.equal(colour(marked,empty,marked,0,0,0),'#1c435f');
+ assert.equal(colour(empty,marked,marked,0,1,0),'#193e59');
  assert.ok(!draw.includes('incoming.has(c)'));
  assert.ok(!draw.includes('#34383f'));
 });
